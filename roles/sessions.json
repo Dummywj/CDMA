@@ -4,7 +4,7 @@
       "session_id": "01a07552-77e9-7522-8c44-32acbe3a6d82",
       "role_file": "roles/teacher.md",
       "model": "gpt-6-astra",
-      "effort": "high"
+      "effort": "xhigh"
     },
     "researcher": {
       "session_id": "01a07590-2d28-7471-a100-d830bd101b9b",
