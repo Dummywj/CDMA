@@ -1,0 +1,76 @@
+function cfg = init_syncrake()
+% Initialize the floating-point synchronization and two-path Rake model.
+addpath(fileparts(mfilename('fullpath')));
+if evalin('base', "exist('cfg','var')")
+    previous = evalin('base','cfg');
+    required = {'modelVersion','chipRate','batchSeconds','chipsPerBatch', ...
+        'payloadPerFrame','framesPerBatch','pilotAmplitude','syncAmplitude', ...
+        'trafficAmplitude','EbNoDb','noiseEnabled','seed','trellis','pn', ...
+        'trafficWalsh','syncWalsh','trafficPermutation','syncPermutation', ...
+        'pathDelays','pathGains','maxPathDelay','rxChips','samplesPerChip', ...
+        'matchFilterTaps','matchFilterGroupDelay','searchMinDelay', ...
+        'searchMaxDelay','searchLength','minPathSeparation','syncThreshold'};
+    if isstruct(previous) && isscalar(previous) && ...
+            all(isfield(previous,required)) && previous.modelVersion == 1
+        cfg = previous;
+        assignin('base','cfg',cfg);
+        return
+    end
+end
+cfg = struct();
+cfg.modelVersion = 1;
+cfg.chipRate = 1228800;
+cfg.batchSeconds = 0.08;
+cfg.chipsPerBatch = 98304;
+cfg.payloadPerFrame = 192;
+cfg.framesPerBatch = 4;
+cfg.pilotAmplitude = 0.5;
+cfg.syncAmplitude = 0.25;
+cfg.trafficAmplitude = 1;
+cfg.EbNoDb = 4;
+cfg.noiseEnabled = true;
+cfg.seed = 20261018;
+cfg.trellis = poly2trellis(9, [753 561]);
+cfg.pn = repmat(short_pn(), 3, 1);
+H = hadamard(64);
+cfg.trafficWalsh = H(2,:).';
+cfg.syncWalsh = H(33,:).';
+cfg.trafficPermutation = bro(384, 6, 6);
+cfg.syncPermutation = bro(128, 7, 1);
+
+% Fixed two-path AWGN test channel for the first Rake implementation.
+cfg.pathDelays = [2; 7];
+cfg.pathGains = [1; 0.6 * exp(1j*0.35)];
+cfg.maxPathDelay = max(cfg.pathDelays);
+
+% The first filter version uses one sample per chip and a rectangular chip.
+% Its explicit group delay remains part of the interface for later oversampling.
+cfg.samplesPerChip = 1;
+cfg.matchFilterTaps = 1;
+cfg.matchFilterGroupDelay = 0;
+
+cfg.searchMinDelay = 0;
+cfg.searchMaxDelay = 12;
+% Keep enough trailing samples for every candidate delay tested by Searcher.
+cfg.rxChips = cfg.chipsPerBatch + cfg.searchMaxDelay;
+% Use a finite synchronization observation window; the full batch remains
+% available for pilot estimation and traffic processing.
+cfg.searchLength = 8192;
+cfg.minPathSeparation = 2;
+% The normalized full-batch sync metric is small because the pilot and
+% traffic branches are present; the threshold is calibrated by the noiseless
+% and low-noise synchronization checks in verify_syncrake.
+cfg.syncThreshold = 0.005;
+assignin('base', 'cfg', cfg);
+end
+
+function p = bro(N, m, J)
+v = floor((0:N-1)'/J);
+b = zeros(N,1);
+for k = 1:m
+    b = 2*b + mod(v,2);
+    v = floor(v/2);
+end
+p = 2^m * mod((0:N-1)',J) + b + 1;
+assert(isequal(sort(p), (1:N)'));
+end
