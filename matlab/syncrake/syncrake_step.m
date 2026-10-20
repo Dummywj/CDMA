@@ -49,8 +49,9 @@ switch stage
         if cfg.noiseEnabled
             variance = cfg.trafficAmplitude^2 * cfg.chipRate / ...
                 (192/0.02) / 10^(cfg.EbNoDb/10);
+            % noiseSeedOffset separates the noise of different Eb/N0 points.
             stream = RandStream('mt19937ar', ...
-                'Seed', cfg.seed + 100000 + batch);
+                'Seed', cfg.seed + 100000 + cfg.noiseSeedOffset + batch);
             y = y + sqrt(variance/2) * complex( ...
                 randn(stream,cfg.rxChips,1), randn(stream,cfg.rxChips,1));
         end
@@ -86,10 +87,24 @@ switch stage
             i2 = i1;
             peak2 = peak1;
         end
+        % Noise floor: mean metric of delays away from both selected peaks.
+        floorMask = available & abs(delays-delays(i2)) >= cfg.minPathSeparation;
+        if any(floorMask)
+            noiseFloor = max(mean(metric(floorMask)), eps);
+        else
+            noiseFloor = eps;
+        end
+        ratio1 = peak1/noiseFloor;
+        ratio2 = peak2/noiseFloor;
+        lock = double(ratio1 >= cfg.peakToFloorThreshold);
+        if ratio2 < cfg.peakToFloorThreshold
+            % Second peak is indistinguishable from noise: fall back to a
+            % single Finger by duplicating the first path.
+            i2 = i1;
+        end
         selectedDelays = sort([delays(i1); delays(i2)]);
-        lock = double(peak1 >= cfg.syncThreshold && peak2 >= cfg.syncThreshold);
         meta = [lock; selectedDelays(1); selectedDelays(2); ...
-            peak1; peak2; delays(i1)];
+            ratio1; ratio2; delays(i1)];
         y = [rx; complex(meta,0)];
     case 'SyncMetadata'
         y = real(u(end-5:end));

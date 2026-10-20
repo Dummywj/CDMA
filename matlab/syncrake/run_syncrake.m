@@ -67,9 +67,14 @@ stopTime = sprintf('%.12g',(numBatches-1)*cfg.batchSeconds);
 ebno = ebnoGrid(:).';
 rows = zeros(numel(ebno),7);
 elapsedSeconds = zeros(numel(ebno),1);
+% Each Eb/N0 point uses its own block of noise seeds, so points are
+% statistically independent instead of reusing one scaled noise realization.
+seedStride = 100000;
+assert(numBatches <= seedStride, 'numBatches must not exceed the noise seed stride.');
 for k=1:numel(ebno)
     cfg.noiseEnabled = true;
     cfg.EbNoDb = ebno(k);
+    cfg.noiseSeedOffset = k*seedStride;
     assignin('base','cfg',cfg);
     timer = tic;
     out = sim('syncrake','StopTime',stopTime);
@@ -92,7 +97,7 @@ for k=1:numel(ebno)
     writetable(results,fullfile(resultDir,'ber.csv'));
     clear out tx rx syncData locks;
 end
-cfg.noiseEnabled = true; cfg.EbNoDb = 2;
+cfg.noiseEnabled = true; cfg.EbNoDb = 2; cfg.noiseSeedOffset = 0;
 assignin('base','cfg',cfg);
 save(fullfile(resultDir,'diagnostic.mat'),'diagnostic','cfg', ...
     'measuredVariance','expectedVariance','results','elapsedSeconds','validation');

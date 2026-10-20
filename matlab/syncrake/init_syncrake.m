@@ -5,20 +5,21 @@ if evalin('base', "exist('cfg','var')")
     previous = evalin('base','cfg');
     required = {'modelVersion','chipRate','batchSeconds','chipsPerBatch', ...
         'payloadPerFrame','framesPerBatch','pilotAmplitude','syncAmplitude', ...
-        'trafficAmplitude','EbNoDb','noiseEnabled','seed','trellis','pn', ...
+        'trafficAmplitude','EbNoDb','noiseEnabled','seed','noiseSeedOffset', ...
+        'trellis','pn', ...
         'trafficWalsh','syncWalsh','trafficPermutation','syncPermutation', ...
         'pathDelays','pathGains','maxPathDelay','rxChips','samplesPerChip', ...
         'matchFilterTaps','matchFilterGroupDelay','searchMinDelay', ...
-        'searchMaxDelay','searchLength','minPathSeparation','syncThreshold'};
+        'searchMaxDelay','searchLength','minPathSeparation','peakToFloorThreshold'};
     if isstruct(previous) && isscalar(previous) && ...
-            all(isfield(previous,required)) && previous.modelVersion == 1
+            all(isfield(previous,required)) && previous.modelVersion == 2
         cfg = previous;
         assignin('base','cfg',cfg);
         return
     end
 end
 cfg = struct();
-cfg.modelVersion = 1;
+cfg.modelVersion = 2;
 cfg.chipRate = 1228800;
 cfg.batchSeconds = 0.08;
 cfg.chipsPerBatch = 98304;
@@ -30,6 +31,8 @@ cfg.trafficAmplitude = 1;
 cfg.EbNoDb = 4;
 cfg.noiseEnabled = true;
 cfg.seed = 20261018;
+% Added to the noise seed; run_syncrake sets a distinct value per Eb/N0 point.
+cfg.noiseSeedOffset = 0;
 cfg.trellis = poly2trellis(9, [753 561]);
 cfg.pn = repmat(short_pn(), 3, 1);
 H = hadamard(64);
@@ -53,14 +56,14 @@ cfg.searchMinDelay = 0;
 cfg.searchMaxDelay = 12;
 % Keep enough trailing samples for every candidate delay tested by Searcher.
 cfg.rxChips = cfg.chipsPerBatch + cfg.searchMaxDelay;
-% Use a finite synchronization observation window; the full batch remains
-% available for pilot estimation and traffic processing.
-cfg.searchLength = 8192;
+% Correlate the weak sync channel over the full batch. An 8192-chip window
+% left the second path only about 2 noise std above the floor, so Searcher
+% picked a wrong delay in 15-48% of batches between 2 and 6 dB.
+cfg.searchLength = cfg.chipsPerBatch;
 cfg.minPathSeparation = 2;
-% The normalized full-batch sync metric is small because the pilot and
-% traffic branches are present; the threshold is calibrated by the noiseless
-% and low-noise synchronization checks in verify_syncrake.
-cfg.syncThreshold = 0.005;
+% A path is accepted when its correlation peak exceeds this multiple of the
+% noise floor, measured as the mean metric of delays away from both peaks.
+cfg.peakToFloorThreshold = 4;
 assignin('base', 'cfg', cfg);
 end
 

@@ -17,6 +17,7 @@
 - [基线仿真结果](design/baseline-results.md)：平铺 Simulink 模型的 BER 结果和验证边界，仿真产物位于 `matlab/results/baseline/`。
 - [同步与两径 Rake 实现计划](design/syncrake-plan.md)：规定同步信道建立时间、导频路径信道估计、双 Finger 和 Rake 合并的分阶段实现与验收方法。
 - [同步与两径 Rake 仿真结果](design/syncrake-results.md)：记录同步搜索、导频信道估计、双 Finger 和 Rake 合并的浮点两径 AWGN 仿真结果。
+- [同步与两径 Rake 修正说明](design/syncrake-fix.md)：用 Q 函数理论参照定位 BER 曲线异常，说明噪声种子和 Searcher 的修改，以及修正后每点 1000 批的 BER 结果。
 
 ## 图示
 
