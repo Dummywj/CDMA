@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1160" viewBox="0 0 2300 1160" role="img" aria-labelledby="title desc">
+  <title id="title">CDMA 链路图：加入过采样与成形滤波</title>
+  <desc id="desc">在现有 CDMA 前向链路基础上，于 PN 扩频后加入 4 倍上采样和 IS-95 48 抽头发端成形 FIR，接收端加入匹配滤波、群时延补偿、四相位 Searcher 和抽取回 chip 速率，右侧说明各滤波环节的作用。</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#284b63"/>
+    </marker>
+    <marker id="arrowAccent" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#b85c38"/>
+    </marker>
+    <style>
+      .bg { fill: #f7f4ee; }
+      .title { font: 700 34px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #173042; }
+      .subtitle { font: 400 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #52636d; }
+      .section { font: 700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #173042; }
+      .box-title { font: 700 20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #173042; }
+      .box-text { font: 400 16px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #3f525d; }
+      .small { font: 400 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #52636d; }
+      .tx { fill: #e4f0f0; stroke: #438a87; stroke-width: 2; }
+      .rx { fill: #e9eef7; stroke: #5272a1; stroke-width: 2; }
+      .channel { fill: #fff1e7; stroke: #b85c38; stroke-width: 2; }
+      .support { fill: #f0eee7; stroke: #8a7863; stroke-width: 2; }
+      .new { fill: #fdf1d6; stroke: #c58b1c; stroke-width: 2.5; }
+      .mod { fill: #e9eef7; stroke: #c58b1c; stroke-width: 2.5; stroke-dasharray: 7 5; }
+      .domain { fill: #f3e3bf; fill-opacity: 0.35; stroke: #c58b1c; stroke-width: 1.5; stroke-dasharray: 6 6; }
+      .domain-label { font: 700 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #9a6a12; }
+      .badge { fill: #c58b1c; }
+      .badge-text { font: 700 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #ffffff; }
+      .panel { fill: #fffdf8; stroke: #c9bfae; stroke-width: 1.5; }
+      .note-title { font: 700 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #173042; }
+      .note { font: 400 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #3f525d; }
+      .axis { stroke: #52636d; stroke-width: 1.5; fill: none; }
+      .curve { stroke: #438a87; stroke-width: 3; fill: none; }
+      .mark { stroke: #8a7863; stroke-width: 1.2; stroke-dasharray: 4 4; }
+      .alias { fill: #b85c38; fill-opacity: 0.25; }
+      .wire { stroke: #284b63; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .wire-accent { stroke: #b85c38; stroke-width: 3; fill: none; marker-end: url(#arrowAccent); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="2300" height="1160"/>
+  <text class="title" x="60" y="62">CDMA 链路图：加入过采样与成形滤波</text>
+  <text class="subtitle" x="60" y="98">IS-95 / cdma2000 SR1 RC1 前向链路 · 1.2288 Mchip/s · 每 chip 4 个样本 · IS-95 48 抽头基带 FIR</text>
+
+  <text class="section" x="60" y="160">发端：扩频后上采样并成形</text>
+  <rect class="domain" x="1195" y="190" width="450" height="170" rx="16"/>
+  <text class="domain-label" x="1210" y="352">过采样域 · 4.9152 MHz</text>
+
+  <rect class="tx" x="60" y="210" width="190" height="105" rx="14"/>
+  <text class="box-title" x="155" y="250" text-anchor="middle">业务比特</text>
+  <text class="box-text" x="155" y="280" text-anchor="middle">192 位 / 20 ms 帧</text>
+
+  <rect class="tx" x="290" y="210" width="190" height="105" rx="14"/>
+  <text class="box-title" x="385" y="250" text-anchor="middle">IS-95 卷积编码</text>
+  <text class="box-text" x="385" y="280" text-anchor="middle">K=9，R=1/2，交织</text>
+
+  <rect class="tx" x="520" y="210" width="190" height="105" rx="14"/>
+  <text class="box-title" x="615" y="250" text-anchor="middle">三条逻辑信道</text>
+  <text class="box-text" x="615" y="280" text-anchor="middle">导频 / 同步 / 业务</text>
+
+  <rect class="tx" x="750" y="210" width="190" height="105" rx="14"/>
+  <text class="box-title" x="845" y="250" text-anchor="middle">Walsh 码区分</text>
+  <text class="box-text" x="845" y="280" text-anchor="middle">W0 / W32 / W1</text>
+
+  <rect class="tx" x="980" y="210" width="190" height="105" rx="14"/>
+  <text class="box-title" x="1075" y="250" text-anchor="middle">I/Q 短 PN 扩频</text>
+  <text class="box-text" x="1075" y="280" text-anchor="middle">QPSK · 1 样本/chip</text>
+
+  <rect class="new" x="1210" y="210" width="190" height="105" rx="14"/>
+  <text class="box-title" x="1305" y="250" text-anchor="middle">4 倍上采样</text>
+  <text class="box-text" x="1305" y="280" text-anchor="middle">每 chip 后插 3 个零</text>
+  <circle class="badge" cx="1392" cy="218" r="14"/>
+  <text class="badge-text" x="1392" y="223" text-anchor="middle">1</text>
+
+  <rect class="new" x="1440" y="210" width="190" height="105" rx="14"/>
+  <text class="box-title" x="1535" y="250" text-anchor="middle">发端成形 FIR</text>
+  <text class="box-text" x="1535" y="280" text-anchor="middle">IS-95 48 抽头</text>
+  <text class="small" x="1535" y="302" text-anchor="middle">限带 ±740 kHz</text>
+  <circle class="badge" cx="1622" cy="218" r="14"/>
+  <text class="badge-text" x="1622" y="223" text-anchor="middle">2</text>
+
+  <path class="wire" d="M250 262 H290"/><path class="wire" d="M480 262 H520"/>
+  <path class="wire" d="M710 262 H750"/><path class="wire" d="M940 262 H980"/>
+  <path class="wire" d="M1170 262 H1210"/><path class="wire" d="M1400 262 H1440"/>
+
+  <rect class="channel" x="480" y="430" width="760" height="180" rx="18"/>
+  <text class="section" x="860" y="468" text-anchor="middle">无线信道（过采样域）</text>
+  <rect class="support" x="525" y="492" width="320" height="72" rx="10"/>
+  <text class="box-title" x="685" y="521" text-anchor="middle">AWGN</text>
+  <text class="small" x="685" y="546" text-anchor="middle">每样本噪声方差按 4 样本/chip 换算</text>
+  <rect class="support" x="875" y="492" width="320" height="72" rx="10"/>
+  <text class="box-title" x="1035" y="521" text-anchor="middle">两径 / 瑞利信道</text>
+  <text class="small" x="1035" y="546" text-anchor="middle">延迟以样本计，可表示分数 chip</text>
+  <text class="small" x="860" y="596" text-anchor="middle">每组测试保存信道参数、随机种子和采样相位</text>
+  <path class="wire-accent" d="M1535 315 V520 H1240"/>
+  <path class="wire-accent" d="M480 520 H28 V712 H150 V760"/>
+
+  <text class="section" x="60" y="680">收端：匹配滤波、选相位后抽取回 chip 速率</text>
+  <rect class="domain" x="45" y="735" width="1030" height="170" rx="16"/>
+  <text class="domain-label" x="1065" y="897" text-anchor="end">过采样域 · 4.9152 MHz</text>
+
+  <rect class="mod" x="60" y="760" width="180" height="120" rx="14"/>
+  <text class="box-title" x="150" y="798" text-anchor="middle">RF / ADC</text>
+  <text class="box-text" x="150" y="828" text-anchor="middle">下变频 → I/Q</text>
+  <text class="small" x="150" y="852" text-anchor="middle">4 样本/chip 采样</text>
+
+  <rect class="new" x="262" y="760" width="180" height="120" rx="14"/>
+  <text class="box-title" x="352" y="798" text-anchor="middle">接收匹配 FIR</text>
+  <text class="box-text" x="352" y="828" text-anchor="middle">与发端同系数</text>
+  <text class="small" x="352" y="852" text-anchor="middle">限制噪声带宽</text>
+  <circle class="badge" cx="434" cy="768" r="14"/>
+  <text class="badge-text" x="434" y="773" text-anchor="middle">3</text>
+
+  <rect class="new" x="464" y="760" width="180" height="120" rx="14"/>
+  <text class="box-title" x="554" y="798" text-anchor="middle">群时延补偿</text>
+  <text class="box-text" x="554" y="828" text-anchor="middle">收发合计 47 样本</text>
+  <text class="small" x="554" y="852" text-anchor="middle">约 11.75 chip</text>
+  <circle class="badge" cx="636" cy="768" r="14"/>
+  <text class="badge-text" x="636" y="773" text-anchor="middle">4</text>
+
+  <rect class="mod" x="666" y="760" width="180" height="120" rx="14"/>
+  <text class="box-title" x="756" y="798" text-anchor="middle">Searcher</text>
+  <text class="box-text" x="756" y="828" text-anchor="middle">4 相位 × 延迟搜索</text>
+  <text class="small" x="756" y="852" text-anchor="middle">1/4 chip 分辨率</text>
+
+  <rect class="new" x="868" y="760" width="180" height="120" rx="14"/>
+  <text class="box-title" x="958" y="798" text-anchor="middle">选相位 · ÷4 抽取</text>
+  <text class="box-text" x="958" y="828" text-anchor="middle">按最佳相位取样</text>
+  <text class="small" x="958" y="852" text-anchor="middle">回到 1 样本/chip</text>
+  <circle class="badge" cx="1040" cy="768" r="14"/>
+  <text class="badge-text" x="1040" y="773" text-anchor="middle">5</text>
+
+  <rect class="rx" x="1070" y="760" width="180" height="120" rx="14"/>
+  <text class="box-title" x="1160" y="798" text-anchor="middle">两路 Finger</text>
+  <text class="box-text" x="1160" y="828" text-anchor="middle">导频估计 h_hat</text>
+  <text class="small" x="1160" y="852" text-anchor="middle">PN / Walsh 解扩</text>
+
+  <rect class="rx" x="1272" y="760" width="180" height="120" rx="14"/>
+  <text class="box-title" x="1362" y="798" text-anchor="middle">Rake 合并</text>
+  <text class="box-text" x="1362" y="828" text-anchor="middle">最大比合并 MRC</text>
+  <text class="small" x="1362" y="852" text-anchor="middle">输出软值</text>
+
+  <rect class="rx" x="1474" y="760" width="180" height="120" rx="14"/>
+  <text class="box-title" x="1564" y="798" text-anchor="middle">解交织 · Viterbi</text>
+  <text class="box-text" x="1564" y="828" text-anchor="middle">软判决译码</text>
+  <text class="small" x="1564" y="852" text-anchor="middle">恢复比特 / BER</text>
+
+  <path class="wire" d="M240 820 H262"/><path class="wire" d="M442 820 H464"/>
+  <path class="wire" d="M644 820 H666"/><path class="wire" d="M846 820 H868"/>
+  <path class="wire" d="M1048 820 H1070"/><path class="wire" d="M1250 820 H1272"/>
+  <path class="wire" d="M1452 820 H1474"/>
+
+  <rect class="new" x="60" y="958" width="34" height="22" rx="5"/>
+  <text class="small" x="104" y="975">新增模块</text>
+  <rect class="mod" x="200" y="958" width="34" height="22" rx="5"/>
+  <text class="small" x="244" y="975">需修改的模块</text>
+  <rect class="rx" x="370" y="958" width="34" height="22" rx="5"/>
+  <text class="small" x="414" y="975">沿用现有实现</text>
+  <rect class="domain" x="540" y="958" width="34" height="22" rx="5"/>
+  <text class="small" x="584" y="975">过采样域：4 样本/chip；其余为 chip 速率（1 样本/chip）</text>
+
+  <rect class="support" x="60" y="1010" width="1595" height="70" rx="12"/>
+  <text class="box-text" x="857" y="1040" text-anchor="middle">验证顺序：整数延迟、理想相位下复现现有 BER → 分数 chip 延迟与采样偏差 → 两径瑞利与 Rake</text>
+  <text class="box-text" x="857" y="1066" text-anchor="middle">→ 定点量化 → RTL 逐比特 → 硬件联试</text>
+
+  <rect class="panel" x="1700" y="130" width="560" height="950" rx="16"/>
+  <text class="section" x="1725" y="172">为什么要加滤波器</text>
+  <text class="note-title" x="1740" y="210">IS-95 成形滤波器幅频响应（示意）</text>
+  <path class="alias" d="M2068 334 L2068 257 C2092 265, 2108 330, 2135 330 L2220 330 L2220 334 Z"/>
+  <line class="mark" x1="2055" y1="236" x2="2055" y2="334"/>
+  <line class="mark" x1="2068" y1="236" x2="2068" y2="334" style="stroke:#b85c38"/>
+  <line class="mark" x1="2135" y1="236" x2="2135" y2="334"/>
+  <path class="curve" d="M1740 250 H2055 C2085 250, 2105 330, 2135 330 H2220"/>
+  <path class="axis" d="M1740 236 V334 H2226"/>
+  <text class="small" x="1734" y="255" text-anchor="end">0 dB</text>
+  <text class="small" x="1734" y="334" text-anchor="end">−40</text>
+  <text class="small" x="1740" y="354" text-anchor="middle">0</text>
+  <text class="small" x="2052" y="354" text-anchor="end">590</text>
+  <text class="small" x="2072" y="354" style="fill:#b85c38">614.4</text>
+  <text class="small" x="2135" y="372" text-anchor="middle">740</text>
+  <text class="small" x="2222" y="354" text-anchor="end">900 kHz</text>
+  <rect class="alias" x="1740" y="384" width="18" height="14"/>
+  <text class="small" x="1766" y="396">1 样本/chip 时 fs/2 = 614.4 kHz，阴影部分混叠</text>
+  <text class="small" x="1766" y="419">4 样本/chip 时 fs/2 = 2457.6 kHz，不混叠</text>
+
+  <circle class="badge" cx="1740" cy="449" r="13"/>
+  <text class="badge-text" x="1740" y="454" text-anchor="middle">1</text>
+  <text class="note-title" x="1762" y="455">4 倍上采样</text>
+  <text class="note" x="1762" y="480">每 chip 1 点只能表示 ±614.4 kHz，成形后信号</text>
+  <text class="note" x="1762" y="502">占到 ±740 kHz，过渡带会混叠。4 点覆盖 ±2.46</text>
+  <text class="note" x="1762" y="524">MHz，并与 IS-95 FIR 的 Tc/4 抽样周期一致。</text>
+
+  <circle class="badge" cx="1740" cy="554" r="13"/>
+  <text class="badge-text" x="1740" y="559" text-anchor="middle">2</text>
+  <text class="note-title" x="1762" y="560">发端成形 FIR</text>
+  <text class="note" x="1762" y="585">矩形 chip 频谱为 sinc，第一旁瓣只低约 13 dB，</text>
+  <text class="note" x="1762" y="607">会泄漏到相邻 1.25 MHz 载波。成形后通带波纹</text>
+  <text class="note" x="1762" y="629">≤1.5 dB，740 kHz 以上衰减 40 dB。</text>
+
+  <circle class="badge" cx="1740" cy="659" r="13"/>
+  <text class="badge-text" x="1740" y="664" text-anchor="middle">3</text>
+  <text class="note-title" x="1762" y="665">接收匹配 FIR</text>
+  <text class="note" x="1762" y="690">与发端同系数，限制进入接收机的噪声带宽，使</text>
+  <text class="note" x="1762" y="712">采样点信噪比最大；收发级联近似满足奈奎斯特</text>
+  <text class="note" x="1762" y="734">无 ISI 准则，采样点上相邻 chip 互不干扰。</text>
+
+  <circle class="badge" cx="1740" cy="764" r="13"/>
+  <text class="badge-text" x="1740" y="769" text-anchor="middle">4</text>
+  <text class="note-title" x="1762" y="770">群时延补偿</text>
+  <text class="note" x="1762" y="795">每个 48 抽头对称 FIR 延迟 23.5 样本，收发合计</text>
+  <text class="note" x="1762" y="817">47 样本（约 11.75 chip，非整数），需从 Searcher</text>
+  <text class="note" x="1762" y="839">结果中扣除，并相应扩大延迟搜索范围。</text>
+
+  <circle class="badge" cx="1740" cy="869" r="13"/>
+  <text class="badge-text" x="1740" y="874" text-anchor="middle">5</text>
+  <text class="note-title" x="1762" y="875">选相位与 ÷4 抽取</text>
+  <text class="note" x="1762" y="900">Searcher 在 4 个采样相位上找相关峰，得到 1/4</text>
+  <text class="note" x="1762" y="922">chip 定时；按最佳相位抽取回 1 样本/chip 后，</text>
+  <text class="note" x="1762" y="944">Finger、Rake 和 Viterbi 无需修改。</text>
+
+  <rect class="support" x="1725" y="972" width="510" height="92" rx="10"/>
+  <text class="note" x="1745" y="998">理想定时的 AWGN 下，加滤波器不会改善 BER，最多持平。</text>
+  <text class="note" x="1745" y="1022">它的作用是让模型能表示带限波形、分数 chip 延迟和</text>
+  <text class="note" x="1745" y="1046">定时误差，并为定点 / RTL 提供滤波接口与黄金数据。</text>
+</svg>
