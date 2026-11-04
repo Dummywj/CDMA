@@ -134,7 +134,7 @@ switch stage
     case 'PilotEstimate'
         rx = u(1:cfg.rxSamples);
         meta = real(u(cfg.rxSamples+1:cfg.rxSamples+6));
-        tau = round(meta(2:3));
+        tau = finger_delays(meta(2:3),cfg);
         ref = cfg.pilotAmplitude * cfg.pn;
         h = zeros(2,1);
         denom = sum(abs(ref).^2);
@@ -150,7 +150,7 @@ switch stage
     case 'RakeTraffic'
         rx = u(1:cfg.rxSamples);
         meta = real(u(cfg.rxSamples+1:cfg.rxSamples+6));
-        tau = round(meta(2:3));
+        tau = finger_delays(meta(2:3),cfg);
         h = u(end-1:end);
         if meta(1) < 0.5
             % A failed synchronization attempt must not be treated as a
@@ -195,6 +195,16 @@ switch stage
         error('Unknown syncrake stage: %s', stage);
 end
 y = double(y(:));
+end
+
+function tau = finger_delays(delays,cfg)
+% Keep Searcher metadata intact; apply the ablation to both Finger stages.
+tau = round(delays);
+if cfg.forceIntegerChipTiming
+    tau = round(tau/cfg.samplesPerChip)*cfg.samplesPerChip;
+    % A fractional upper search bound may round beyond the allocated tail.
+    tau = min(tau,floor(cfg.searchMaxDelaySamples/cfg.samplesPerChip)*cfg.samplesPerChip);
+end
 end
 
 function y = sync_waveform(cfg)

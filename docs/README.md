@@ -19,10 +19,12 @@
 - [同步与两径 Rake 仿真结果](design/syncrake-results.md)：记录同步搜索、导频信道估计、双 Finger 和 Rake 合并的浮点两径 AWGN 仿真结果。
 - [同步与两径 Rake 修正说明](design/syncrake-fix.md)：用 Q 函数理论参照定位 BER 曲线异常，说明噪声种子和 Searcher 的修改，以及修正后每点 1000 批的 BER 结果。
 
-- [同步与两径 Rake 的 IS-95 成形模式](design/syncrake-shaping.md)：说明可选 4 倍采样链路、参数单位、群时延与尾部处理、噪声标定及验证入口。
+- [同步与两径 Rake 的 IS-95 成形模式](design/syncrake-shaping.md)：说明可选 4 倍采样链路、整 chip 定时消融、A/B/C/D/D-int 的 1000 批 BER 对照；补充弱径相关峰偏移的无噪声/高 SNR 复核、相干能量交叉项、Searcher 精度与复现入口。
 
 ## 图示
 
+- [成形与分数 chip 定时 BER 对照](pic/syncrake-shaping-ber.svg)：比较单径基线、原两径 Rake、整 chip/半 chip 两径成形和禁用细定时的结果，并叠加理想卷积码与 MRC 参照。
+- [两径相关峰偏移诊断](pic/syncrake-peak-bias.svg)：对照 C/D 的单径、双径同步、完整无噪声与逐批 6 dB 相关轮廓，说明强径旁瓣如何改变弱径相邻采样点的排序。
 - [CDMA 通信链路图](pic/cdma-link.svg)：展示项目的发端、无线信道、同步、两径 Rake 收端和验证路径。
 - [加入过采样与成形滤波的链路图](pic/cdma-link-filter.svg)：在现有链路上标出 4 倍上采样、IS-95 发端成形 FIR、接收匹配滤波、群时延补偿和选相位抽取，并说明各环节的作用。
 - [成形滤波时域四阶段](pic/shaping-time.svg)：同一串码片依次经过 chip 速率样本、4 倍插零、48 抽头成形 FIR、接收匹配滤波与抽取，展示脉冲重叠与残余码间干扰。

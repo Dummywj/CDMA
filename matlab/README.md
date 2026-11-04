@@ -45,7 +45,7 @@ results = run_syncrake(100, -4:0.25:6);
 结果写入 `results/syncrake/`，其中 `ber.csv` 还记录每个 Eb/N0 点的同步锁定次数和锁定率。
 
 
-可选成形模式（仅模型验证，不执行 BER 扫描）：
+可选成形模式：
 
 ```matlab
 clear cfg;
@@ -57,3 +57,9 @@ report = verify_syncrake_shaping();
 ```
 
 `pathDelays` 始终使用 chip 单位，Searcher 时延输出在成形模式下使用四分之一 chip 样本单位。切换模式时模型会按配置刷新接口宽度。参数、噪声标定和批次边界见[成形模式设计与验证](../docs/design/syncrake-shaping.md)；现有 `run_syncrake` 仍执行原模式扫描。
+
+成形扫描的三个独立入口为 `run_syncrake_shaping('C',1000,-4:0.25:6)`、`run_syncrake_shaping('D',1000,-4:0.25:6)` 与 `run_syncrake_shaping('D-int',1000,-4:0.25:6)`，应在三个独立 MATLAB 进程中并行执行。每个进程自动复制模型到独立临时目录，结果写入 `results/syncrake-shaping/<case>/`。C 沿用 `[2;7]` chip 两径，D 与 D-int 使用 `[2;7.5]` chip；D-int 设置默认关闭的 `forceIntegerChipTiming`，在导频估计和业务解扩处禁用细定时，但保留 Searcher 的原始样本时延。
+
+`audit_syncrake_shaping_reference` 检查历史 A/B 参数，`diagnose_syncrake_shaping_reference` 仅重放 B 的 Searcher 诊断并核对历史锁定次数，`compare_syncrake_shaping` 生成五组 BER 与理论对照、插值汇总和 D/D-int 配对差异统计，`verify_syncrake_integer_timing` 独立验证整 chip 选相位开关。
+
+`diagnose_syncrake_peak_bias` 读取既有 C/D 扫描，重现全部 1000 批的 6 dB 时延，并增加各 100 批无噪声、30 dB、60 dB 对照，保存两径逐批复相关轮廓、误差方向与精确脉冲/参考自相关预测；`plot_syncrake_peak_bias` 绘制诊断图并汇总相干能量及相邻样本噪声差。输出在 `results/syncrake-shaping/review-timing/` 和 `docs/pic/syncrake-peak-bias.svg`，不改写 BER 数据；物理机理和复核边界见[成形模式设计文档](../docs/design/syncrake-shaping.md)。

@@ -66,12 +66,16 @@ if isempty(cfg)
     cfg.peakToFloorThreshold = 4;
 end
 if ~isfield(cfg,'shaping'), cfg.shaping = false; end
+if ~isfield(cfg,'forceIntegerChipTiming'), cfg.forceIntegerChipTiming = false; end
 names = fieldnames(overrides);
 for k = 1:numel(names)
     cfg.(names{k}) = overrides.(names{k});
 end
 assert(isscalar(cfg.shaping) && ismember(cfg.shaping,[false true]), ...
     'cfg.shaping must be a logical scalar.');
+assert(isscalar(cfg.forceIntegerChipTiming) && ...
+    ismember(cfg.forceIntegerChipTiming,[false true]), ...
+    'cfg.forceIntegerChipTiming must be a logical scalar.');
 cfg.osr = 1 + 3*double(cfg.shaping);
 cfg.samplesPerChip = cfg.osr;
 cfg.matchFilterTaps = 1;
