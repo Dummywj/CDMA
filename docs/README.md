@@ -10,6 +10,7 @@
 
 - [帧长度选择](decisions/01-frame-length.md)：规定三个帧的长度信息，避免和简化模型产生冲突。
 - [基线载荷定义](decisions/02-baseline-payload.md)：将教学基线业务帧固定为 192 个业务位，无 CRC、无尾零，并说明 BER 扫描约定。
+- [定点化范围与验收口径](decisions/03-fixed-point-scope.md)：只做 MATLAB 与 RTL 仿真、以成形模式为基线、损失相对浮点链路（BER=1e-3 处 < 0.4 dB），Searcher 改为硬件友好形式并自写定点 Viterbi。
 
 ## 设计基线
 
