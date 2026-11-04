@@ -22,6 +22,7 @@
 - [同步与两径 Rake 修正说明](design/syncrake-fix.md)：用 Q 函数理论参照定位 BER 曲线异常，说明噪声种子和 Searcher 的修改，以及修正后每点 1000 批的 BER 结果。
 
 - [同步与两径 Rake 的 IS-95 成形模式](design/syncrake-shaping.md)：说明可选 4 倍采样链路、整 chip 定时消融、A/B/C/D/D-int 的 1000 批 BER 对照；补充弱径相关峰偏移的无噪声/高 SNR 复核、相干能量交叉项、Searcher 精度与复现入口。
+- [定点运算库](design/fixed-lib.md)：`matlab/fixed/` 中任意位宽定点量化、加减乘、复数乘、累加寄存器、移位与溢出统计函数的接口和语义，含 int64 参考交叉验证。
 
 ## 图示
 
