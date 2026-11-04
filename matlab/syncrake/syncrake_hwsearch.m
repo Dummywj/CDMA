@@ -1,5 +1,8 @@
 function [meta,metric] = syncrake_hwsearch(rx,cfg)
 % Pilot-only coherent segments followed by noncoherent energy accumulation.
+if isfield(cfg,'fixed') && cfg.fixed.Searcher
+ [meta,metric]=fixed_search(rx,cfg); return
+end
 n=cfg.searcherNc*cfg.searcherM;
 delays=(cfg.searchMinDelaySamples:cfg.searchMaxDelaySamples).';
 metric=zeros(size(delays));

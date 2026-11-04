@@ -1,0 +1,6 @@
+function yes=fixed_dispatch(stage,cfg)
+% Select numeric stages implemented wholly in the arithmetic library.
+yes=(strcmp(stage,'ChannelSum') && cfg.fixed.Tx) || ...
+ (strcmp(stage,'PilotEstimate') && cfg.fixed.PilotEstimate) || ...
+ (strcmp(stage,'RakeTraffic') && (cfg.fixed.RakeTraffic || cfg.fixed.Soft));
+end

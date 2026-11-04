@@ -2,6 +2,7 @@ function cfg = init_syncrake(overrides)
 % Initialize the floating-point synchronization and two-path Rake model.
 % Optional scalar struct overrides inputs; derived sample sizes are refreshed.
 addpath(fileparts(mfilename('fullpath')));
+addpath(fullfile(fileparts(mfilename('fullpath')),'..','fixed'));
 if nargin < 1, overrides = struct(); end
 assert(isstruct(overrides) && isscalar(overrides), 'Overrides must be a scalar struct.');
 cfg = [];
@@ -75,6 +76,7 @@ names = fieldnames(overrides);
 for k = 1:numel(names)
     cfg.(names{k}) = overrides.(names{k});
 end
+cfg = fixed_config(cfg);
 assert(isscalar(cfg.shaping) && ismember(cfg.shaping,[false true]), ...
     'cfg.shaping must be a logical scalar.');
 assert(isscalar(cfg.forceIntegerChipTiming) && ...

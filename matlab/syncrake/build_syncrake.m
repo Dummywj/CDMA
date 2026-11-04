@@ -51,11 +51,14 @@ add_block('simulink/Sources/Constant',[model '/PilotAmplitude'], ...
     'OutDataTypeStr','double','Position',[665 465 730 500]);
 stage('PilotWalsh',N,'real',[910 460 1040 505]);
 add_line(model,'PilotAmplitude/1','PilotWalsh/1','autorouting','on');
-add_block('simulink/Math Operations/Sum',[model '/ChannelSum'], ...
-    'Inputs','+++','IconShape','rectangular','Position',[1120 335 1155 390]);
-add_line(model,'TrafficWalsh/1','ChannelSum/1','autorouting','on');
-add_line(model,'SyncWalsh/1','ChannelSum/2','autorouting','on');
-add_line(model,'PilotWalsh/1','ChannelSum/3','autorouting','on');
+add_block('simulink/Signal Routing/Mux',[model '/ChannelMux'], ...
+    'Inputs','[cfg.chipsPerBatch cfg.chipsPerBatch cfg.chipsPerBatch]', ...
+    'Position',[1090 335 1100 390]);
+stage('ChannelSum',N,'real',[1120 335 1240 390]);
+add_line(model,'ChannelMux/1','ChannelSum/1','autorouting','on');
+add_line(model,'TrafficWalsh/1','ChannelMux/1','autorouting','on');
+add_line(model,'SyncWalsh/1','ChannelMux/2','autorouting','on');
+add_line(model,'PilotWalsh/1','ChannelMux/3','autorouting','on');
 
 stage('IQSpread','cfg.txSamples','complex',[1060 595 1190 640],'left');
 add_line(model,'ChannelSum/1','IQSpread/1','autorouting','on');

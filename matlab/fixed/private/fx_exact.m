@@ -50,12 +50,11 @@ function [n, e] = dyadic(x)
 [f, e] = log2(abs(x));
 n = sign(x) .* (f * 2^53);
 e = e - 53;
-for k = 1:53
-    even = n ~= 0 & mod(n, 2) == 0;
-    if ~any(even(:))
-        break;
-    end
-    n(even) = n(even) / 2;
-    e(even) = e(even) + 1;
-end
+% Isolate the least significant set bit in an unsigned exact significand.
+u = uint64(abs(n));
+low = bitand(u, bitcmp(u) + uint64(1));
+[~, shift] = log2(double(low));
+shift = max(0, shift - 1);
+n = pow2(n, -shift);
+e = e + shift;
 end

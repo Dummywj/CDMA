@@ -25,6 +25,7 @@
 - [硬件友好 Searcher](design/searcher-hw.md)：基于导频的分段相干/非相干能量搜索（Nc=2048、M=48、T=2），无开方无除法；C-hw/D-hw 1000 批 BER 与原 Searcher 对照及差距归因，作为定点化的新浮点参考。
 - [定点运算库](design/fixed-lib.md)：`matlab/fixed/` 中任意位宽定点量化、加减乘、复数乘、累加寄存器、移位与溢出统计函数的接口和语义，含 int64 参考交叉验证。
 - [定点 Viterbi](design/fixed-viterbi.md)：自写 K=9、R=1/2 Viterbi，浮点模式与 q=3/4 量化软判决模式均与 vitdec 逐位一致，含平局规则、路径度量归一化与软值位数瀑布实验。
+- [定点集成（步骤 0~3）](design/fixed-integration.md)：浮点黄金数据、逐节点定点开关与格式、二次幂 AGC 的 ADC、宽格式 206 批逐比特一致性验收与 2000 批节点范围统计。
 
 ## 图示
 

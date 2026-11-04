@@ -25,6 +25,8 @@ if strcmp(action, 'record')
     counts(k) = counts(k) + nnz(over);
     totals(k) = totals(k) + numel(over);
 end
-out = table(names, counts, totals, firsts, ...
-    'VariableNames', {'Node','Count','TotalSamples','FirstOccurrence'});
+if nargout > 0
+    out = table(names, counts, totals, firsts, ...
+        'VariableNames', {'Node','Count','TotalSamples','FirstOccurrence'});
+end
 end

@@ -2,7 +2,13 @@ function y = syncrake_step(stage, u)
 % Implement the synchronization and two-path Rake teaching stages.
 cfg = evalin('base', 'cfg');
 u = u(:);
+if ~isfield(cfg,'fixed'), cfg=fixed_config(cfg); end
+if fixed_dispatch(stage,cfg)
+    y=fixed_stage(stage,u,cfg); return
+end
 switch stage
+    case 'ChannelSum'
+        v=reshape(u,[],3); y=(v(:,1)+v(:,2))+v(:,3);
     case 'TrafficSource'
         batch = round(real(u(1))/cfg.batchSeconds);
         stream = RandStream('mt19937ar', 'Seed', cfg.seed + batch);
@@ -32,18 +38,32 @@ switch stage
         data = data(cfg.syncPermutation,:);
         y = data(:);
     case 'SyncWalsh'
-        y = cfg.syncAmplitude * kron(repelem(1-2*u,4), cfg.syncWalsh);
+        if cfg.fixed.Tx
+            y=fx_mul(kron(repelem(1-2*u,4),cfg.syncWalsh), ...
+                fx_quant(cfg.syncAmplitude,fixed_fmt(cfg,'tx.syncAmplitude',cfg.fx.signal),'tx.syncAmplitude'), ...
+                fixed_fmt(cfg,'tx.syncWalsh',cfg.fx.signal),'tx.syncWalsh');
+        else
+            y = cfg.syncAmplitude * kron(repelem(1-2*u,4), cfg.syncWalsh);
+        end
     case 'PilotWalsh'
         y = real(u(1))*ones(cfg.chipsPerBatch,1);
+        if cfg.fixed.Tx, y=fx_quant(y,fixed_fmt(cfg,'tx.pilotWalsh',cfg.fx.signal),'tx.pilotWalsh'); end
     case 'IQSpread'
         chips = u .* cfg.pn;
+        if cfg.fixed.Tx
+            chips=fx_cmul(fx_quant(u,fixed_fmt(cfg,'tx.input',cfg.fx.signal),'tx.input'),fx_quant(cfg.pn,fixed_fmt(cfg,'tx.pn',cfg.fx.coef),'tx.pn'),fixed_fmt(cfg,'tx.spread',cfg.fx.signal),'tx.spread');
+        end
         if cfg.samplesPerChip == 1
             y = chips;
         else
             stuffed = zeros(cfg.txSamples,1);
             stuffed(1:cfg.samplesPerChip:cfg.chipsPerBatch*cfg.samplesPerChip) = chips;
             % Real symmetric taps filter I and Q independently; keep the tail.
-            y = filter(cfg.matchFilterTaps(:),1,stuffed);
+            if cfg.fixed.TxFIR
+                y=fixed_fir(stuffed,cfg,'tx.fir');
+            else
+                y = filter(cfg.matchFilterTaps(:),1,stuffed);
+            end
         end
     case 'TwoPathAWGN'
         batch = round(real(u(end))/cfg.batchSeconds);
@@ -66,13 +86,18 @@ switch stage
                 randn(stream,cfg.channelSamples,1), randn(stream,cfg.channelSamples,1));
         end
     case 'MatchFilter'
+        if cfg.fixed.ADC, u=fixed_adc(u,cfg); end
         % One sample per chip: the rectangular matched-filter interface is
         % an identity operation, with an explicit zero group delay.
         if cfg.samplesPerChip == 1
             y = u;
         else
             taps = cfg.matchFilterTaps(:);
-            filtered = filter(taps, 1, u);
+            if cfg.fixed.MF
+                filtered=fixed_fir(u,cfg,'mf');
+            else
+                filtered = filter(taps, 1, u);
+            end
             % Remove the combined Tx/Rx delay without globally decimating.
             y = filtered(cfg.matchFilterGroupDelay+(1:cfg.rxSamples));
         end
