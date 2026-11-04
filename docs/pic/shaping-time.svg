@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1010" viewBox="0 0 1180 1010" role="img" aria-label="4 倍上采样与发端成形 FIR 的时域四个阶段">
+<style>
+  svg { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#8a8984; --grid:#e6e5e1;
+        --axis:#b9b8b2; --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --ghost:#c9c8c2; --band:#2a78d6; }
+  @media (prefers-color-scheme: dark) {
+    svg { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#8d8c86; --grid:#2e2e2c;
+          --axis:#55554f; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --ghost:#4a4a46; --band:#3987e5; }
+  }
+  text { font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",-apple-system,sans-serif; fill:var(--ink); }
+  .bg { fill:var(--surface); }
+  .t1 { font-size:22px; font-weight:700; }
+  .t2 { font-size:14px; fill:var(--ink2); }
+  .pt { font-size:16px; font-weight:700; }
+  .ps { font-size:13px; fill:var(--ink2); }
+  .tick { font-size:12px; fill:var(--muted); }
+  .lab { font-size:12.5px; fill:var(--ink2); }
+  .note { font-size:12.5px; fill:var(--ink); }
+  .grid { stroke:var(--grid); stroke-width:1; }
+  .axis { stroke:var(--axis); stroke-width:1; }
+  .s1 { stroke:var(--s1); fill:none; stroke-width:2; stroke-linejoin:round; }
+  .s2 { stroke:var(--s2); fill:none; stroke-width:2; stroke-linejoin:round; }
+  .s3 { stroke:var(--s3); fill:none; stroke-width:2; stroke-linejoin:round; }
+  .ghost { stroke:var(--ghost); fill:none; stroke-width:1.2; }
+  .dash { stroke-dasharray:5 4; }
+  .mask { stroke:var(--ink2); fill:none; stroke-width:1.2; stroke-dasharray:3 3; }
+  .f1 { fill:var(--s1); stroke:var(--surface); stroke-width:2; }
+  .f2 { fill:var(--s2); stroke:var(--surface); stroke-width:2; }
+  .f3 { fill:var(--s3); stroke:var(--surface); stroke-width:2; }
+  .hollow { fill:var(--surface); stroke:var(--muted); stroke-width:1.5; }
+  .band { fill:var(--band); opacity:.07; }
+</style>
+<rect class="bg" width="1180" height="1010"/>
+<text class="t1" x="40" y="40">4 倍上采样与发端成形：时域四个阶段</text><text class="t2" x="40" y="64">同一串 16 个码片（实数示意，I、Q 两路各自独立做相同处理）；横轴单位为 chip，Tc ≈ 0.814 μs，Ts = Tc/4 ≈ 0.203 μs</text>
+<text class="pt" x="100" y="104">① IS-95 扩频后：每 chip 一个样本（1.2288 Msps）</text><text class="ps" x="100" y="123">当前模型就在这一层工作；虚线是“直接当方波发出去”的样子——边沿陡峭，频谱很宽</text>
+<line class="grid" x1="100" x2="1140" y1="240.0" y2="240.0"/>
+<text class="tick" x="92" y="244.0" text-anchor="end">-1</text>
+<line class="grid" x1="100" x2="1140" y1="200.0" y2="200.0"/>
+<text class="tick" x="92" y="204.0" text-anchor="end">0</text>
+<line class="grid" x1="100" x2="1140" y1="160.0" y2="160.0"/>
+<text class="tick" x="92" y="164.0" text-anchor="end">1</text>
+<text class="tick" x="137.8" y="278" text-anchor="middle">0</text>
+<text class="tick" x="200.8" y="278" text-anchor="middle">1</text>
+<text class="tick" x="263.9" y="278" text-anchor="middle">2</text>
+<text class="tick" x="326.9" y="278" text-anchor="middle">3</text>
+<text class="tick" x="389.9" y="278" text-anchor="middle">4</text>
+<text class="tick" x="453.0" y="278" text-anchor="middle">5</text>
+<text class="tick" x="516.0" y="278" text-anchor="middle">6</text>
+<text class="tick" x="579.0" y="278" text-anchor="middle">7</text>
+<text class="tick" x="642.1" y="278" text-anchor="middle">8</text>
+<text class="tick" x="705.1" y="278" text-anchor="middle">9</text>
+<text class="tick" x="768.1" y="278" text-anchor="middle">10</text>
+<text class="tick" x="831.2" y="278" text-anchor="middle">11</text>
+<text class="tick" x="894.2" y="278" text-anchor="middle">12</text>
+<text class="tick" x="957.2" y="278" text-anchor="middle">13</text>
+<text class="tick" x="1020.2" y="278" text-anchor="middle">14</text>
+<text class="tick" x="1083.3" y="278" text-anchor="middle">15</text>
+<line class="axis" x1="100" x2="1140" y1="200.0" y2="200.0"/>
+<text class="lab" x="1140" y="296" text-anchor="end">时间 / chip</text>
+<polyline class="ghost dash" points="106.3,160.0 169.3,160.0 169.3,240.0 232.4,240.0 232.4,160.0 295.4,160.0 295.4,160.0 358.4,160.0 358.4,240.0 421.5,240.0 421.5,240.0 484.5,240.0 484.5,240.0 547.5,240.0 547.5,160.0 610.5,160.0 610.5,240.0 673.6,240.0 673.6,160.0 736.6,160.0 736.6,160.0 799.6,160.0 799.6,240.0 862.7,240.0 862.7,160.0 925.7,160.0 925.7,240.0 988.7,240.0 988.7,240.0 1051.8,240.0 1051.8,160.0 1114.8,160.0"/>
+<line class="s1" x1="137.8" x2="137.8" y1="200.0" y2="160.0" stroke-width="1.6"/>
+<circle class="f1" cx="137.8" cy="160.0" r="4.5"><title>chip 0: +1</title></circle>
+<line class="s1" x1="200.8" x2="200.8" y1="200.0" y2="240.0" stroke-width="1.6"/>
+<circle class="f1" cx="200.8" cy="240.0" r="4.5"><title>chip 1: -1</title></circle>
+<line class="s1" x1="263.9" x2="263.9" y1="200.0" y2="160.0" stroke-width="1.6"/>
+<circle class="f1" cx="263.9" cy="160.0" r="4.5"><title>chip 2: +1</title></circle>
+<line class="s1" x1="326.9" x2="326.9" y1="200.0" y2="160.0" stroke-width="1.6"/>
+<circle class="f1" cx="326.9" cy="160.0" r="4.5"><title>chip 3: +1</title></circle>
+<line class="s1" x1="389.9" x2="389.9" y1="200.0" y2="240.0" stroke-width="1.6"/>
+<circle class="f1" cx="389.9" cy="240.0" r="4.5"><title>chip 4: -1</title></circle>
+<line class="s1" x1="453.0" x2="453.0" y1="200.0" y2="240.0" stroke-width="1.6"/>
+<circle class="f1" cx="453.0" cy="240.0" r="4.5"><title>chip 5: -1</title></circle>
+<line class="s1" x1="516.0" x2="516.0" y1="200.0" y2="240.0" stroke-width="1.6"/>
+<circle class="f1" cx="516.0" cy="240.0" r="4.5"><title>chip 6: -1</title></circle>
+<line class="s1" x1="579.0" x2="579.0" y1="200.0" y2="160.0" stroke-width="1.6"/>
+<circle class="f1" cx="579.0" cy="160.0" r="4.5"><title>chip 7: +1</title></circle>
+<line class="s1" x1="642.1" x2="642.1" y1="200.0" y2="240.0" stroke-width="1.6"/>
+<circle class="f1" cx="642.1" cy="240.0" r="4.5"><title>chip 8: -1</title></circle>
+<line class="s1" x1="705.1" x2="705.1" y1="200.0" y2="160.0" stroke-width="1.6"/>
+<circle class="f1" cx="705.1" cy="160.0" r="4.5"><title>chip 9: +1</title></circle>
+<line class="s1" x1="768.1" x2="768.1" y1="200.0" y2="160.0" stroke-width="1.6"/>
+<circle class="f1" cx="768.1" cy="160.0" r="4.5"><title>chip 10: +1</title></circle>
+<line class="s1" x1="831.2" x2="831.2" y1="200.0" y2="240.0" stroke-width="1.6"/>
+<circle class="f1" cx="831.2" cy="240.0" r="4.5"><title>chip 11: -1</title></circle>
+<line class="s1" x1="894.2" x2="894.2" y1="200.0" y2="160.0" stroke-width="1.6"/>
+<circle class="f1" cx="894.2" cy="160.0" r="4.5"><title>chip 12: +1</title></circle>
+<line class="s1" x1="957.2" x2="957.2" y1="200.0" y2="240.0" stroke-width="1.6"/>
+<circle class="f1" cx="957.2" cy="240.0" r="4.5"><title>chip 13: -1</title></circle>
+<line class="s1" x1="1020.2" x2="1020.2" y1="200.0" y2="240.0" stroke-width="1.6"/>
+<circle class="f1" cx="1020.2" cy="240.0" r="4.5"><title>chip 14: -1</title></circle>
+<line class="s1" x1="1083.3" x2="1083.3" y1="200.0" y2="160.0" stroke-width="1.6"/>
+<circle class="f1" cx="1083.3" cy="160.0" r="4.5"><title>chip 15: +1</title></circle>
+<text class="pt" x="100" y="314">② 4 倍上采样：每两个码片之间插 3 个零（4.9152 Msps）</text><text class="ps" x="100" y="333">u[n] = Σ a[k]·δ[n−4k]；空心点是占位零。只是把时间网格变细，信息量与码片率都不变</text>
+<line class="grid" x1="100" x2="1140" y1="450.0" y2="450.0"/>
+<text class="tick" x="92" y="454.0" text-anchor="end">-1</text>
+<line class="grid" x1="100" x2="1140" y1="410.0" y2="410.0"/>
+<text class="tick" x="92" y="414.0" text-anchor="end">0</text>
+<line class="grid" x1="100" x2="1140" y1="370.0" y2="370.0"/>
+<text class="tick" x="92" y="374.0" text-anchor="end">1</text>
+<text class="tick" x="137.8" y="488" text-anchor="middle">0</text>
+<text class="tick" x="200.8" y="488" text-anchor="middle">1</text>
+<text class="tick" x="263.9" y="488" text-anchor="middle">2</text>
+<text class="tick" x="326.9" y="488" text-anchor="middle">3</text>
+<text class="tick" x="389.9" y="488" text-anchor="middle">4</text>
+<text class="tick" x="453.0" y="488" text-anchor="middle">5</text>
+<text class="tick" x="516.0" y="488" text-anchor="middle">6</text>
+<text class="tick" x="579.0" y="488" text-anchor="middle">7</text>
+<text class="tick" x="642.1" y="488" text-anchor="middle">8</text>
+<text class="tick" x="705.1" y="488" text-anchor="middle">9</text>
+<text class="tick" x="768.1" y="488" text-anchor="middle">10</text>
+<text class="tick" x="831.2" y="488" text-anchor="middle">11</text>
+<text class="tick" x="894.2" y="488" text-anchor="middle">12</text>
+<text class="tick" x="957.2" y="488" text-anchor="middle">13</text>
+<text class="tick" x="1020.2" y="488" text-anchor="middle">14</text>
+<text class="tick" x="1083.3" y="488" text-anchor="middle">15</text>
+<line class="axis" x1="100" x2="1140" y1="410.0" y2="410.0"/>
+<text class="lab" x="1140" y="506" text-anchor="end">时间 / chip</text>
+<line class="s1" x1="137.8" x2="137.8" y1="410.0" y2="370.0" stroke-width="1.6"/>
+<circle class="f1" cx="137.8" cy="370.0" r="4"><title>n=0: +1</title></circle>
+<circle class="hollow" cx="153.6" cy="410.0" r="3"><title>n=1: +0（插入的零）</title></circle>
+<circle class="hollow" cx="169.3" cy="410.0" r="3"><title>n=2: +0（插入的零）</title></circle>
+<circle class="hollow" cx="185.1" cy="410.0" r="3"><title>n=3: +0（插入的零）</title></circle>
+<line class="s1" x1="200.8" x2="200.8" y1="410.0" y2="450.0" stroke-width="1.6"/>
+<circle class="f1" cx="200.8" cy="450.0" r="4"><title>n=4: -1</title></circle>
+<circle class="hollow" cx="216.6" cy="410.0" r="3"><title>n=5: +0（插入的零）</title></circle>
+<circle class="hollow" cx="232.4" cy="410.0" r="3"><title>n=6: +0（插入的零）</title></circle>
+<circle class="hollow" cx="248.1" cy="410.0" r="3"><title>n=7: +0（插入的零）</title></circle>
+<line class="s1" x1="263.9" x2="263.9" y1="410.0" y2="370.0" stroke-width="1.6"/>
+<circle class="f1" cx="263.9" cy="370.0" r="4"><title>n=8: +1</title></circle>
+<circle class="hollow" cx="279.6" cy="410.0" r="3"><title>n=9: +0（插入的零）</title></circle>
+<circle class="hollow" cx="295.4" cy="410.0" r="3"><title>n=10: +0（插入的零）</title></circle>
+<circle class="hollow" cx="311.2" cy="410.0" r="3"><title>n=11: +0（插入的零）</title></circle>
+<line class="s1" x1="326.9" x2="326.9" y1="410.0" y2="370.0" stroke-width="1.6"/>
+<circle class="f1" cx="326.9" cy="370.0" r="4"><title>n=12: +1</title></circle>
+<circle class="hollow" cx="342.7" cy="410.0" r="3"><title>n=13: +0（插入的零）</title></circle>
+<circle class="hollow" cx="358.4" cy="410.0" r="3"><title>n=14: +0（插入的零）</title></circle>
+<circle class="hollow" cx="374.2" cy="410.0" r="3"><title>n=15: +0（插入的零）</title></circle>
+<line class="s1" x1="389.9" x2="389.9" y1="410.0" y2="450.0" stroke-width="1.6"/>
+<circle class="f1" cx="389.9" cy="450.0" r="4"><title>n=16: -1</title></circle>
+<circle class="hollow" cx="405.7" cy="410.0" r="3"><title>n=17: +0（插入的零）</title></circle>
+<circle class="hollow" cx="421.5" cy="410.0" r="3"><title>n=18: +0（插入的零）</title></circle>
+<circle class="hollow" cx="437.2" cy="410.0" r="3"><title>n=19: +0（插入的零）</title></circle>
+<line class="s1" x1="453.0" x2="453.0" y1="410.0" y2="450.0" stroke-width="1.6"/>
+<circle class="f1" cx="453.0" cy="450.0" r="4"><title>n=20: -1</title></circle>
+<circle class="hollow" cx="468.7" cy="410.0" r="3"><title>n=21: +0（插入的零）</title></circle>
+<circle class="hollow" cx="484.5" cy="410.0" r="3"><title>n=22: +0（插入的零）</title></circle>
+<circle class="hollow" cx="500.2" cy="410.0" r="3"><title>n=23: +0（插入的零）</title></circle>
+<line class="s1" x1="516.0" x2="516.0" y1="410.0" y2="450.0" stroke-width="1.6"/>
+<circle class="f1" cx="516.0" cy="450.0" r="4"><title>n=24: -1</title></circle>
+<circle class="hollow" cx="531.8" cy="410.0" r="3"><title>n=25: +0（插入的零）</title></circle>
+<circle class="hollow" cx="547.5" cy="410.0" r="3"><title>n=26: +0（插入的零）</title></circle>
+<circle class="hollow" cx="563.3" cy="410.0" r="3"><title>n=27: +0（插入的零）</title></circle>
+<line class="s1" x1="579.0" x2="579.0" y1="410.0" y2="370.0" stroke-width="1.6"/>
+<circle class="f1" cx="579.0" cy="370.0" r="4"><title>n=28: +1</title></circle>
+<circle class="hollow" cx="594.8" cy="410.0" r="3"><title>n=29: +0（插入的零）</title></circle>
+<circle class="hollow" cx="610.5" cy="410.0" r="3"><title>n=30: +0（插入的零）</title></circle>
+<circle class="hollow" cx="626.3" cy="410.0" r="3"><title>n=31: +0（插入的零）</title></circle>
+<line class="s1" x1="642.1" x2="642.1" y1="410.0" y2="450.0" stroke-width="1.6"/>
+<circle class="f1" cx="642.1" cy="450.0" r="4"><title>n=32: -1</title></circle>
+<circle class="hollow" cx="657.8" cy="410.0" r="3"><title>n=33: +0（插入的零）</title></circle>
+<circle class="hollow" cx="673.6" cy="410.0" r="3"><title>n=34: +0（插入的零）</title></circle>
+<circle class="hollow" cx="689.3" cy="410.0" r="3"><title>n=35: +0（插入的零）</title></circle>
+<line class="s1" x1="705.1" x2="705.1" y1="410.0" y2="370.0" stroke-width="1.6"/>
+<circle class="f1" cx="705.1" cy="370.0" r="4"><title>n=36: +1</title></circle>
+<circle class="hollow" cx="720.8" cy="410.0" r="3"><title>n=37: +0（插入的零）</title></circle>
+<circle class="hollow" cx="736.6" cy="410.0" r="3"><title>n=38: +0（插入的零）</title></circle>
+<circle class="hollow" cx="752.4" cy="410.0" r="3"><title>n=39: +0（插入的零）</title></circle>
+<line class="s1" x1="768.1" x2="768.1" y1="410.0" y2="370.0" stroke-width="1.6"/>
+<circle class="f1" cx="768.1" cy="370.0" r="4"><title>n=40: +1</title></circle>
+<circle class="hollow" cx="783.9" cy="410.0" r="3"><title>n=41: +0（插入的零）</title></circle>
+<circle class="hollow" cx="799.6" cy="410.0" r="3"><title>n=42: +0（插入的零）</title></circle>
+<circle class="hollow" cx="815.4" cy="410.0" r="3"><title>n=43: +0（插入的零）</title></circle>
+<line class="s1" x1="831.2" x2="831.2" y1="410.0" y2="450.0" stroke-width="1.6"/>
+<circle class="f1" cx="831.2" cy="450.0" r="4"><title>n=44: -1</title></circle>
+<circle class="hollow" cx="846.9" cy="410.0" r="3"><title>n=45: +0（插入的零）</title></circle>
+<circle class="hollow" cx="862.7" cy="410.0" r="3"><title>n=46: +0（插入的零）</title></circle>
+<circle class="hollow" cx="878.4" cy="410.0" r="3"><title>n=47: +0（插入的零）</title></circle>
+<line class="s1" x1="894.2" x2="894.2" y1="410.0" y2="370.0" stroke-width="1.6"/>
+<circle class="f1" cx="894.2" cy="370.0" r="4"><title>n=48: +1</title></circle>
+<circle class="hollow" cx="909.9" cy="410.0" r="3"><title>n=49: +0（插入的零）</title></circle>
+<circle class="hollow" cx="925.7" cy="410.0" r="3"><title>n=50: +0（插入的零）</title></circle>
+<circle class="hollow" cx="941.5" cy="410.0" r="3"><title>n=51: +0（插入的零）</title></circle>
+<line class="s1" x1="957.2" x2="957.2" y1="410.0" y2="450.0" stroke-width="1.6"/>
+<circle class="f1" cx="957.2" cy="450.0" r="4"><title>n=52: -1</title></circle>
+<circle class="hollow" cx="973.0" cy="410.0" r="3"><title>n=53: +0（插入的零）</title></circle>
+<circle class="hollow" cx="988.7" cy="410.0" r="3"><title>n=54: +0（插入的零）</title></circle>
+<circle class="hollow" cx="1004.5" cy="410.0" r="3"><title>n=55: +0（插入的零）</title></circle>
+<line class="s1" x1="1020.2" x2="1020.2" y1="410.0" y2="450.0" stroke-width="1.6"/>
+<circle class="f1" cx="1020.2" cy="450.0" r="4"><title>n=56: -1</title></circle>
+<circle class="hollow" cx="1036.0" cy="410.0" r="3"><title>n=57: +0（插入的零）</title></circle>
+<circle class="hollow" cx="1051.8" cy="410.0" r="3"><title>n=58: +0（插入的零）</title></circle>
+<circle class="hollow" cx="1067.5" cy="410.0" r="3"><title>n=59: +0（插入的零）</title></circle>
+<line class="s1" x1="1083.3" x2="1083.3" y1="410.0" y2="370.0" stroke-width="1.6"/>
+<circle class="f1" cx="1083.3" cy="370.0" r="4"><title>n=60: +1</title></circle>
+<circle class="hollow" cx="1099.0" cy="410.0" r="3"><title>n=61: +0（插入的零）</title></circle>
+<circle class="hollow" cx="1114.8" cy="410.0" r="3"><title>n=62: +0（插入的零）</title></circle>
+<circle class="hollow" cx="1130.5" cy="410.0" r="3"><title>n=63: +0（插入的零）</title></circle>
+<text class="pt" x="100" y="524">③ 48 抽头成形 FIR：每个码片变成一段约 12 chip 长的平滑脉冲，相邻脉冲互相重叠</text><text class="ps" x="100" y="543">s[n] = Σ a[k]·p[n−4k]；波形连续平滑，峰值不再严格等于 ±1——这是用时域展宽换取窄带频谱</text>
+<line class="grid" x1="100" x2="1140" y1="701.5" y2="701.5"/>
+<text class="tick" x="92" y="705.5" text-anchor="end">-2</text>
+<line class="grid" x1="100" x2="1140" y1="670.8" y2="670.8"/>
+<text class="tick" x="92" y="674.8" text-anchor="end">-1</text>
+<line class="grid" x1="100" x2="1140" y1="640.0" y2="640.0"/>
+<text class="tick" x="92" y="644.0" text-anchor="end">0</text>
+<line class="grid" x1="100" x2="1140" y1="609.2" y2="609.2"/>
+<text class="tick" x="92" y="613.2" text-anchor="end">1</text>
+<line class="grid" x1="100" x2="1140" y1="578.5" y2="578.5"/>
+<text class="tick" x="92" y="582.5" text-anchor="end">2</text>
+<text class="tick" x="137.8" y="738" text-anchor="middle">0</text>
+<text class="tick" x="200.8" y="738" text-anchor="middle">1</text>
+<text class="tick" x="263.9" y="738" text-anchor="middle">2</text>
+<text class="tick" x="326.9" y="738" text-anchor="middle">3</text>
+<text class="tick" x="389.9" y="738" text-anchor="middle">4</text>
+<text class="tick" x="453.0" y="738" text-anchor="middle">5</text>
+<text class="tick" x="516.0" y="738" text-anchor="middle">6</text>
+<text class="tick" x="579.0" y="738" text-anchor="middle">7</text>
+<text class="tick" x="642.1" y="738" text-anchor="middle">8</text>
+<text class="tick" x="705.1" y="738" text-anchor="middle">9</text>
+<text class="tick" x="768.1" y="738" text-anchor="middle">10</text>
+<text class="tick" x="831.2" y="738" text-anchor="middle">11</text>
+<text class="tick" x="894.2" y="738" text-anchor="middle">12</text>
+<text class="tick" x="957.2" y="738" text-anchor="middle">13</text>
+<text class="tick" x="1020.2" y="738" text-anchor="middle">14</text>
+<text class="tick" x="1083.3" y="738" text-anchor="middle">15</text>
+<line class="axis" x1="100" x2="1140" y1="640.0" y2="640.0"/>
+<text class="lab" x="1140" y="756" text-anchor="end">时间 / chip（已扣除 23.5 样本群时延）</text>
+<polyline class="ghost" points="114.2,615.8 129.9,609.2 145.7,609.2 161.5,615.8 177.2,626.4 193.0,637.1 208.7,644.3 224.5,646.5 240.2,644.4 256.0,640.4 271.8,637.1 287.5,636.1 303.3,637.4 319.0,639.8 334.8,641.6 350.5,641.9 366.3,640.7 382.1,638.9 397.8,637.5 413.6,637.2 429.3,638.0 445.1,639.3 460.8,640.5 476.6,641.1 492.4,641.1 508.1,640.8"/>
+<polyline class="ghost" points="114.2,633.5 129.9,635.7 145.7,642.9 161.5,653.6 177.2,664.2 193.0,670.8 208.7,670.8 224.5,664.2 240.2,653.6 256.0,642.9 271.8,635.7 287.5,633.5 303.3,635.6 319.0,639.6 334.8,642.9 350.5,643.9 366.3,642.6 382.1,640.2 397.8,638.4 413.6,638.1 429.3,639.3 445.1,641.1 460.8,642.5 476.6,642.8 492.4,642.0 508.1,640.7 523.9,639.5 539.6,638.9 555.4,638.9 571.2,639.2"/>
+<polyline class="ghost" points="114.2,636.1 129.9,637.1 145.7,640.4 161.5,644.4 177.2,646.5 193.0,644.3 208.7,637.1 224.5,626.4 240.2,615.8 256.0,609.2 271.8,609.2 287.5,615.8 303.3,626.4 319.0,637.1 334.8,644.3 350.5,646.5 366.3,644.4 382.1,640.4 397.8,637.1 413.6,636.1 429.3,637.4 445.1,639.8 460.8,641.6 476.6,641.9 492.4,640.7 508.1,638.9 523.9,637.5 539.6,637.2 555.4,638.0 571.2,639.3 586.9,640.5 602.7,641.1 618.4,641.1 634.2,640.8"/>
+<polyline class="ghost" points="114.2,641.9 129.9,641.6 145.7,639.8 161.5,637.4 177.2,636.1 193.0,637.1 208.7,640.4 224.5,644.4 240.2,646.5 256.0,644.3 271.8,637.1 287.5,626.4 303.3,615.8 319.0,609.2 334.8,609.2 350.5,615.8 366.3,626.4 382.1,637.1 397.8,644.3 413.6,646.5 429.3,644.4 445.1,640.4 460.8,637.1 476.6,636.1 492.4,637.4 508.1,639.8 523.9,641.6 539.6,641.9 555.4,640.7 571.2,638.9 586.9,637.5 602.7,637.2 618.4,638.0 634.2,639.3 649.9,640.5 665.7,641.1 681.5,641.1 697.2,640.8"/>
+<polyline class="ghost" points="114.2,642.8 129.9,642.5 145.7,641.1 161.5,639.3 177.2,638.1 193.0,638.4 208.7,640.2 224.5,642.6 240.2,643.9 256.0,642.9 271.8,639.6 287.5,635.6 303.3,633.5 319.0,635.7 334.8,642.9 350.5,653.6 366.3,664.2 382.1,670.8 397.8,670.8 413.6,664.2 429.3,653.6 445.1,642.9 460.8,635.7 476.6,633.5 492.4,635.6 508.1,639.6 523.9,642.9 539.6,643.9 555.4,642.6 571.2,640.2 586.9,638.4 602.7,638.1 618.4,639.3 634.2,641.1 649.9,642.5 665.7,642.8 681.5,642.0 697.2,640.7 713.0,639.5 728.7,638.9 744.5,638.9 760.2,639.2"/>
+<polyline class="ghost" points="114.2,638.9 129.9,639.5 145.7,640.7 161.5,642.0 177.2,642.8 193.0,642.5 208.7,641.1 224.5,639.3 240.2,638.1 256.0,638.4 271.8,640.2 287.5,642.6 303.3,643.9 319.0,642.9 334.8,639.6 350.5,635.6 366.3,633.5 382.1,635.7 397.8,642.9 413.6,653.6 429.3,664.2 445.1,670.8 460.8,670.8 476.6,664.2 492.4,653.6 508.1,642.9 523.9,635.7 539.6,633.5 555.4,635.6 571.2,639.6 586.9,642.9 602.7,643.9 618.4,642.6 634.2,640.2 649.9,638.4 665.7,638.1 681.5,639.3 697.2,641.1 713.0,642.5 728.7,642.8 744.5,642.0 760.2,640.7 776.0,639.5 791.8,638.9 807.5,638.9 823.3,639.2"/>
+<polyline class="ghost" points="145.7,639.2 161.5,638.9 177.2,638.9 193.0,639.5 208.7,640.7 224.5,642.0 240.2,642.8 256.0,642.5 271.8,641.1 287.5,639.3 303.3,638.1 319.0,638.4 334.8,640.2 350.5,642.6 366.3,643.9 382.1,642.9 397.8,639.6 413.6,635.6 429.3,633.5 445.1,635.7 460.8,642.9 476.6,653.6 492.4,664.2 508.1,670.8 523.9,670.8 539.6,664.2 555.4,653.6 571.2,642.9 586.9,635.7 602.7,633.5 618.4,635.6 634.2,639.6 649.9,642.9 665.7,643.9 681.5,642.6 697.2,640.2 713.0,638.4 728.7,638.1 744.5,639.3 760.2,641.1 776.0,642.5 791.8,642.8 807.5,642.0 823.3,640.7 839.0,639.5 854.8,638.9 870.5,638.9 886.3,639.2"/>
+<polyline class="ghost" points="208.7,640.8 224.5,641.1 240.2,641.1 256.0,640.5 271.8,639.3 287.5,638.0 303.3,637.2 319.0,637.5 334.8,638.9 350.5,640.7 366.3,641.9 382.1,641.6 397.8,639.8 413.6,637.4 429.3,636.1 445.1,637.1 460.8,640.4 476.6,644.4 492.4,646.5 508.1,644.3 523.9,637.1 539.6,626.4 555.4,615.8 571.2,609.2 586.9,609.2 602.7,615.8 618.4,626.4 634.2,637.1 649.9,644.3 665.7,646.5 681.5,644.4 697.2,640.4 713.0,637.1 728.7,636.1 744.5,637.4 760.2,639.8 776.0,641.6 791.8,641.9 807.5,640.7 823.3,638.9 839.0,637.5 854.8,637.2 870.5,638.0 886.3,639.3 902.1,640.5 917.8,641.1 933.6,641.1 949.3,640.8"/>
+<polyline class="ghost" points="271.8,639.2 287.5,638.9 303.3,638.9 319.0,639.5 334.8,640.7 350.5,642.0 366.3,642.8 382.1,642.5 397.8,641.1 413.6,639.3 429.3,638.1 445.1,638.4 460.8,640.2 476.6,642.6 492.4,643.9 508.1,642.9 523.9,639.6 539.6,635.6 555.4,633.5 571.2,635.7 586.9,642.9 602.7,653.6 618.4,664.2 634.2,670.8 649.9,670.8 665.7,664.2 681.5,653.6 697.2,642.9 713.0,635.7 728.7,633.5 744.5,635.6 760.2,639.6 776.0,642.9 791.8,643.9 807.5,642.6 823.3,640.2 839.0,638.4 854.8,638.1 870.5,639.3 886.3,641.1 902.1,642.5 917.8,642.8 933.6,642.0 949.3,640.7 965.1,639.5 980.8,638.9 996.6,638.9 1012.4,639.2"/>
+<polyline class="ghost" points="334.8,640.8 350.5,641.1 366.3,641.1 382.1,640.5 397.8,639.3 413.6,638.0 429.3,637.2 445.1,637.5 460.8,638.9 476.6,640.7 492.4,641.9 508.1,641.6 523.9,639.8 539.6,637.4 555.4,636.1 571.2,637.1 586.9,640.4 602.7,644.4 618.4,646.5 634.2,644.3 649.9,637.1 665.7,626.4 681.5,615.8 697.2,609.2 713.0,609.2 728.7,615.8 744.5,626.4 760.2,637.1 776.0,644.3 791.8,646.5 807.5,644.4 823.3,640.4 839.0,637.1 854.8,636.1 870.5,637.4 886.3,639.8 902.1,641.6 917.8,641.9 933.6,640.7 949.3,638.9 965.1,637.5 980.8,637.2 996.6,638.0 1012.4,639.3 1028.1,640.5 1043.9,641.1 1059.6,641.1 1075.4,640.8"/>
+<polyline class="ghost" points="397.8,640.8 413.6,641.1 429.3,641.1 445.1,640.5 460.8,639.3 476.6,638.0 492.4,637.2 508.1,637.5 523.9,638.9 539.6,640.7 555.4,641.9 571.2,641.6 586.9,639.8 602.7,637.4 618.4,636.1 634.2,637.1 649.9,640.4 665.7,644.4 681.5,646.5 697.2,644.3 713.0,637.1 728.7,626.4 744.5,615.8 760.2,609.2 776.0,609.2 791.8,615.8 807.5,626.4 823.3,637.1 839.0,644.3 854.8,646.5 870.5,644.4 886.3,640.4 902.1,637.1 917.8,636.1 933.6,637.4 949.3,639.8 965.1,641.6 980.8,641.9 996.6,640.7 1012.4,638.9 1028.1,637.5 1043.9,637.2 1059.6,638.0 1075.4,639.3 1091.2,640.5 1106.9,641.1 1122.7,641.1 1138.4,640.8"/>
+<polyline class="ghost" points="460.8,639.2 476.6,638.9 492.4,638.9 508.1,639.5 523.9,640.7 539.6,642.0 555.4,642.8 571.2,642.5 586.9,641.1 602.7,639.3 618.4,638.1 634.2,638.4 649.9,640.2 665.7,642.6 681.5,643.9 697.2,642.9 713.0,639.6 728.7,635.6 744.5,633.5 760.2,635.7 776.0,642.9 791.8,653.6 807.5,664.2 823.3,670.8 839.0,670.8 854.8,664.2 870.5,653.6 886.3,642.9 902.1,635.7 917.8,633.5 933.6,635.6 949.3,639.6 965.1,642.9 980.8,643.9 996.6,642.6 1012.4,640.2 1028.1,638.4 1043.9,638.1 1059.6,639.3 1075.4,641.1 1091.2,642.5 1106.9,642.8 1122.7,642.0 1138.4,640.7"/>
+<polyline class="ghost" points="523.9,640.8 539.6,641.1 555.4,641.1 571.2,640.5 586.9,639.3 602.7,638.0 618.4,637.2 634.2,637.5 649.9,638.9 665.7,640.7 681.5,641.9 697.2,641.6 713.0,639.8 728.7,637.4 744.5,636.1 760.2,637.1 776.0,640.4 791.8,644.4 807.5,646.5 823.3,644.3 839.0,637.1 854.8,626.4 870.5,615.8 886.3,609.2 902.1,609.2 917.8,615.8 933.6,626.4 949.3,637.1 965.1,644.3 980.8,646.5 996.6,644.4 1012.4,640.4 1028.1,637.1 1043.9,636.1 1059.6,637.4 1075.4,639.8 1091.2,641.6 1106.9,641.9 1122.7,640.7 1138.4,638.9"/>
+<polyline class="ghost" points="586.9,639.2 602.7,638.9 618.4,638.9 634.2,639.5 649.9,640.7 665.7,642.0 681.5,642.8 697.2,642.5 713.0,641.1 728.7,639.3 744.5,638.1 760.2,638.4 776.0,640.2 791.8,642.6 807.5,643.9 823.3,642.9 839.0,639.6 854.8,635.6 870.5,633.5 886.3,635.7 902.1,642.9 917.8,653.6 933.6,664.2 949.3,670.8 965.1,670.8 980.8,664.2 996.6,653.6 1012.4,642.9 1028.1,635.7 1043.9,633.5 1059.6,635.6 1075.4,639.6 1091.2,642.9 1106.9,643.9 1122.7,642.6 1138.4,640.2"/>
+<polyline class="ghost" points="649.9,639.2 665.7,638.9 681.5,638.9 697.2,639.5 713.0,640.7 728.7,642.0 744.5,642.8 760.2,642.5 776.0,641.1 791.8,639.3 807.5,638.1 823.3,638.4 839.0,640.2 854.8,642.6 870.5,643.9 886.3,642.9 902.1,639.6 917.8,635.6 933.6,633.5 949.3,635.7 965.1,642.9 980.8,653.6 996.6,664.2 1012.4,670.8 1028.1,670.8 1043.9,664.2 1059.6,653.6 1075.4,642.9 1091.2,635.7 1106.9,633.5 1122.7,635.6 1138.4,639.6"/>
+<polyline class="ghost" points="713.0,640.8 728.7,641.1 744.5,641.1 760.2,640.5 776.0,639.3 791.8,638.0 807.5,637.2 823.3,637.5 839.0,638.9 854.8,640.7 870.5,641.9 886.3,641.6 902.1,639.8 917.8,637.4 933.6,636.1 949.3,637.1 965.1,640.4 980.8,644.4 996.6,646.5 1012.4,644.3 1028.1,637.1 1043.9,626.4 1059.6,615.8 1075.4,609.2 1091.2,609.2 1106.9,615.8 1122.7,626.4 1138.4,637.1"/>
+<polyline class="s1" points="114.2,609.0 129.9,605.6 145.7,613.3 161.5,631.5 177.2,653.0 193.0,669.7 208.7,675.4 224.5,666.5 240.2,646.3 256.0,621.2 271.8,598.6 287.5,586.3 303.3,586.8 319.0,599.7 334.8,621.1 350.5,643.6 366.3,661.4 382.1,670.5 397.8,671.6 413.6,667.1 429.3,662.9 445.1,663.5 460.8,669.1 476.6,677.7 492.4,682.9 508.1,679.1 523.9,664.6 539.6,642.7 555.4,620.6 571.2,606.8 586.9,607.0 602.7,621.3 618.4,644.0 634.2,665.8 649.9,675.9 665.7,671.7 681.5,652.8 697.2,626.2 713.0,601.5 728.7,587.0 744.5,587.1 760.2,600.9 776.0,624.1 791.8,647.7 807.5,665.0 823.3,670.4 839.0,663.4 854.8,646.3 870.5,626.7 886.3,612.2 902.1,608.9 917.8,617.7 933.6,636.9 949.3,660.3 965.1,679.8 980.8,690.6 996.6,688.9 1012.4,676.1 1028.1,657.0 1043.9,636.6 1059.6,620.8 1075.4,612.8 1091.2,612.4 1106.9,619.0 1122.7,628.3 1138.4,637.2"/>
+<line class="ghost" x1="710" x2="732" y1="538" y2="538"/>
+<text class="lab" x="738" y="542">单个码片产生的脉冲 a[k]·p[n−4k]</text>
+<line class="s1" x1="1036" x2="1058" y1="538" y2="538"/>
+<text class="lab" x="1064" y="542">叠加后的 s[n]</text>
+<text class="pt" x="100" y="794">④ 接收匹配 FIR 后每 4 点取 1 点：回到 chip 速率，符号与原码片一致</text><text class="ps" x="100" y="813">无噪声单径下抽样值偏离 ±1 最多 0.308——这是 IS-95 FIR 本身的残余码间干扰（不是严格奈奎斯特脉冲）</text>
+<line class="grid" x1="100" x2="1140" y1="938.3" y2="938.3"/>
+<text class="tick" x="92" y="942.3" text-anchor="end">-1</text>
+<line class="grid" x1="100" x2="1140" y1="895.0" y2="895.0"/>
+<text class="tick" x="92" y="899.0" text-anchor="end">0</text>
+<line class="grid" x1="100" x2="1140" y1="851.7" y2="851.7"/>
+<text class="tick" x="92" y="855.7" text-anchor="end">1</text>
+<text class="tick" x="137.8" y="978" text-anchor="middle">0</text>
+<text class="tick" x="200.8" y="978" text-anchor="middle">1</text>
+<text class="tick" x="263.9" y="978" text-anchor="middle">2</text>
+<text class="tick" x="326.9" y="978" text-anchor="middle">3</text>
+<text class="tick" x="389.9" y="978" text-anchor="middle">4</text>
+<text class="tick" x="453.0" y="978" text-anchor="middle">5</text>
+<text class="tick" x="516.0" y="978" text-anchor="middle">6</text>
+<text class="tick" x="579.0" y="978" text-anchor="middle">7</text>
+<text class="tick" x="642.1" y="978" text-anchor="middle">8</text>
+<text class="tick" x="705.1" y="978" text-anchor="middle">9</text>
+<text class="tick" x="768.1" y="978" text-anchor="middle">10</text>
+<text class="tick" x="831.2" y="978" text-anchor="middle">11</text>
+<text class="tick" x="894.2" y="978" text-anchor="middle">12</text>
+<text class="tick" x="957.2" y="978" text-anchor="middle">13</text>
+<text class="tick" x="1020.2" y="978" text-anchor="middle">14</text>
+<text class="tick" x="1083.3" y="978" text-anchor="middle">15</text>
+<line class="axis" x1="100" x2="1140" y1="895.0" y2="895.0"/>
+<text class="lab" x="1140" y="996" text-anchor="end">时间 / chip（已扣除收发合计 47 样本群时延）</text>
+<polyline class="s3" points="106.3,859.5 122.1,848.7 137.8,851.5 153.6,869.5 169.3,898.1 185.1,927.4 200.8,946.1 216.6,946.0 232.4,925.3 248.1,889.9 263.9,851.3 279.6,830.0 295.4,830.0 311.2,830.0 326.9,853.2 342.7,888.5 358.4,918.9 374.2,936.7 389.9,940.0 405.7,933.4 421.5,925.1 437.2,922.6 453.0,929.1 468.7,941.8 484.5,953.2 500.2,954.9 516.0,941.5 531.8,914.5 547.5,881.6 563.3,854.4 579.0,843.3 594.8,852.9 610.5,879.8 626.3,913.3 642.1,940.0 657.8,948.6 673.6,934.9 689.3,903.3 705.1,865.0 720.8,833.7 736.6,830.0 752.4,830.0 768.1,855.9 783.9,890.7 799.6,921.1 815.4,936.6 831.2,933.2 846.9,913.4 862.7,885.8 878.4,861.5 894.2,850.0 909.9,855.9 925.7,877.9 941.5,909.0 957.2,939.6 973.0,960.0 988.7,960.0 1004.5,953.1 1020.2,929.3 1036.0,900.9 1051.8,876.0 1067.5,860.7 1083.3,857.1 1099.0,863.5 1114.8,875.4 1130.5,887.6"/>
+<line class="s2" x1="137.8" x2="137.8" y1="895.0" y2="851.5" stroke-width="1.6"/>
+<circle class="f2" cx="137.8" cy="851.5" r="4.5"><title>chip 0: 发 +1，抽样 +1.004</title></circle>
+<line class="s2" x1="200.8" x2="200.8" y1="895.0" y2="946.1" stroke-width="1.6"/>
+<circle class="f2" cx="200.8" cy="946.1" r="4.5"><title>chip 1: 发 -1，抽样 -1.180</title></circle>
+<line class="s2" x1="263.9" x2="263.9" y1="895.0" y2="851.3" stroke-width="1.6"/>
+<circle class="f2" cx="263.9" cy="851.3" r="4.5"><title>chip 2: 发 +1，抽样 +1.009</title></circle>
+<line class="s2" x1="326.9" x2="326.9" y1="895.0" y2="853.2" stroke-width="1.6"/>
+<circle class="f2" cx="326.9" cy="853.2" r="4.5"><title>chip 3: 发 +1，抽样 +0.965</title></circle>
+<line class="s2" x1="389.9" x2="389.9" y1="895.0" y2="940.0" stroke-width="1.6"/>
+<circle class="f2" cx="389.9" cy="940.0" r="4.5"><title>chip 4: 发 -1，抽样 -1.039</title></circle>
+<line class="s2" x1="453.0" x2="453.0" y1="895.0" y2="929.1" stroke-width="1.6"/>
+<circle class="f2" cx="453.0" cy="929.1" r="4.5"><title>chip 5: 发 -1，抽样 -0.787</title></circle>
+<line class="s2" x1="516.0" x2="516.0" y1="895.0" y2="941.5" stroke-width="1.6"/>
+<circle class="f2" cx="516.0" cy="941.5" r="4.5"><title>chip 6: 发 -1，抽样 -1.074</title></circle>
+<line class="s2" x1="579.0" x2="579.0" y1="895.0" y2="843.3" stroke-width="1.6"/>
+<circle class="f2" cx="579.0" cy="843.3" r="4.5"><title>chip 7: 发 +1，抽样 +1.194</title></circle>
+<line class="s2" x1="642.1" x2="642.1" y1="895.0" y2="940.0" stroke-width="1.6"/>
+<circle class="f2" cx="642.1" cy="940.0" r="4.5"><title>chip 8: 发 -1，抽样 -1.038</title></circle>
+<line class="s2" x1="705.1" x2="705.1" y1="895.0" y2="865.0" stroke-width="1.6"/>
+<circle class="f2" cx="705.1" cy="865.0" r="4.5"><title>chip 9: 发 +1，抽样 +0.692</title></circle>
+<line class="s2" x1="768.1" x2="768.1" y1="895.0" y2="855.9" stroke-width="1.6"/>
+<circle class="f2" cx="768.1" cy="855.9" r="4.5"><title>chip 10: 发 +1，抽样 +0.903</title></circle>
+<line class="s2" x1="831.2" x2="831.2" y1="895.0" y2="933.2" stroke-width="1.6"/>
+<circle class="f2" cx="831.2" cy="933.2" r="4.5"><title>chip 11: 发 -1，抽样 -0.880</title></circle>
+<line class="s2" x1="894.2" x2="894.2" y1="895.0" y2="850.0" stroke-width="1.6"/>
+<circle class="f2" cx="894.2" cy="850.0" r="4.5"><title>chip 12: 发 +1，抽样 +1.040</title></circle>
+<line class="s2" x1="957.2" x2="957.2" y1="895.0" y2="939.6" stroke-width="1.6"/>
+<circle class="f2" cx="957.2" cy="939.6" r="4.5"><title>chip 13: 发 -1，抽样 -1.028</title></circle>
+<line class="s2" x1="1020.2" x2="1020.2" y1="895.0" y2="929.3" stroke-width="1.6"/>
+<circle class="f2" cx="1020.2" cy="929.3" r="4.5"><title>chip 14: 发 -1，抽样 -0.790</title></circle>
+<line class="s2" x1="1083.3" x2="1083.3" y1="895.0" y2="857.1" stroke-width="1.6"/>
+<circle class="f2" cx="1083.3" cy="857.1" r="4.5"><title>chip 15: 发 +1，抽样 +0.874</title></circle>
+<line class="s3" x1="780" x2="802" y1="808" y2="808"/>
+<text class="lab" x="808" y="812">匹配滤波输出</text>
+<circle class="f2" cx="909" cy="808" r="4.5"/>
+<text class="lab" x="926" y="812">每 chip 抽 1 个样本</text>
+</svg>

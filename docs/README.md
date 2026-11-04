@@ -23,6 +23,9 @@
 
 - [CDMA 通信链路图](pic/cdma-link.svg)：展示项目的发端、无线信道、同步、两径 Rake 收端和验证路径。
 - [加入过采样与成形滤波的链路图](pic/cdma-link-filter.svg)：在现有链路上标出 4 倍上采样、IS-95 发端成形 FIR、接收匹配滤波、群时延补偿和选相位抽取，并说明各环节的作用。
+- [成形滤波时域四阶段](pic/shaping-time.svg)：同一串码片依次经过 chip 速率样本、4 倍插零、48 抽头成形 FIR、接收匹配滤波与抽取，展示脉冲重叠与残余码间干扰。
+- [成形滤波频域对比](pic/shaping-freq.svg)：对比仅插零、方波和 IS-95 成形 FIR 的功率谱，并叠加 590 kHz 通带、740 kHz 阻带规范模板。
+- [成形脉冲与收发级联](pic/shaping-pulse.svg)：IS-95 FIR 冲激响应与匹配滤波级联后的整 chip 抽样值，量化残余码间干扰；三张图均由 `pic/make_shaping_svg.py` 按规范系数生成。
 
 ## 参考材料
 
