@@ -67,6 +67,10 @@ if isempty(cfg)
 end
 if ~isfield(cfg,'shaping'), cfg.shaping = false; end
 if ~isfield(cfg,'forceIntegerChipTiming'), cfg.forceIntegerChipTiming = false; end
+if ~isfield(cfg,'searcherMode'), cfg.searcherMode = 'legacy'; end
+if ~isfield(cfg,'searcherNc'), cfg.searcherNc = 2048; end
+if ~isfield(cfg,'searcherM'), cfg.searcherM = 48; end
+if ~isfield(cfg,'searcherThreshold'), cfg.searcherThreshold = 2; end
 names = fieldnames(overrides);
 for k = 1:numel(names)
     cfg.(names{k}) = overrides.(names{k});
@@ -76,6 +80,14 @@ assert(isscalar(cfg.shaping) && ismember(cfg.shaping,[false true]), ...
 assert(isscalar(cfg.forceIntegerChipTiming) && ...
     ismember(cfg.forceIntegerChipTiming,[false true]), ...
     'cfg.forceIntegerChipTiming must be a logical scalar.');
+assert(ismember(cfg.searcherMode,{'legacy','hw'}));
+validateattributes(cfg.searcherNc,{'numeric'},{'scalar','integer','positive'});
+validateattributes(cfg.searcherM,{'numeric'},{'scalar','integer','positive'});
+assert(mod(cfg.searcherNc,64)==0);
+if strcmp(cfg.searcherMode,'hw')
+    assert(cfg.searcherNc*cfg.searcherM<=cfg.searchLength);
+end
+assert(ismember(cfg.searcherThreshold,[1 2 3 4 6 8 12 16 24 32]));
 cfg.osr = 1 + 3*double(cfg.shaping);
 cfg.samplesPerChip = cfg.osr;
 cfg.matchFilterTaps = 1;

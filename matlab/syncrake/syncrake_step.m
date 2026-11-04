@@ -78,6 +78,11 @@ switch stage
         end
     case 'SyncSearch'
         rx = u(1:cfg.rxSamples);
+        if isfield(cfg,'searcherMode') && strcmp(cfg.searcherMode,'hw')
+            meta = syncrake_hwsearch(rx,cfg);
+            y = [rx; complex(meta,0)];
+            return
+        end
         ref = sync_waveform(cfg);
         delays = (cfg.searchMinDelaySamples:cfg.searchMaxDelaySamples).';
         metric = zeros(size(delays));
@@ -208,6 +213,8 @@ end
 end
 
 function y = sync_waveform(cfg)
+assert(~isfield(cfg,'searcherMode') || ~strcmp(cfg.searcherMode,'hw'), ...
+    'Hardware Searcher must never construct a sync-data reference.');
 u = double(mod((0:95)' + floor((0:95)'/7), 2));
 [~, state] = convenc(u, cfg.trellis);
 encoded = convenc(u, cfg.trellis, state);

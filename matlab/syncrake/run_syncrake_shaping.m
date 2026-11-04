@@ -35,6 +35,7 @@ delays=[2;7];
 if ~strcmp(caseName,'C'), delays(2)=delays(2)+0.5; end
 cfg=init_syncrake(struct('shaping',true,'pathDelays',delays, ...
     'forceIntegerChipTiming',strcmp(caseName,'D-int')));
+if isfield(options,'cfgOverrides'), cfg=init_syncrake(options.cfgOverrides); end
 load_system(fullfile(workDir,'syncrake.slx'));
 logs=find_system('syncrake','SearchDepth',1,'BlockType','ToWorkspace');
 for k=1:numel(logs)
@@ -50,7 +51,11 @@ cfg.noiseEnabled=false; assignin('base','cfg',cfg);
 clean=sim('syncrake','StopTime','0');
 assert(isequal(clean.txPayload.Data,clean.rxPayload.Data),'Noiseless round trip failed.');
 cleanMeta=log_columns(clean.syncMeta,6);
-assert(isequal(cleanMeta(2:3),sort(cfg.pathDelaySamples)) && cleanMeta(1)==1);
+if strcmp(cfg.searcherMode,'hw')
+    assert(all(abs(cleanMeta(2:3)-sort(cfg.pathDelaySamples))<=1) && cleanMeta(1)==1);
+else
+    assert(isequal(cleanMeta(2:3),sort(cfg.pathDelaySamples)) && cleanMeta(1)==1);
+end
 validation=struct('noiselessErrors',0,'noiselessBits',768, ...
     'searcherDelaysSamples',cleanMeta(2:3),'fingerDelaysSamples',finger_delays(cleanMeta(2:3),cfg));
 fprintf('%s noiseless: Searcher [%g %g], Fingers [%g %g] samples.\n', ...
