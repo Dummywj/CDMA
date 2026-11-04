@@ -7,7 +7,7 @@ if nargin < 1, numBatches = 100; end
 if nargin < 2, ebnoPoints = [2 3 3.75 4 5 6]; end
 root = fileparts(mfilename('fullpath'));
 addpath(root);
-resultDir = fullfile(fileparts(root),'results','syncrake');
+resultDir = fullfile(fileparts(fileparts(root)),'results','syncrake');
 assignin('base','cfg',struct());
 cfg = init_syncrake();
 sweepGrid = -4:0.25:6;    % run_syncrake grid; defines the noise seed offset

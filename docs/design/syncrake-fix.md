@@ -79,7 +79,7 @@
 
 扫描 −4～6 dB，步长 0.25 dB，每点 1000 批，即 4000 个业务帧、768,000 个业务位，与单径基线相同。曲线单调下降，原有平台和陡降消失。
 
-![修正后的 BER 与理论参照](../../matlab/results/syncrake/theory.png)
+![修正后的 BER 与理论参照](../../results/syncrake/theory.png)
 
 达到目标 BER 所需的 Eb/N0（dB），由相邻实测点在 log10(BER) 上线性插值：
 
@@ -101,7 +101,7 @@
 | 5 | 11 | 1.43e-5 | 100% |
 | 6 | 2 | 2.60e-6 | 100% |
 
-完整数据见 [`ber.csv`](../../matlab/results/syncrake/ber.csv)。
+完整数据见 [`ber.csv`](../../results/syncrake/ber.csv)。
 
 - 两径 Rake 在 BER=1e-3 时比单径基线好约 0.97 dB，在 1e-4 时好约 1.2 dB，与理想 MRC 的 1.34 dB 增益接近；
 - 低信噪比下锁定率不再恒为 100%，−4 dB 时为 82.9%，反映真实同步状态。失锁批次的业务软值置零，对应区域 BER 本来接近 0.5；
@@ -117,7 +117,7 @@ compare_ber_theory;
 diagnose_syncrake(100, [2 3 3.75 4 5 6]);
 ```
 
-`matlab/results/syncrake/` 中的产物：
+`results/syncrake/` 中的产物：
 
 | 文件 | 内容 |
 | --- | --- |

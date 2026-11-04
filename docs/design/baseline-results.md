@@ -10,7 +10,7 @@
 
 横轴是按全部 192 个业务位定义的 Eb/N0（dB），不是未换算的采样 SNR；纵轴是译码后全部业务位的 BER（对数刻度）。曲线只连接实测点，没有插值拟合或人为平滑，也没有 FER。
 
-![BER 曲线](../../matlab/results/baseline/ber.png)
+![BER 曲线](../../results/baseline/ber.png)
 
 | Eb/N0（dB） | 错误位数 | 总业务位数 | BER |
 | ---: | ---: | ---: | ---: |
@@ -84,10 +84,10 @@ results = run_baseline();
 - [扫点脚本](../../matlab/baseline/run_baseline.m)
 - [绘图脚本](../../matlab/baseline/plot_baseline_ber.m)
 - [参数一致性检查](../../matlab/baseline/verify_baseline.m)
-- [原始统计 CSV](../../matlab/results/baseline/ber.csv)
-- [诊断 MAT](../../matlab/results/baseline/diagnostic.mat)
-- [模型预览](../../matlab/results/baseline/model.png)
-- [旧版统计存档说明](../../matlab/results/baseline/archive/rc1_crc_tail/README.md)
+- [原始统计 CSV](../../results/baseline/ber.csv)
+- [诊断 MAT](../../results/baseline/diagnostic.mat)
+- [模型预览](../../results/baseline/model.png)
+- [旧版统计存档说明](../../results/baseline/archive/rc1_crc_tail/README.md)
 
 ## 5. 比较边界
 

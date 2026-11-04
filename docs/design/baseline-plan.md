@@ -141,7 +141,7 @@ verify_baseline;
 results = run_baseline(1000);
 ```
 
-每个信噪比点默认运行 1000 批，即 4000 个业务帧、768000 个业务位；扫描点为 `-4:0.25:6`，另执行独立无噪声检查，不计入扫描 CSV。结果只绘制 Eb/N0 与 BER，写入 `matlab/results/baseline/ber.csv`、`ber.png`；单批关键中间结果保存到 `diagnostic.mat`，模型图保存到 `model.png`。零误码点标记为未观测到错误，不以 `0.5/N` 替代真实 BER。
+每个信噪比点默认运行 1000 批，即 4000 个业务帧、768000 个业务位；扫描点为 `-4:0.25:6`，另执行独立无噪声检查，不计入扫描 CSV。结果只绘制 Eb/N0 与 BER，写入 `results/baseline/ber.csv`、`ber.png`；单批关键中间结果保存到 `diagnostic.mat`，模型图保存到 `model.png`。零误码点标记为未观测到错误，不以 `0.5/N` 替代真实 BER。
 
 噪声以业务有效数据位的 Eb/N0 为横轴。若业务分支功率为 Pt、有效数据位速率为 Rb=9600 bit/s，则每个复噪声采样的总方差为：
 

@@ -32,7 +32,7 @@ results = run_baseline(1000);
 
 当前实现是 v2 教学业务、物理测试同步分支和连续导频的理想同步浮点基线，不包含同步捕获、Rake、长码扰码、功控和成形滤波。所有 `.m` 辅助文件需与模型保留在同一目录。
 
-`syncrake/` 是第二阶段浮点模型：以基线三路信道为发端，加入固定整数 chip 两径 AWGN、公共矩形 chip 匹配滤波、同步 Searcher、导频路径信道估计、双 Finger 和 Rake。它仍不包含瑞利衰落、分数 chip 延迟、根升余弦成形和完整同步消息。
+`syncrake/` 是第二阶段浮点模型：以基线三路信道为发端，加入固定整数 chip 两径 AWGN、公共矩形 chip 匹配滤波、同步 Searcher、导频路径信道估计、双 Finger 和 Rake。它默认沿用原模式；可通过 `cfg.shaping=true` 启用 4 倍采样、48 抽头 IS-95 FIR 和 1/4 chip 网格时延。它仍不包含瑞利衰落、根升余弦成形和完整同步消息。
 
 运行第二阶段模型：
 
@@ -42,4 +42,18 @@ verify_syncrake;
 results = run_syncrake(100, -4:0.25:6);
 ```
 
-结果写入 `matlab/results/syncrake/`，其中 `ber.csv` 还记录每个 Eb/N0 点的同步锁定次数和锁定率。
+结果写入 `results/syncrake/`，其中 `ber.csv` 还记录每个 Eb/N0 点的同步锁定次数和锁定率。
+
+
+可选成形模式（仅模型验证，不执行 BER 扫描）：
+
+```matlab
+clear cfg;
+cfg = init_syncrake(struct('shaping',true, ...
+    'pathDelays',[2;7.5], 'noiseEnabled',false));
+load_system('matlab/syncrake/syncrake.slx');
+out = sim('syncrake','StopTime','0');
+report = verify_syncrake_shaping();
+```
+
+`pathDelays` 始终使用 chip 单位，Searcher 时延输出在成形模式下使用四分之一 chip 样本单位。切换模式时模型会按配置刷新接口宽度。参数、噪声标定和批次边界见[成形模式设计与验证](../docs/design/syncrake-shaping.md)；现有 `run_syncrake` 仍执行原模式扫描。

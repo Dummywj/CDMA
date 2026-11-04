@@ -9,7 +9,7 @@ validateattributes(ebnoGrid, {'numeric'}, {'vector','real','finite','nonempty'})
 assert(all(diff(ebnoGrid(:))>0),'Eb/N0 points must be strictly increasing.');
 root = fileparts(mfilename('fullpath'));
 addpath(root);
-resultDir = fullfile(fileparts(root),'results','baseline');
+resultDir = fullfile(fileparts(fileparts(root)),'results','baseline');
 if ~exist(resultDir,'dir'), mkdir(resultDir); end
 assignin('base','cfg',struct());
 cfg = init_baseline();

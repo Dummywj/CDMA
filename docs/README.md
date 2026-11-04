@@ -14,10 +14,12 @@
 
 - [浮点链路基线计划](design/baseline-plan.md)：规定单径 AWGN、理想同步和单支路接收的第一版验证范围，模型与脚本位于 `matlab/baseline/`。
 - [基线仿真参数与序列定义](design/baseline-param.md)：记录业务、同步与导频序列的生成方式，以及 Walsh 码、卷积码、功率分配和 I/Q 短 PN 的默认参数与复现样例。
-- [基线仿真结果](design/baseline-results.md)：平铺 Simulink 模型的 BER 结果和验证边界，仿真产物位于 `matlab/results/baseline/`。
+- [基线仿真结果](design/baseline-results.md)：平铺 Simulink 模型的 BER 结果和验证边界，仿真产物位于 `results/baseline/`。
 - [同步与两径 Rake 实现计划](design/syncrake-plan.md)：规定同步信道建立时间、导频路径信道估计、双 Finger 和 Rake 合并的分阶段实现与验收方法。
 - [同步与两径 Rake 仿真结果](design/syncrake-results.md)：记录同步搜索、导频信道估计、双 Finger 和 Rake 合并的浮点两径 AWGN 仿真结果。
 - [同步与两径 Rake 修正说明](design/syncrake-fix.md)：用 Q 函数理论参照定位 BER 曲线异常，说明噪声种子和 Searcher 的修改，以及修正后每点 1000 批的 BER 结果。
+
+- [同步与两径 Rake 的 IS-95 成形模式](design/syncrake-shaping.md)：说明可选 4 倍采样链路、参数单位、群时延与尾部处理、噪声标定及验证入口。
 
 ## 图示
 

@@ -36,24 +36,34 @@ switch stage
     case 'PilotWalsh'
         y = real(u(1))*ones(cfg.chipsPerBatch,1);
     case 'IQSpread'
-        y = u .* cfg.pn;
+        chips = u .* cfg.pn;
+        if cfg.samplesPerChip == 1
+            y = chips;
+        else
+            stuffed = zeros(cfg.txSamples,1);
+            stuffed(1:cfg.samplesPerChip:cfg.chipsPerBatch*cfg.samplesPerChip) = chips;
+            % Real symmetric taps filter I and Q independently; keep the tail.
+            y = filter(cfg.matchFilterTaps(:),1,stuffed);
+        end
     case 'TwoPathAWGN'
         batch = round(real(u(end))/cfg.batchSeconds);
         x = u(1:end-1);
-        assert(numel(x)==cfg.chipsPerBatch);
-        y = zeros(cfg.rxChips,1);
-        for k = 1:numel(cfg.pathDelays)
-            idx = (1:cfg.chipsPerBatch) + cfg.pathDelays(k);
+        assert(numel(x)==cfg.txSamples);
+        y = zeros(cfg.channelSamples,1);
+        for k = 1:numel(cfg.pathDelaySamples)
+            idx = (1:numel(x)) + cfg.pathDelaySamples(k);
             y(idx) = y(idx) + cfg.pathGains(k)*x;
         end
         if cfg.noiseEnabled
             variance = cfg.trafficAmplitude^2 * cfg.chipRate / ...
                 (192/0.02) / 10^(cfg.EbNoDb/10);
+            % Unit-energy taps preserve this complex noise variance after MF
+            % and each Finger's decimation. Do not multiply it by the OSR.
             % noiseSeedOffset separates the noise of different Eb/N0 points.
             stream = RandStream('mt19937ar', ...
                 'Seed', cfg.seed + 100000 + cfg.noiseSeedOffset + batch);
             y = y + sqrt(variance/2) * complex( ...
-                randn(stream,cfg.rxChips,1), randn(stream,cfg.rxChips,1));
+                randn(stream,cfg.channelSamples,1), randn(stream,cfg.channelSamples,1));
         end
     case 'MatchFilter'
         % One sample per chip: the rectangular matched-filter interface is
@@ -63,23 +73,36 @@ switch stage
         else
             taps = cfg.matchFilterTaps(:);
             filtered = filter(taps, 1, u);
-            y = filtered(cfg.matchFilterGroupDelay+1: ...
-                cfg.matchFilterGroupDelay+cfg.rxChips);
+            % Remove the combined Tx/Rx delay without globally decimating.
+            y = filtered(cfg.matchFilterGroupDelay+(1:cfg.rxSamples));
         end
     case 'SyncSearch'
-        rx = u(1:cfg.rxChips);
+        rx = u(1:cfg.rxSamples);
         ref = sync_waveform(cfg);
-        delays = (cfg.searchMinDelay:cfg.searchMaxDelay).';
+        delays = (cfg.searchMinDelaySamples:cfg.searchMaxDelaySamples).';
         metric = zeros(size(delays));
         refEnergy = sum(abs(ref).^2);
+        if cfg.shaping
+            % The non-Nyquist pulse has phase-dependent signal power. A
+            % separate denominator per phase can move a peak by one sample;
+            % use the same four-phase energy for every delay hypothesis.
+            searchEnergy = sum(abs(rx(1:cfg.searchLength*cfg.samplesPerChip)).^2) / ...
+                cfg.samplesPerChip;
+        end
         for k = 1:numel(delays)
             tau = delays(k);
-            segment = rx(tau+1:tau+cfg.searchLength);
+            segment = rx(tau+1:cfg.samplesPerChip: ...
+                tau+cfg.searchLength*cfg.samplesPerChip);
+            if cfg.shaping
+                energy = searchEnergy;
+            else
+                energy = sum(abs(segment).^2);
+            end
             metric(k) = abs(sum(segment .* conj(ref))) / ...
-                sqrt(max(sum(abs(segment).^2)*refEnergy, eps));
+                sqrt(max(energy*refEnergy, eps));
         end
         [peak1, i1] = max(metric);
-        available = abs(delays-delays(i1)) >= cfg.minPathSeparation;
+        available = abs(delays-delays(i1)) >= cfg.minPathSeparationSamples;
         candidate = metric;
         candidate(~available) = -inf;
         [peak2, i2] = max(candidate);
@@ -88,7 +111,7 @@ switch stage
             peak2 = peak1;
         end
         % Noise floor: mean metric of delays away from both selected peaks.
-        floorMask = available & abs(delays-delays(i2)) >= cfg.minPathSeparation;
+        floorMask = available & abs(delays-delays(i2)) >= cfg.minPathSeparationSamples;
         if any(floorMask)
             noiseFloor = max(mean(metric(floorMask)), eps);
         else
@@ -109,22 +132,24 @@ switch stage
     case 'SyncMetadata'
         y = real(u(end-5:end));
     case 'PilotEstimate'
-        rx = u(1:cfg.rxChips);
-        meta = real(u(cfg.rxChips+1:cfg.rxChips+6));
+        rx = u(1:cfg.rxSamples);
+        meta = real(u(cfg.rxSamples+1:cfg.rxSamples+6));
         tau = round(meta(2:3));
         ref = cfg.pilotAmplitude * cfg.pn;
         h = zeros(2,1);
         denom = sum(abs(ref).^2);
         for k = 1:2
-            segment = rx(tau(k)+1:tau(k)+cfg.chipsPerBatch);
+            % Each Finger chooses its own quarter-chip phase before despreading.
+            segment = rx(tau(k)+1:cfg.samplesPerChip: ...
+                tau(k)+cfg.chipsPerBatch*cfg.samplesPerChip);
             h(k) = sum(segment .* conj(ref)) / denom;
         end
         y = [u; h];
     case 'HEstimate'
         y = u(end-1:end);
     case 'RakeTraffic'
-        rx = u(1:cfg.rxChips);
-        meta = real(u(cfg.rxChips+1:cfg.rxChips+6));
+        rx = u(1:cfg.rxSamples);
+        meta = real(u(cfg.rxSamples+1:cfg.rxSamples+6));
         tau = round(meta(2:3));
         h = u(end-1:end);
         if meta(1) < 0.5
@@ -135,7 +160,9 @@ switch stage
         end
         z = zeros(1536,2,'like',u);
         for k = 1:2
-            segment = rx(tau(k)+1:tau(k)+cfg.chipsPerBatch);
+            % Each Finger chooses its own quarter-chip phase before despreading.
+            segment = rx(tau(k)+1:cfg.samplesPerChip: ...
+                tau(k)+cfg.chipsPerBatch*cfg.samplesPerChip);
             despread = segment .* conj(cfg.pn);
             z(:,k) = (cfg.trafficWalsh.' * reshape(despread,64,[])).' / ...
                 (64*cfg.trafficAmplitude);

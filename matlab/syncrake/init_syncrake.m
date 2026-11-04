@@ -1,6 +1,10 @@
-function cfg = init_syncrake()
+function cfg = init_syncrake(overrides)
 % Initialize the floating-point synchronization and two-path Rake model.
+% Optional scalar struct overrides inputs; derived sample sizes are refreshed.
 addpath(fileparts(mfilename('fullpath')));
+if nargin < 1, overrides = struct(); end
+assert(isstruct(overrides) && isscalar(overrides), 'Overrides must be a scalar struct.');
+cfg = [];
 if evalin('base', "exist('cfg','var')")
     previous = evalin('base','cfg');
     required = {'modelVersion','chipRate','batchSeconds','chipsPerBatch', ...
@@ -14,57 +18,105 @@ if evalin('base', "exist('cfg','var')")
     if isstruct(previous) && isscalar(previous) && ...
             all(isfield(previous,required)) && previous.modelVersion == 2
         cfg = previous;
-        assignin('base','cfg',cfg);
-        return
     end
 end
-cfg = struct();
-cfg.modelVersion = 2;
-cfg.chipRate = 1228800;
-cfg.batchSeconds = 0.08;
-cfg.chipsPerBatch = 98304;
-cfg.payloadPerFrame = 192;
-cfg.framesPerBatch = 4;
-cfg.pilotAmplitude = 0.5;
-cfg.syncAmplitude = 0.25;
-cfg.trafficAmplitude = 1;
-cfg.EbNoDb = 4;
-cfg.noiseEnabled = true;
-cfg.seed = 20261018;
-% Added to the noise seed; run_syncrake sets a distinct value per Eb/N0 point.
-cfg.noiseSeedOffset = 0;
-cfg.trellis = poly2trellis(9, [753 561]);
-cfg.pn = repmat(short_pn(), 3, 1);
-H = hadamard(64);
-cfg.trafficWalsh = H(2,:).';
-cfg.syncWalsh = H(33,:).';
-cfg.trafficPermutation = bro(384, 6, 6);
-cfg.syncPermutation = bro(128, 7, 1);
+if isempty(cfg)
+    cfg = struct();
+    cfg.modelVersion = 2;
+    cfg.chipRate = 1228800;
+    cfg.batchSeconds = 0.08;
+    cfg.chipsPerBatch = 98304;
+    cfg.payloadPerFrame = 192;
+    cfg.framesPerBatch = 4;
+    cfg.pilotAmplitude = 0.5;
+    cfg.syncAmplitude = 0.25;
+    cfg.trafficAmplitude = 1;
+    cfg.EbNoDb = 4;
+    cfg.noiseEnabled = true;
+    cfg.seed = 20261018;
+    % Added to the noise seed; run_syncrake sets a distinct value per Eb/N0 point.
+    cfg.noiseSeedOffset = 0;
+    cfg.trellis = poly2trellis(9, [753 561]);
+    cfg.pn = repmat(short_pn(), 3, 1);
+    H = hadamard(64);
+    cfg.trafficWalsh = H(2,:).';
+    cfg.syncWalsh = H(33,:).';
+    cfg.trafficPermutation = bro(384, 6, 6);
+    cfg.syncPermutation = bro(128, 7, 1);
 
-% Fixed two-path AWGN test channel for the first Rake implementation.
-cfg.pathDelays = [2; 7];
-cfg.pathGains = [1; 0.6 * exp(1j*0.35)];
-cfg.maxPathDelay = max(cfg.pathDelays);
+    % Fixed two-path AWGN test channel for the first Rake implementation.
+    cfg.pathDelays = [2; 7];
+    cfg.pathGains = [1; 0.6 * exp(1j*0.35)];
+    cfg.maxPathDelay = max(cfg.pathDelays);
 
-% The first filter version uses one sample per chip and a rectangular chip.
-% Its explicit group delay remains part of the interface for later oversampling.
-cfg.samplesPerChip = 1;
+    % Original chip-rate mode remains the default.
+    cfg.shaping = false;
+
+    cfg.searchMinDelay = 0;
+    cfg.searchMaxDelay = 12;
+    % Keep enough trailing samples for every candidate delay tested by Searcher.
+    cfg.rxChips = cfg.chipsPerBatch + cfg.searchMaxDelay;
+    % Correlate the weak sync channel over the full batch. An 8192-chip window
+    % left the second path only about 2 noise std above the floor, so Searcher
+    % picked a wrong delay in 15-48% of batches between 2 and 6 dB.
+    cfg.searchLength = cfg.chipsPerBatch;
+    cfg.minPathSeparation = 2;
+    % A path is accepted when its correlation peak exceeds this multiple of the
+    % noise floor, measured as the mean metric of delays away from both peaks.
+    cfg.peakToFloorThreshold = 4;
+end
+if ~isfield(cfg,'shaping'), cfg.shaping = false; end
+names = fieldnames(overrides);
+for k = 1:numel(names)
+    cfg.(names{k}) = overrides.(names{k});
+end
+assert(isscalar(cfg.shaping) && ismember(cfg.shaping,[false true]), ...
+    'cfg.shaping must be a logical scalar.');
+cfg.osr = 1 + 3*double(cfg.shaping);
+cfg.samplesPerChip = cfg.osr;
 cfg.matchFilterTaps = 1;
-cfg.matchFilterGroupDelay = 0;
-
-cfg.searchMinDelay = 0;
-cfg.searchMaxDelay = 12;
-% Keep enough trailing samples for every candidate delay tested by Searcher.
-cfg.rxChips = cfg.chipsPerBatch + cfg.searchMaxDelay;
-% Correlate the weak sync channel over the full batch. An 8192-chip window
-% left the second path only about 2 noise std above the floor, so Searcher
-% picked a wrong delay in 15-48% of batches between 2 and 6 dB.
-cfg.searchLength = cfg.chipsPerBatch;
-cfg.minPathSeparation = 2;
-% A path is accepted when its correlation peak exceeds this multiple of the
-% noise floor, measured as the mean metric of delays away from both peaks.
-cfg.peakToFloorThreshold = 4;
+if cfg.shaping
+    % IS-2000-2-A Table 2.1.3.1.13.1-1; see docs/pic/make_shaping_svg.py.
+    half = [-0.025288315 -0.034167931 -0.035752323 -0.016733702 ...
+        0.021602514 0.064938487 0.091002137 0.081894974 0.037071157 ...
+        -0.021998074 -0.060716277 -0.051178658 0.007874526 0.084368728 ...
+        0.126869306 0.094528345 -0.012839661 -0.143477028 -0.211829088 ...
+        -0.140513128 0.094601918 0.441387140 0.785875640 1.0];
+    h = [half fliplr(half)];
+    cfg.matchFilterTaps = h / norm(h);
+end
+% This is the combined Tx/Rx delay, not the delay of either FIR alone.
+cfg.matchFilterGroupDelay = numel(cfg.matchFilterTaps)-1;
+validateattributes(cfg.pathDelays,{'numeric'},{'vector','real','finite','nonnegative'});
+validateattributes(cfg.pathGains,{'numeric'},{'vector','finite','nonempty'});
+assert(numel(cfg.pathDelays)==numel(cfg.pathGains) && ...
+    ismember(numel(cfg.pathDelays),[1 2]), 'Configure one or two paths.');
+validateattributes(cfg.searchMinDelay,{'numeric'},{'scalar','real','finite','nonnegative'});
+validateattributes(cfg.searchMaxDelay,{'numeric'},{'scalar','real','finite','positive'});
+validateattributes(cfg.minPathSeparation,{'numeric'},{'scalar','real','finite','positive'});
+validateattributes(cfg.searchLength,{'numeric'},{'scalar','integer','positive','<=',cfg.chipsPerBatch});
+assert(cfg.searchMinDelay < cfg.searchMaxDelay && ...
+    all(cfg.pathDelays >= cfg.searchMinDelay & cfg.pathDelays <= cfg.searchMaxDelay), ...
+    'Channel delays must lie inside the Searcher interval.');
+% Public delay inputs remain in chips in both modes. Metadata is in samples.
+cfg.pathDelaySamples = sample_delay(cfg.pathDelays(:),cfg.osr);
+cfg.searchMinDelaySamples = sample_delay(cfg.searchMinDelay,cfg.osr);
+cfg.searchMaxDelaySamples = sample_delay(cfg.searchMaxDelay,cfg.osr);
+cfg.minPathSeparationSamples = sample_delay(cfg.minPathSeparation,cfg.osr);
+cfg.maxPathDelay = max(cfg.pathDelays);
+cfg.rxChips = cfg.chipsPerBatch + ceil(cfg.searchMaxDelay);
+cfg.txSamples = cfg.chipsPerBatch*cfg.osr + cfg.matchFilterGroupDelay;
+cfg.rxSamples = cfg.chipsPerBatch*cfg.osr + cfg.searchMaxDelaySamples;
+% Retain the Tx tail and enough channel samples to remove the cascade delay.
+cfg.channelSamples = cfg.rxSamples + cfg.matchFilterGroupDelay;
 assignin('base', 'cfg', cfg);
+end
+
+function samples = sample_delay(chips,osr)
+samples = chips*osr;
+assert(all(abs(samples-round(samples)) < 1e-10), ...
+    'Delay and separation inputs must be multiples of 1/cfg.samplesPerChip chips.');
+samples = round(samples);
 end
 
 function p = bro(N, m, J)

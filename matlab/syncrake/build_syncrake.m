@@ -4,6 +4,7 @@ matlabDir = fileparts(mfilename('fullpath'));
 model = 'syncrake';
 modelFile = fullfile(matlabDir, [model '.slx']);
 addpath(matlabDir);
+init_syncrake();
 if bdIsLoaded(model)
     if strcmp(get_param(model,'Dirty'),'on')
         error('CDMA:UnsavedModel', 'Save or close the modified syncrake model first.');
@@ -22,8 +23,9 @@ set_param(model,'InitFcn', ...
     ['addpath(fileparts(get_param(bdroot,''FileName''))); ' ...
      'init_syncrake;']);
 
-N = 98304;
-R = 98316;
+% Width expressions are resolved from cfg on every compilation.
+N = 'cfg.chipsPerBatch';
+R = 'cfg.rxSamples';
 
 add_block('simulink/Sources/Digital Clock',[model '/Clock'], ...
     'SampleTime','0.08','Position',[35 225 95 255]);
@@ -55,10 +57,10 @@ add_line(model,'TrafficWalsh/1','ChannelSum/1','autorouting','on');
 add_line(model,'SyncWalsh/1','ChannelSum/2','autorouting','on');
 add_line(model,'PilotWalsh/1','ChannelSum/3','autorouting','on');
 
-stage('IQSpread',N,'complex',[1060 595 1190 640],'left');
+stage('IQSpread','cfg.txSamples','complex',[1060 595 1190 640],'left');
 add_line(model,'ChannelSum/1','IQSpread/1','autorouting','on');
 add_block('simulink/Signal Routing/Mux',[model '/AWGNInput'], ...
-    'Inputs','[98304 1]','Orientation','left','Position',[945 590 955 645]);
+    'Inputs','[cfg.txSamples 1]','Orientation','left','Position',[945 590 955 645]);
 add_block('simulink/Signal Routing/From',[model '/NoiseBatchTime'], ...
     'GotoTag','BatchTime','Orientation','left','Position',[1000 700 1090 725]);
 add_block('simulink/Math Operations/Real-Imag to Complex',[model '/ComplexTime'], ...
@@ -66,10 +68,10 @@ add_block('simulink/Math Operations/Real-Imag to Complex',[model '/ComplexTime']
 add_line(model,'IQSpread/1','AWGNInput/1','autorouting','on');
 add_line(model,'NoiseBatchTime/1','ComplexTime/1','autorouting','on');
 add_line(model,'ComplexTime/1','AWGNInput/2','autorouting','on');
-stage('TwoPathAWGN',R,'complex',[745 595 875 640],'left');
+stage('TwoPathAWGN','cfg.channelSamples','complex',[745 595 875 640],'left');
 stage('MatchFilter',R,'complex',[525 595 655 640],'left');
-stage('SyncSearch',R+6,'complex',[305 595 445 640],'left');
-stage('PilotEstimate',R+8,'complex',[80 595 220 640],'left');
+stage('SyncSearch',[R '+6'],'complex',[305 595 445 640],'left');
+stage('PilotEstimate',[R '+8'],'complex',[80 595 220 640],'left');
 add_line(model,'AWGNInput/1','TwoPathAWGN/1','autorouting','on');
 add_line(model,'TwoPathAWGN/1','MatchFilter/1','autorouting','on');
 add_line(model,'MatchFilter/1','SyncSearch/1','autorouting','on');
@@ -110,9 +112,9 @@ record('RakeTraffic','rakeSoft',[315 905 435 935]);
 record('Viterbi','decodedBits',[820 930 940 960]);
 record('PayloadExtract','rxPayload',[1070 930 1190 960]);
 
-note('同步与两径 Rake：同步信道搜索 → 公共匹配滤波 → 导频 H 估计 → 双 Finger → Rake', ...
+note('同步与两径 Rake：公共匹配滤波 → 同步信道搜索 → 导频 H 估计 → 双 Finger → Rake', ...
     [35 25],15);
-note('第一版：整数 chip、矩形 chip、公共匹配滤波；每批 80 ms，业务仍沿用基线 192 bit 帧', ...
+note('默认矩形 chip；cfg.shaping=true 启用 4 倍采样与 IS-95 FIR，各 Finger 独立选相位；每批 80 ms', ...
     [35 90],11);
 note('接收链由右向左：两径 AWGN → 匹配滤波 → 同步搜索 → 导频估计 → Rake 业务解扩', ...
     [305 550],11);
@@ -122,9 +124,10 @@ fprintf('Created %s\n',modelFile);
 
     function stage(name,width,signalType,position,orientation)
         if nargin < 5, orientation='right'; end
+        if isnumeric(width), width=num2str(width); end
         add_block('built-in/MATLABFcn',[model '/' name], ...
             'MATLABFcn',sprintf('syncrake_step(''%s'',u)',name), ...
-            'OutputDimensions',num2str(width), ...
+            'OutputDimensions',width, ...
             'OutputSignalType',signalType,'Output1D','on', ...
             'SampleTime','-1','Position',position,'Orientation',orientation, ...
             'FontSize','10','BackgroundColor','white');

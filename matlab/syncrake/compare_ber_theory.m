@@ -3,7 +3,7 @@ function theory = compare_ber_theory()
 % Usage: addpath('matlab/syncrake'); compare_ber_theory;
 root = fileparts(mfilename('fullpath'));
 addpath(root);
-resultRoot = fullfile(fileparts(root),'results');
+resultRoot = fullfile(fileparts(fileparts(root)),'results');
 resultDir = fullfile(resultRoot,'syncrake');
 baseline = readtable(fullfile(resultRoot,'baseline','ber.csv'));
 rake = readtable(fullfile(resultDir,'ber.csv'));

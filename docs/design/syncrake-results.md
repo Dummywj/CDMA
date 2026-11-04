@@ -14,7 +14,7 @@ Searcher 在整批 98,304 个 chip 上与同步信道已知结构做相关，以
 
 横轴是按全部 192 个业务位定义的 Eb/N0（dB），不是未换算的采样 SNR；纵轴是两径 Rake 合并后、Viterbi 译码得到的业务 BER（对数刻度）。曲线只连接实测点，没有插值拟合或人为平滑。
 
-![BER 曲线](../../matlab/results/syncrake/ber.png)
+![BER 曲线](../../results/syncrake/ber.png)
 
 | Eb/N0（dB） | 错误位数 | 总业务位数 | BER | 同步锁定率 |
 | ---: | ---: | ---: | ---: | ---: |
@@ -90,10 +90,10 @@ compare_ber_theory;
 - [同步与 Rake 验证脚本](../../matlab/syncrake/verify_syncrake.m)
 - [理论参照对比脚本](../../matlab/syncrake/compare_ber_theory.m)
 - [Searcher 与信道估计诊断脚本](../../matlab/syncrake/diagnose_syncrake.m)
-- [原始统计 CSV](../../matlab/results/syncrake/ber.csv)
-- [理论参照对比图](../../matlab/results/syncrake/theory.png)
-- [诊断 MAT](../../matlab/results/syncrake/diagnostic.mat)
-- [模型预览](../../matlab/results/syncrake/model.png)
+- [原始统计 CSV](../../results/syncrake/ber.csv)
+- [理论参照对比图](../../results/syncrake/theory.png)
+- [诊断 MAT](../../results/syncrake/diagnostic.mat)
+- [模型预览](../../results/syncrake/model.png)
 
 ## 5. 比较边界
 

@@ -2,7 +2,7 @@ function plot_baseline_ber(results,resultDir)
 % Plot measured BER; do not fabricate positive values for zero-error trials.
 if nargin<2
     root=fileparts(mfilename('fullpath'));
-    resultDir=fullfile(fileparts(root),'results','baseline');
+    resultDir=fullfile(fileparts(fileparts(root)),'results','baseline');
 end
 if nargin<1, results=readtable(fullfile(resultDir,'ber.csv')); end
 data=results(isfinite(results.EbNo_dB),:);
