@@ -8,114 +8,98 @@
     <marker id="arrowAccent" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
       <path d="M0,0 L12,6 L0,12 Z" fill="#b85c38"/>
     </marker>
-    <style>
-      .bg { fill: #f7f4ee; }
-      .title { font: 700 34px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #173042; }
-      .subtitle { font: 400 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #52636d; }
-      .section { font: 700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #173042; }
-      .box-title { font: 700 20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #173042; }
-      .box-text { font: 400 16px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #3f525d; }
-      .small { font: 400 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #52636d; }
-      .tx { fill: #e4f0f0; stroke: #438a87; stroke-width: 2; }
-      .rx { fill: #e9eef7; stroke: #5272a1; stroke-width: 2; }
-      .channel { fill: #fff1e7; stroke: #b85c38; stroke-width: 2; }
-      .support { fill: #f0eee7; stroke: #8a7863; stroke-width: 2; }
-      .wire { stroke: #284b63; stroke-width: 3; fill: none; marker-end: url(#arrow); }
-      .wire-accent { stroke: #b85c38; stroke-width: 3; fill: none; marker-end: url(#arrowAccent); }
-      .dash { stroke-dasharray: 8 7; }
-    </style>
   </defs>
 
-  <rect class="bg" x="0" y="0" width="1800" height="980"/>
-  <text class="title" x="70" y="70">CDMA 无线数据传输项目通信链路</text>
-  <text class="subtitle" x="70" y="105">800 MHz · 1.2288 Mchip/s · 2.4 / 4.8 / 9.6 kbit/s · QPSK · IS-95 短码与卷积码</text>
+  <rect x="0" y="0" width="1800" height="980" fill="#f7f4ee"/>
+  <text x="70" y="70" font-weight="700" font-size="34px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">CDMA 无线数据传输项目通信链路</text>
+  <text x="70" y="105" font-weight="400" font-size="18px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">800 MHz · 1.2288 Mchip/s · 2.4 / 4.8 / 9.6 kbit/s · QPSK · IS-95 短码与卷积码</text>
 
-  <text class="section" x="90" y="175">发端：把业务比特变成扩频复基带</text>
-  <rect class="tx" x="70" y="205" width="210" height="105" rx="14"/>
-  <text class="box-title" x="175" y="247" text-anchor="middle">业务比特</text>
-  <text class="box-text" x="175" y="277" text-anchor="middle">帧组织 / 速率适配</text>
+  <text x="90" y="175" font-weight="700" font-size="24px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">发端：把业务比特变成扩频复基带</text>
+  <rect x="70" y="205" width="210" height="105" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="175" y="247" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">业务比特</text>
+  <text x="175" y="277" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">帧组织 / 速率适配</text>
 
-  <rect class="tx" x="345" y="205" width="210" height="105" rx="14"/>
-  <text class="box-title" x="450" y="247" text-anchor="middle">IS-95 卷积编码</text>
-  <text class="box-text" x="450" y="277" text-anchor="middle">编码符号与测试向量</text>
+  <rect x="345" y="205" width="210" height="105" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="450" y="247" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">IS-95 卷积编码</text>
+  <text x="450" y="277" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">编码符号与测试向量</text>
 
-  <rect class="tx" x="620" y="190" width="250" height="135" rx="14"/>
-  <text class="box-title" x="745" y="225" text-anchor="middle">三条逻辑信道</text>
-  <rect class="support" x="650" y="245" width="190" height="25" rx="6"/>
-  <text class="small" x="745" y="263" text-anchor="middle">导频信道</text>
-  <rect class="support" x="650" y="277" width="190" height="25" rx="6"/>
-  <text class="small" x="745" y="295" text-anchor="middle">同步信道 / 业务信道</text>
+  <rect x="620" y="190" width="250" height="135" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="745" y="225" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">三条逻辑信道</text>
+  <rect x="650" y="245" width="190" height="25" rx="6" fill="#f0eee7" stroke="#8a7863" stroke-width="2"/>
+  <text x="745" y="263" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">导频信道</text>
+  <rect x="650" y="277" width="190" height="25" rx="6" fill="#f0eee7" stroke="#8a7863" stroke-width="2"/>
+  <text x="745" y="295" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">同步信道 / 业务信道</text>
 
-  <rect class="tx" x="935" y="205" width="210" height="105" rx="14"/>
-  <text class="box-title" x="1040" y="247" text-anchor="middle">Walsh 码区分</text>
-  <text class="box-text" x="1040" y="277" text-anchor="middle">64 位 Walsh 码</text>
+  <rect x="935" y="205" width="210" height="105" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="1040" y="247" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">Walsh 码区分</text>
+  <text x="1040" y="277" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">64 位 Walsh 码</text>
 
-  <rect class="tx" x="1210" y="205" width="210" height="105" rx="14"/>
-  <text class="box-title" x="1315" y="247" text-anchor="middle">IS-95 PN 扩频</text>
-  <text class="box-text" x="1315" y="277" text-anchor="middle">码片速率 1.2288 Mchip/s</text>
+  <rect x="1210" y="205" width="210" height="105" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="1315" y="247" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">IS-95 PN 扩频</text>
+  <text x="1315" y="277" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">码片速率 1.2288 Mchip/s</text>
 
-  <rect class="tx" x="1485" y="205" width="210" height="105" rx="14"/>
-  <text class="box-title" x="1590" y="247" text-anchor="middle">QPSK 调制</text>
-  <text class="box-text" x="1590" y="277" text-anchor="middle">复基带波形</text>
+  <rect x="1485" y="205" width="210" height="105" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="1590" y="247" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">QPSK 调制</text>
+  <text x="1590" y="277" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">复基带波形</text>
 
-  <path class="wire" d="M280 258 H345"/><path class="wire" d="M555 258 H620"/>
-  <path class="wire" d="M870 258 H935"/><path class="wire" d="M1145 258 H1210"/>
-  <path class="wire" d="M1420 258 H1485"/>
+  <path d="M280 258 H345" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path d="M555 258 H620" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <path d="M870 258 H935" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path d="M1145 258 H1210" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <path d="M1420 258 H1485" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
 
-  <rect class="channel" x="565" y="395" width="670" height="175" rx="18"/>
-  <text class="section" x="900" y="435" text-anchor="middle">无线信道</text>
-  <rect class="support" x="610" y="462" width="245" height="67" rx="10"/>
-  <text class="box-title" x="732" y="489" text-anchor="middle">AWGN</text>
-  <text class="small" x="732" y="512" text-anchor="middle">浮点基线 / BER 曲线</text>
-  <rect class="support" x="945" y="462" width="245" height="67" rx="10"/>
-  <text class="box-title" x="1067" y="489" text-anchor="middle">两径瑞利信道</text>
-  <text class="small" x="1067" y="512" text-anchor="middle">路径时延 / 复增益 / 衰落</text>
-  <path class="wire-accent" d="M1590 310 V395 H1235"/>
-  <path class="wire-accent" d="M565 482 H505 V310"/>
-  <text class="small" x="900" y="615" text-anchor="middle">每组测试保存信道参数、随机种子和接收波形</text>
+  <rect x="565" y="395" width="670" height="175" rx="18" fill="#fff1e7" stroke="#b85c38" stroke-width="2"/>
+  <text x="900" y="435" text-anchor="middle" font-weight="700" font-size="24px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">无线信道</text>
+  <rect x="610" y="462" width="245" height="67" rx="10" fill="#f0eee7" stroke="#8a7863" stroke-width="2"/>
+  <text x="732" y="489" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">AWGN</text>
+  <text x="732" y="512" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">浮点基线 / BER 曲线</text>
+  <rect x="945" y="462" width="245" height="67" rx="10" fill="#f0eee7" stroke="#8a7863" stroke-width="2"/>
+  <text x="1067" y="489" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">两径瑞利信道</text>
+  <text x="1067" y="512" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">路径时延 / 复增益 / 衰落</text>
+  <path d="M1590 310 V395 H1235" stroke="#b85c38" stroke-width="3" fill="none" marker-end="url(#arrowAccent)"/>
+  <path d="M565 482 H505 V310" stroke="#b85c38" stroke-width="3" fill="none" marker-end="url(#arrowAccent)"/>
+  <text x="900" y="615" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">每组测试保存信道参数、随机种子和接收波形</text>
 
-  <text class="section" x="90" y="690">收端：复基带、同步、分集接收与恢复比特</text>
-  <rect class="rx" x="70" y="720" width="190" height="105" rx="14"/>
-  <text class="box-title" x="165" y="755" text-anchor="middle">RF / ADC 前端</text>
-  <text class="box-text" x="165" y="785" text-anchor="middle">下变频 → 复基带 I/Q</text>
-  <text class="small" x="165" y="807" text-anchor="middle">保留复数采样</text>
+  <text x="90" y="650" font-weight="700" font-size="24px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">收端：复基带、同步、分集接收与恢复比特</text>
+  <rect x="70" y="720" width="190" height="105" rx="14" fill="#e9eef7" stroke="#5272a1" stroke-width="2"/>
+  <text x="165" y="755" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">RF / ADC 前端</text>
+  <text x="165" y="785" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">下变频 → 复基带 I/Q</text>
+  <text x="165" y="807" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">保留复数采样</text>
 
-  <rect class="rx" x="285" y="720" width="190" height="105" rx="14"/>
-  <text class="box-title" x="380" y="755" text-anchor="middle">Searcher / 同步</text>
-  <text class="box-text" x="380" y="785" text-anchor="middle">PN 捕获、粗定时</text>
-  <text class="small" x="380" y="807" text-anchor="middle">帧边界 / 路径搜索</text>
+  <rect x="285" y="720" width="190" height="105" rx="14" fill="#e9eef7" stroke="#5272a1" stroke-width="2"/>
+  <text x="380" y="755" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">Searcher / 同步</text>
+  <text x="380" y="785" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">PN 捕获、粗定时</text>
+  <text x="380" y="807" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">帧边界 / 路径搜索</text>
 
-  <rect class="rx" x="500" y="700" width="190" height="145" rx="14"/>
-  <text class="box-title" x="595" y="737" text-anchor="middle">两路 Finger</text>
-  <text class="box-text" x="595" y="770" text-anchor="middle">Finger 1：路径对齐</text>
-  <text class="box-text" x="595" y="800" text-anchor="middle">Finger 2：路径对齐</text>
-  <text class="small" x="595" y="827" text-anchor="middle">信道估计与相位补偿</text>
+  <rect x="500" y="700" width="190" height="145" rx="14" fill="#e9eef7" stroke="#5272a1" stroke-width="2"/>
+  <text x="595" y="737" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">两路 Finger</text>
+  <text x="595" y="770" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">Finger 1：路径对齐</text>
+  <text x="595" y="800" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">Finger 2：路径对齐</text>
+  <text x="595" y="827" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">信道估计与相位补偿</text>
 
-  <rect class="rx" x="715" y="720" width="190" height="105" rx="14"/>
-  <text class="box-title" x="810" y="755" text-anchor="middle">Walsh / PN 解扩</text>
-  <text class="box-text" x="810" y="785" text-anchor="middle">逐路解扩、信道分离</text>
-  <text class="small" x="810" y="807" text-anchor="middle">输出软复符号</text>
+  <rect x="715" y="720" width="190" height="105" rx="14" fill="#e9eef7" stroke="#5272a1" stroke-width="2"/>
+  <text x="810" y="755" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">Walsh / PN 解扩</text>
+  <text x="810" y="785" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">逐路解扩、信道分离</text>
+  <text x="810" y="807" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">输出软复符号</text>
 
-  <rect class="rx" x="930" y="720" width="190" height="105" rx="14"/>
-  <text class="box-title" x="1025" y="755" text-anchor="middle">Rake 合并</text>
-  <text class="box-text" x="1025" y="785" text-anchor="middle">最大比合并（MRC）</text>
-  <text class="small" x="1025" y="807" text-anchor="middle">合并有效路径</text>
+  <rect x="930" y="720" width="190" height="105" rx="14" fill="#e9eef7" stroke="#5272a1" stroke-width="2"/>
+  <text x="1025" y="755" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">Rake 合并</text>
+  <text x="1025" y="785" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">最大比合并（MRC）</text>
+  <text x="1025" y="807" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">合并有效路径</text>
 
-  <rect class="rx" x="1145" y="720" width="190" height="105" rx="14"/>
-  <text class="box-title" x="1240" y="755" text-anchor="middle">QPSK 符号判决</text>
-  <text class="box-text" x="1240" y="785" text-anchor="middle">复符号 → 软编码符号</text>
-  <text class="small" x="1240" y="807" text-anchor="middle">I/Q 解映射</text>
+  <rect x="1145" y="720" width="190" height="105" rx="14" fill="#e9eef7" stroke="#5272a1" stroke-width="2"/>
+  <text x="1240" y="755" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">QPSK 符号判决</text>
+  <text x="1240" y="785" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">复符号 → 软编码符号</text>
+  <text x="1240" y="807" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">I/Q 解映射</text>
 
-  <rect class="rx" x="1360" y="720" width="190" height="105" rx="14"/>
-  <text class="box-title" x="1455" y="755" text-anchor="middle">卷积译码</text>
-  <text class="box-text" x="1455" y="785" text-anchor="middle">恢复业务比特 / BER</text>
-  <text class="small" x="1455" y="807" text-anchor="middle">Viterbi / 帧检查</text>
+  <rect x="1360" y="720" width="190" height="105" rx="14" fill="#e9eef7" stroke="#5272a1" stroke-width="2"/>
+  <text x="1455" y="755" text-anchor="middle" font-weight="700" font-size="20px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#173042">卷积译码</text>
+  <text x="1455" y="785" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">恢复业务比特 / BER</text>
+  <text x="1455" y="807" text-anchor="middle" font-weight="400" font-size="14px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#52636d">Viterbi / 帧检查</text>
 
-  <path class="wire" d="M505 570 V665 H175 V720"/>
-  <path class="wire" d="M260 772 H285"/><path class="wire" d="M475 772 H500"/>
-  <path class="wire" d="M690 772 H715"/><path class="wire" d="M905 772 H930"/>
-  <path class="wire" d="M1120 772 H1145"/><path class="wire" d="M1335 772 H1360"/>
+  <path d="M640 570 V680 H165 V718" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <path d="M260 772 H285" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path d="M475 772 H500" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <path d="M690 772 H715" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path d="M905 772 H930" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <path d="M1120 772 H1145" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path d="M1335 772 H1360" stroke="#284b63" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
 
-  <rect class="support" x="70" y="875" width="1585" height="55" rx="12"/>
-  <text class="box-text" x="862" y="909" text-anchor="middle">验证顺序：理想同步 → AWGN 浮点基线 → 两径瑞利与 Rake → 定点量化 → RTL 逐比特 → 硬件联试</text>
+  <rect x="70" y="875" width="1585" height="55" rx="12" fill="#f0eee7" stroke="#8a7863" stroke-width="2"/>
+  <text x="862" y="909" text-anchor="middle" font-weight="400" font-size="16px" font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif' fill="#3f525d">验证顺序：理想同步 → AWGN 浮点基线 → 两径瑞利与 Rake → 定点量化 → RTL 逐比特 → 硬件联试</text>
 </svg>

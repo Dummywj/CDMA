@@ -46,7 +46,7 @@ Searcher 的六项元数据仍为 `[lock; tau1; tau2; ratio1; ratio2; strongestT
 
 ## 波形与边界
 
-IQ 扩频后在相邻 chip 之间插入三个零，再用同一组实 FIR 系数分别处理 I、Q。系数与[成形图示脚本](../pic/make_shaping_svg.py) 一致：镜像 24 个系数得到 48 抽头，再除以系数的二范数。接收端使用相同的对称系数；单个 FIR 时延为 23.5 样本，收发级联时延为 47 样本。
+IQ 扩频后在相邻 chip 之间插入三个零，再用同一组实 FIR 系数分别处理 I、Q。系数与[成形图示脚本](../../docs/pic/make_shaping_svg.py) 一致：镜像 24 个系数得到 48 抽头，再除以系数的二范数。接收端使用相同的对称系数；单个 FIR 时延为 23.5 样本，收发级联时延为 47 样本。
 
 令 `N=chipsPerBatch`、`S=samplesPerChip`、`D=matchFilterGroupDelay`、`M=searchMaxDelaySamples`，关键接口为：
 
@@ -134,7 +134,7 @@ report = verify_syncrake_shaping();
 verify_syncrake_integer_timing;
 ```
 
-每组目录 `results/syncrake-shaping/<case>/` 包含相同七列格式的 `ber.csv`、`ber.png`、`timing.csv`、逐批统计及配置 `sweep.mat`。CSV 在每个 Eb/N0 点完成后写入；`timing.csv` 额外记录搜索时延精度、实际 Finger 精度、逐批 BER 标准误与每点耗时。根目录的 `comparison.csv`、`comparison.png`、`paired-timing-penalty.csv` 提供五组汇总与 D/D-int 配对比较；文档图保存在 `docs/pic/syncrake-shaping-ber.svg`。
+每组目录 `results/syncrake-shaping/<case>/` 包含相同七列格式的 `ber.csv`、`ber.png`、`timing.csv`、逐批统计及配置 `sweep.mat`。CSV 在每个 Eb/N0 点完成后写入；`timing.csv` 额外记录搜索时延精度、实际 Finger 精度、逐批 BER 标准误与每点耗时。根目录的 `comparison.csv`、`comparison.png`、`paired-timing-penalty.csv` 提供五组汇总与 D/D-int 配对比较；文档图为 `docs/pic/syncrake-shaping-ber.png`（复制自 `comparison.png`）。
 
 ### 统计口径
 
@@ -150,7 +150,7 @@ A 为理想同步，不含 Searcher，因此锁定率和捕获误差记为不适
 
 在 BER=1e-3 处，C 比 B 高 **0.102 dB**；D-int 比 D 高 **0.281 dB**，即当前 1/4 chip 选相位接收机相对整 chip Finger 量化取得约 0.28 dB 的门限收益。门限是有限样本曲线的插值点估计，以下按两位小数展示，不能据此宣称同等精度的统计置信度。
 
-![五组 BER 与理想理论参照](../pic/syncrake-shaping-ber.svg)
+![五组 BER 与理想理论参照](../../docs/pic/syncrake-shaping-ber.png)
 
 | 组别 | BER=1e-3 所需 Eb/N0（dB） | BER（0 dB） | BER（1 dB） | BER（2 dB） | BER（4 dB） | BER（6 dB） |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -264,7 +264,7 @@ C 两径相隔 20 样本，有 `q[19]=0.105737580`、`q[20]=0.039851773`；弱�
 
 同步加导频、尚未加入业务时，早−真值的幅度差为 C 的 **−0.001142038** 与 D 的 **−0.027562621**。业务支路带来逐批变化的相关残差；全部支路下 1000 批无噪声相关差的均值/标准差为 C 的 **−0.0012071 / 0.0047628**、D 的 **−0.0274471 / 0.0044164**。C 有 412/1000 批的无噪声局部相关幅度已是早样本更大；这项统计来自同一批次的去噪相关，不等同于对全部 1000 批重新执行无噪声 Searcher 的全局选峰计数。
 
-![单径、两径、无噪声及逐批 6 dB 相关轮廓](../pic/syncrake-peak-bias.svg)
+![单径、两径、无噪声及逐批 6 dB 相关轮廓](../../docs/pic/syncrake-peak-bias.png)
 
 图中每条径显示真值附近 ±2 个接收样本；C 选取批次 0（双径正确）与 2（弱径提前），D 选取批次 1 与 0，批次号从 0 起。全部 2600 个批次条件组合的两径局部复相关、无噪声相关、噪声及业务残差均保存在 [batch-profiles.csv](../../results/syncrake-shaping/review-timing/batch-profiles.csv)，不只保留图中示例；相应全局选峰及误差见 [batch-decisions.csv](../../results/syncrake-shaping/review-timing/batch-decisions.csv)，确定性分量的完整 49 点曲线见 [components.csv](../../results/syncrake-shaping/review-timing/components.csv)。
 

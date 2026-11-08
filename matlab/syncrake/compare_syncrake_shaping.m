@@ -63,13 +63,14 @@ semilogy(theory.EbNo_dB,theory.TwoPathMRCBound,':','Color',[0.2 0.2 0.2], ...
     'LineWidth',1.7,'DisplayName','理想两径 MRC 并联上界（+1.34 dB 能量增益）');
 yline(1e-3,'k:','HandleVisibility','off');
 grid on; grid minor; xlim([-4 6]); ylim([1e-6 1]);
-xlabel('业务信息位 E_b/N_0（dB，首径参考）'); ylabel('误码率 BER');
+xlabel('业务信息位 E_b/N_0 (dB, 首径参考)'); ylabel('误码率 BER');
 title({'成形与分数 chip 定时：A / B / C / D / D-int', ...
     '每点 1000 批 / 768000 位；零错误点留空；虚线为理想参照'});
 set(gca,'FontName','Microsoft YaHei','FontSize',12);
 legend('Location','southwest','FontSize',10,'Box','off'); hold off;
 exportgraphics(fig,fullfile(dest,'comparison.png'),'Resolution',160);
-print(fig,fullfile(repo,'docs','pic','syncrake-shaping-ber.svg'),'-dsvg');
+% MATLAB SVG export garbles mixed CJK/TeX text, so publish the PNG instead.
+copyfile(fullfile(dest,'comparison.png'),fullfile(repo,'docs','pic','syncrake-shaping-ber.png'));
 close(fig);
 fprintf('Comparison and paired timing penalty saved to %s\n',dest);
 end

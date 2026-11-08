@@ -10,7 +10,11 @@ Coefficients: IS-2000-2-A Table 2.1.3.1.13.1-1 (Spreading Rate 1), h(k)=h(47-k).
 Only numpy is required.
 """
 import os
+import sys
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'scripts'))
+from svg_inline_style import inline  # noqa: E402  (writes styles as attributes, no <style>)
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 RC = 1.2288e6          # chip rate
@@ -158,7 +162,7 @@ def write(name, w, h, aria, body):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
            f'role="img" aria-label="{esc(aria)}">{STYLE}\n<rect class="bg" width="{w}" height="{h}"/>\n{body}\n</svg>\n')
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
-        f.write(svg)
+        f.write(inline(svg))
     print("wrote", name)
 
 

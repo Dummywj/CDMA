@@ -83,7 +83,7 @@ y[n] = x[n] + w[n]
 
 模型位于 [`matlab/baseline/baseline.slx`](../../matlab/baseline/baseline.slx)，所有处理模块平铺在顶层，无用户自建子系统。各模块调用 [`baseline_step.m`](../../matlab/baseline/baseline_step.m) 中对应分支；配置位于 [`init_baseline.m`](../../matlab/baseline/init_baseline.m)。MATLAB R2025b、Simulink 和 Communications Toolbox 已用于实际运行验证。
 
-当前基线采用教学用 v2 载荷定义：每个 20 ms 业务帧包含 192 个业务位，不添加 CRC，也不添加尾零。四个业务帧组成一个 80 ms 批次，因此每批输入 768 位，业务速率为 9.6 kbit/s。该约定覆盖此前“172 位载荷 + CRC + 尾零”的教学草案，详见[载荷定义决策](../decisions/02-baseline-payload.md)。
+当前基线采用教学用 v2 载荷定义：每个 20 ms 业务帧包含 192 个业务位，不添加 CRC，也不添加尾零。四个业务帧组成一个 80 ms 批次，因此每批输入 768 位，业务速率为 9.6 kbit/s。该约定覆盖此前“172 位载荷 + CRC + 尾零”的教学草案，详见[载荷定义决策](../../docs/decisions/02-baseline-payload.md)。
 
 | 项目 | 当前实现 |
 | --- | --- |

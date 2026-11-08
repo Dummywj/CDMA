@@ -2,7 +2,7 @@
 
 ## 1. 运行配置
 
-2026-09-27，在 MATLAB R2025b 中实际运行 [`baseline.slx`](../../matlab/baseline/baseline.slx)。本次采用 [v2 载荷定义](../decisions/02-baseline-payload.md)：每个 20 ms 业务帧都是 192 个业务位，无 CRC、无尾零；逐帧零状态卷积编码，接收端采用截断模式非量化 Viterbi。
+2026-09-27，在 MATLAB R2025b 中实际运行 [`baseline.slx`](../../matlab/baseline/baseline.slx)。本次采用 [v2 载荷定义](../../docs/decisions/02-baseline-payload.md)：每个 20 ms 业务帧都是 192 个业务位，无 CRC、无尾零；逐帧零状态卷积编码，接收端采用截断模式非量化 Viterbi。
 
 信道为单径复基带 AWGN、理想同步，导频、同步测试分支和业务信道同时发送。扫描 −4～6 dB，步长 0.25 dB，共 41 个实测点；每点 1000 批，即 4000 个业务帧、768,000 个业务位。另完成无噪声 768,000 位检查，错误数为零；该诊断不放入 BER 扫描 CSV。
 

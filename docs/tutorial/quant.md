@@ -1,6 +1,6 @@
 # CDMA 链路定点化入门
 
-本文面向第一次接触定点化的读者，回答三个问题：为什么要定点化、我们这条链路里哪些地方要定点化、具体应该怎么一步步做和调。文中的模块名和参数均取自当前代码 [`matlab/syncrake/syncrake_step.m`](../../matlab/syncrake/syncrake_step.m) 与 [`init_syncrake.m`](../../matlab/syncrake/init_syncrake.m)，链路结构对照 [加入过采样与成形滤波的链路图](../pic/cdma-link-filter.svg)。
+本文面向第一次接触定点化的读者，回答三个问题：为什么要定点化、我们这条链路里哪些地方要定点化、具体应该怎么一步步做和调。文中的模块名和参数均取自当前代码 [`matlab/syncrake/syncrake_step.m`](../../matlab/syncrake/syncrake_step.m) 与 [`init_syncrake.m`](../../matlab/syncrake/init_syncrake.m)，链路结构对照 [加入过采样与成形滤波的链路图](../pic/cdma-link-filter.png)。
 
 > 阅读提示：第 1 节讲概念，第 2 节讲"改哪里"，第 3 节讲"怎么改、怎么调"。文中给出的位宽都是**起点建议**，最终数值要靠第 3 节的流程测出来。
 
@@ -186,7 +186,9 @@ BER
 
 ### 2.1 先把模块分成四类
 
-对照[链路图](../pic/cdma-link-filter.svg)，从左到右看每个模块处理的是什么数据：
+![加入过采样与成形滤波的 CDMA 链路图](../pic/cdma-link-filter.png)
+
+对照上面的链路图，从左到右看每个模块处理的是什么数据：
 
 | 类别 | 特点 | 是否需要定点化 |
 | --- | --- | --- |
@@ -256,7 +258,7 @@ metric = |Σ segment · conj(ref)| / sqrt(energy × refEnergy)
 - 用 |I|² + |Q|² 代替 |·|，避免开方（比较大小时结果不变）；
 - 门限判断 "peak / noiseFloor ≥ 4" 改写成 "peak ≥ 4 × noiseFloor"，乘 4 只是左移 2 位。
 
-另外，[成形对比文档](../design/syncrake-shaping.md)已经发现：多径下弱径的两个相邻候选幅度只差约 0.1%，靠噪声决定选哪个。定点化后要专门检查 Searcher 输出的时延分布有没有因为截位而系统性偏向某一边。
+另外，[成形结果](../results/03-shaping.md)已经发现：多径下弱径的两个相邻候选幅度只差约 0.1%，靠噪声决定选哪个。定点化后要专门检查 Searcher 输出的时延分布有没有因为截位而系统性偏向某一边。
 
 **（3）Rake 的除法通常可以去掉。** 代码最后除以 Σ|ĥ|²，只是把所有软值乘同一个正数。Viterbi 只比较度量的相对大小，同乘一个正数不会改变译码结果。但它会影响**软判决量化时的缩放**：缩放太大，软值都饱和成最大值，退化成硬判决；缩放太小，都挤在 0 附近。所以除法可以去掉，换成一个可调的移位量，让软值的分布恰好铺满 3~4 位的量化范围。
 
@@ -303,7 +305,7 @@ metric = |Σ segment · conj(ref)| / sqrt(energy × refEnergy)
 
 - 确定定点化基于哪种模式（建议用成形模式 `cfg.shaping = true`，因为它包含真实硬件会有的 FIR 和 ADC 采样）；
 - 用固定的种子跑一批，保存每个节点的浮点输出，作为"黄金数据"；
-- 记录浮点 BER 曲线（已有：[成形对比结果](../design/syncrake-shaping.md)）。
+- 记录浮点 BER 曲线（已有：[成形对比结果](../results/03-shaping.md)）。
 
 **完成标准**：任何时候重跑都能得到逐位相同的浮点结果。
 
