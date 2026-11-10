@@ -17,6 +17,8 @@
 | [fixed-lib.md](design/fixed-lib.md) | `matlab/fixed/` 定点运算库接口、舍入/溢出语义与精确性边界 | Codex |
 | [fixed-viterbi.md](design/fixed-viterbi.md) | 自写 Viterbi 的极性、回溯、平局规则、定点度量与位宽扫描 | Codex |
 | [fixed-integration.md](design/fixed-integration.md) | 定点库接入成形链路（步骤 0~3）：黄金数据、节点开关、AGC、一致性与范围统计 | Codex |
+| [fixed-perf.md](design/fixed-perf.md) | 整数节点、格式/范围精确性证明、strict 与新旧逐节点一致性及性能验收 | Codex |
+| [fixed-parallel.md](design/fixed-parallel.md) | 多进程并行扫描 `fixed_sweep`：分片与种子、续跑、206 批一致性、进程数测速与诊断 | Codex |
 
 ## Codex 任务说明书（`specs/`）
 
@@ -32,6 +34,8 @@ Claude 派给 Codex worker 的任务说明，记录当时的需求、约束和�
 | [spec-hwsearch.md](specs/spec-hwsearch.md) | 硬件友好 Searcher 浮点参考 |
 | [spec-viterbi.md](specs/spec-viterbi.md) | 自写浮点/定点 Viterbi |
 | [spec-fx03.md](specs/spec-fx03.md) | 定点集成步骤 0~3 |
+| [spec-fxperf.md](specs/spec-fxperf.md) | 定点库性能优化第 1 步：整数表示与静态精确性检查 |
+| [spec-fxpar.md](specs/spec-fxpar.md) | 定点库性能优化第 2 步：多进程并行扫描（不含缓存与 MEX） |
 
 ## 随代码生成的报告（`reports/`）
 

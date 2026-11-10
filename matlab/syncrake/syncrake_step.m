@@ -51,7 +51,7 @@ switch stage
     case 'IQSpread'
         chips = u .* cfg.pn;
         if cfg.fixed.Tx
-            chips=fx_cmul(fx_quant(u,fixed_fmt(cfg,'tx.input',cfg.fx.signal),'tx.input'),fx_quant(cfg.pn,fixed_fmt(cfg,'tx.pn',cfg.fx.coef),'tx.pn'),fixed_fmt(cfg,'tx.spread',cfg.fx.signal),'tx.spread');
+            chips=double(fx_cmul(fx_node(u,fixed_fmt(cfg,'tx.input',cfg.fx.signal),'tx.input'),fx_node(cfg.pn,fixed_fmt(cfg,'tx.pn',cfg.fx.coef),'tx.pn'),fixed_fmt(cfg,'tx.spread',cfg.fx.signal),'tx.spread'));
         end
         if cfg.samplesPerChip == 1
             y = chips;

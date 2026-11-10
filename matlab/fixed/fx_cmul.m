@@ -3,6 +3,9 @@ function y = fx_cmul(a, b, fmt, name)
 if nargin < 4
     name = 'cmul';
 end
+if isa(a,'fx_value') || isa(b,'fx_value')
+ y=fx_integer('cmul',a, b,fmt,name);return
+end
 % A real operand makes two partial products identically zero. Their guards
 % are implied by the remaining products; retain both component log streams.
 if isreal(b)

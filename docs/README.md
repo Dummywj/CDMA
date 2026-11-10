@@ -12,7 +12,7 @@
 - [02 同步与两径 Rake](results/02-syncrake.md)：Searcher、导频估计、MRC，2.14 dB；第一版异常的定位与修正。
 - [03 过采样与成形滤波](results/03-shaping.md)：4 倍过采样 + IS-95 FIR 的原因与效果，整 chip / 半 chip 两径对照，相关峰偏移现象。
 - [04 硬件友好 Searcher](results/04-searcher-hw.md)：导频分段能量搜索，无开方无除法，C-hw 1.92 dB、D-hw 2.20 dB。
-- [05 定点化（进行中）](results/05-fixed.md)：运算库、定点 Viterbi、宽位宽集成与范围统计，下一步逐层缩减位宽。
+- [05 定点化（进行中）](results/05-fixed.md)：运算库、定点 Viterbi、宽位宽集成与范围统计、运算库提速 5.3 倍、4 进程并行扫描，下一步逐层缩减位宽。
 
 ## 教程
 

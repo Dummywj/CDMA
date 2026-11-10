@@ -1,5 +1,6 @@
 function y = fx_exact(a, b, op, name)
 % Compute real dyadic operations only after checking integer intermediates.
+if fx_strict(),fx_debug('record',name,'strict');else,fx_debug('record',name,'dynamic');end
 fx_input(a, name);
 fx_input(b, name);
 fx_guard(a, name);

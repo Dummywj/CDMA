@@ -3,6 +3,10 @@ function y = fx_quant(x, fmt, name)
 if nargin < 3
     name = 'quant';
 end
+if isa(x,'fx_value')
+ y=fx_integer('quant',x, [],fmt,name);return
+end
+if fx_strict(),fx_debug('record',name,'strict');else,fx_debug('record',name,'boundary');end
 fx_validate(fmt);
 fx_input(x, name);
 if ~isreal(x)
@@ -36,4 +40,5 @@ else
 end
 fx_log('record', name, over);
 y = pow2(q, -fmt.F);
+fx_trace('record',name,y);
 end

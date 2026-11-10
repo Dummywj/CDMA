@@ -3,6 +3,9 @@ function y = fx_add(a, b, fmt, name)
 if nargin < 4
     name = 'add';
 end
+if isa(a,'fx_value') || isa(b,'fx_value')
+ y=fx_integer('add',a, b,fmt,name);return
+end
 re = fx_exact(real(a), real(b), 'add', name);
 if isreal(a) && isreal(b)
     y = fx_quant(re, fmt, name);

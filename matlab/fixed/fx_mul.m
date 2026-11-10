@@ -3,6 +3,9 @@ function y = fx_mul(a, b, fmt, name)
 if nargin < 4
     name = 'mul';
 end
+if isa(a,'fx_value') || isa(b,'fx_value')
+ y=fx_integer('mul',a, b,fmt,name);return
+end
 if ~isreal(a) || ~isreal(b)
     y = fx_cmul(a, b, fmt, name);
 else

@@ -11,7 +11,7 @@ else
 end
 nodes.txChips=s.*cfg.pn;
 if isfield(cfg,'fixed') && cfg.fixed.Tx
- nodes.txChips=fx_cmul(fx_quant(s,fixed_fmt(cfg,'tx.input',cfg.fx.signal),'tx.input'),fx_quant(cfg.pn,fixed_fmt(cfg,'tx.pn',cfg.fx.coef),'tx.pn'),fixed_fmt(cfg,'tx.spread',cfg.fx.signal),'tx.spread');
+ nodes.txChips=double(fx_cmul(fx_node(s,fixed_fmt(cfg,'tx.input',cfg.fx.signal),'tx.input'),fx_node(cfg.pn,fixed_fmt(cfg,'tx.pn',cfg.fx.coef),'tx.pn'),fixed_fmt(cfg,'tx.spread',cfg.fx.signal),'tx.spread'));
 end
 nodes.txFIR=syncrake_step('IQSpread',s);
 nodes.channel=syncrake_step('TwoPathAWGN',[nodes.txFIR;t]);

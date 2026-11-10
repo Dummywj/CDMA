@@ -13,6 +13,9 @@ end
 if nargin < 5
     mode = 'sequential';
 end
+if isa(x,'fx_value')
+ y=fx_integer_acc(x,fmt,name,dim,mode);return
+end
 fx_validate(fmt);
 fx_input(x, name);
 validateattributes(dim, {'double'}, {'scalar','integer','positive','finite'});
@@ -39,6 +42,7 @@ if strcmp(mode, 'fast') && canFast
     if n > 0
         prefixes = cumsum(q,1);
         s = pow2(prefixes(end,:), -fmt.F);
+        if fx_trace('enabled'),fx_trace('record',name,reshape(prefixes.',[],1)*2^-fmt.F);end
     end
     fx_log('record', name, false(size(v)));
 else
