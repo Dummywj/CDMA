@@ -15,6 +15,7 @@ def main():
     p.add_argument('--output', required=True)
     p.add_argument('--workers', required=True, type=int, choices=range(1, 9))
     p.add_argument('--matlab', default='matlab')
+    p.add_argument('--entry', choices=['fixed_sweep_worker', 'quantization_worker', 'quantization_validation_worker', 'quantization_soft_worker'], default='fixed_sweep_worker')
     a = p.parse_args()
     out = Path(a.output)
     logs = out / 'logs' / time.strftime('%Y%m%d-%H%M%S')
@@ -35,7 +36,7 @@ def main():
     for worker in range(1, a.workers + 1):
         log = logs / f'worker-{worker}.log'
         usage = logs / f'worker-{worker}.time'
-        expression = "addpath('matlab/fixed');fixed_sweep_worker('%s',%d)" % (str(out).replace("'", "''"), worker)
+        expression = "addpath('matlab/fixed');%s('%s',%d)" % (a.entry, str(out).replace("'", "''"), worker)
         with log.open('w') as stream:
             proc = subprocess.Popen(['/usr/bin/time', '-f', '%e,%U,%S,%M,%P', '-o', str(usage),
                                      'nice', '-n', '10', 'taskset', '-c', str(cpu_ids[worker-1]), a.matlab, '-singleCompThread', '-batch', expression],

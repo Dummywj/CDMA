@@ -1,5 +1,6 @@
-function nodes = fixed_batch(cfg,batch)
+function nodes = fixed_batch(cfg,batch,decode)
 % Execute production stages and retain reproducible numeric interfaces.
+if nargin<3,decode=true;end
 assignin('base','cfg',cfg); t=batch*cfg.batchSeconds;
 nodes.bits=syncrake_step('TrafficSource',t);
 a=syncrake_step('TrafficWalsh',syncrake_step('Interleave',syncrake_step('ConvEncode',nodes.bits)));
@@ -22,5 +23,6 @@ for k=1:2
  nodes.(sprintf('finger%d',k))=nodes.mf(nodes.decision(k+1)+(1:cfg.samplesPerChip:cfg.chipsPerBatch*cfg.samplesPerChip));
 end
 nodes.soft=syncrake_step('RakeTraffic',p);
-nodes.decoded=syncrake_step('Viterbi',syncrake_step('Deinterleave',nodes.soft));
+nodes.decoded=[];
+if decode,nodes.decoded=syncrake_step('Viterbi',syncrake_step('Deinterleave',nodes.soft));end
 end

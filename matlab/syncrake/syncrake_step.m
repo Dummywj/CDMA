@@ -211,6 +211,11 @@ switch stage
         y = restored(:);
     case 'Viterbi'
         data = reshape(u,384,4);
+        if isfield(cfg,'viterbi') && strcmp(cfg.viterbi.mode,'fixed')
+            decoded = vit_decode(data,cfg.viterbi);
+            y = decoded(:);
+            return
+        end
         decoded = zeros(192,4);
         for k = 1:4
             decoded(:,k) = vitdec(data(:,k), cfg.trellis, 40, 'trunc', 'unquant');

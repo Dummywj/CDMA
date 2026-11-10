@@ -18,6 +18,7 @@ for id=worker:d.n:size(shards,1)
    'bitDifferences',0,'decisionDifferences',0);
   if strcmp(m.job.mode,'identity')
    c=cfg;names=fieldnames(c.fixed);for k=1:numel(names),c.fixed.(names{k})=false;end
+   if isfield(c,'viterbi'),c.viterbi.mode='float';end
    tic;a=fixed_batch(c,b);seconds(i,1)=toc;
    r.bitDifferences=nnz(a.decoded~=z.decoded);
    r.decisionDifferences=nnz(a.decision([1:3 6])~=z.decision([1:3 6]));

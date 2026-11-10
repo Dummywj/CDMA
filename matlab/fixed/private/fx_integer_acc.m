@@ -18,9 +18,19 @@ if bound>=uint64(2^53) || double(bound)*2^(fmt.F-x.fmt.F)>hi || -double(bound)*2
  path='range';bound=uint64(n)*uint64(x.bound);
 end
 canFast=fmt.F>=x.fmt.F && bound<uint64(2^53) && double(bound)*2^(fmt.F-x.fmt.F)<=hi && -double(bound)*2^(fmt.F-x.fmt.F)>=lo;
+pre=[];
+if strcmp(mode,'fast') && ~canFast && fmt.F>=x.fmt.F && bound<uint64(2^53)
+ % The absolute bound proves integer cumsum exactness even when it cannot
+ % prove register range. Check every actual prefix before bypassing sat/wrap.
+ pre=cumsum(v,1);scaled=pre*2^(fmt.F-x.fmt.F);
+ canFast=all(scaled(:)>=lo & scaled(:)<=hi);path='prefix';
+end
 if strcmp(mode,'fast') && canFast
  fx_debug('record',name,path);q=sum(v,1)*2^(fmt.F-x.fmt.F);fx_log('record',name,false(size(v)));
- if fx_trace('enabled') && n>0,pre=cumsum(v,1);fx_trace('record',name,reshape(pre.',[],1)*2^-x.fmt.F);end
+ if fx_trace('enabled') && n>0
+  if isempty(pre),pre=cumsum(v,1);end
+  fx_trace('record',name,reshape(pre.',[],1)*2^-x.fmt.F);
+ end
 else
  q=zeros(1,size(v,2));
  for k=1:n

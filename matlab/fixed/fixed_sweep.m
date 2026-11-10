@@ -36,6 +36,7 @@ for c=1:numel(job.configs)
   end
   if strcmp(job.mode,'float')
    names=fieldnames(cfg.fixed);for k=1:numel(names),cfg.fixed.(names{k})=false;end
+   if isfield(cfg,'viterbi'),cfg.viterbi.mode='float';end
   end
   count=job.batches;if strcmp(job.mode,'identity') && isinf(o.EbNoDb),count=3;end
   assert(cfg.seed+100000+cfg.noiseSeedOffset+count-1<=2^32-1,'Seed exceeds uint32');

@@ -12,7 +12,8 @@
 - [02 同步与两径 Rake](results/02-syncrake.md)：Searcher、导频估计、MRC，2.14 dB；第一版异常的定位与修正。
 - [03 过采样与成形滤波](results/03-shaping.md)：4 倍过采样 + IS-95 FIR 的原因与效果，整 chip / 半 chip 两径对照，相关峰偏移现象。
 - [04 硬件友好 Searcher](results/04-searcher-hw.md)：导频分段能量搜索，无开方无除法，C-hw 1.92 dB、D-hw 2.20 dB。
-- [05 定点化（进行中）](results/05-fixed.md)：运算库、定点 Viterbi、宽位宽集成与范围统计、运算库提速 5.3 倍、4 进程并行扫描，下一步逐层缩减位宽。
+- [05 定点化基础与提速](results/05-fixed.md)：运算库、定点 Viterbi、宽位宽集成与范围统计、运算库提速 5.3 倍、4 进程并行扫描。
+- [06 逐模块量化方案](results/06-quantization.md)：最终格式、噪声预算与 FIR 频响；10000 批累计验证，C/D 损失约 0.021 / 0.000 dB。
 
 ## 教程
 
@@ -36,11 +37,12 @@
 | `baseline-ber.png` 单径基线 BER（MATLAB 输出） | 01-baseline |
 | `syncrake-theory.png` 两径 Rake BER 与理论参照（MATLAB 输出） | 02-syncrake |
 | `cdma-link` CDMA 链路图 | progress |
-| `cdma-link-filter` 加入过采样与成形的链路图 | 03-shaping、quant |
+| `cdma-link-filter` 加入过采样与成形的链路图 | 03-shaping、06-quantization、quant |
 | `shaping-time` / `shaping-freq` / `shaping-pulse` 成形滤波时域、频域、脉冲（由 `make_shaping_svg.py` 生成） | 03-shaping |
 | `syncrake-shaping-ber.png` 五组 BER 对照（MATLAB 输出） | 03-shaping |
 | `syncrake-peak-bias.png` 两径相关峰偏移（MATLAB 输出） | 03-shaping |
 | `searcher-hw-ber` 硬件 Searcher BER 对照 | 04-searcher-hw |
+| `fixed-quantization-ber.png` 选定格式与浮点的局部 BER 对照（MATLAB 输出） | 06-quantization |
 
 ## 参考材料
 

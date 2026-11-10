@@ -7,7 +7,7 @@ if isempty(names) || strcmp(action, 'reset')
     totals = zeros(0,1);
     firsts = zeros(0,1);
 end
-if strcmp(action, 'record')
+if strcmp(action, 'record') || strcmp(action,'zero')
     name = string(name);
     assert(isscalar(name) && strlength(name) > 0, 'fx:Name', 'Node name must be nonempty scalar text.');
     k = find(names == name, 1);
@@ -17,6 +17,13 @@ if strcmp(action, 'record')
         counts(k,1) = 0;
         totals(k,1) = 0;
         firsts(k,1) = NaN;
+    end
+    if strcmp(action,'zero')
+        totals(k)=totals(k)+over;
+        if nargout>0
+            out=table(names,counts,totals,firsts,'VariableNames',{'Node','Count','TotalSamples','FirstOccurrence'});
+        end
+        return
     end
     at = find(over(:), 1);
     if isnan(firsts(k)) && ~isempty(at)

@@ -19,8 +19,11 @@
 | [fixed-integration.md](design/fixed-integration.md) | 定点库接入成形链路（步骤 0~3）：黄金数据、节点开关、AGC、一致性与范围统计 | Codex |
 | [fixed-perf.md](design/fixed-perf.md) | 整数节点、格式/范围精确性证明、strict 与新旧逐节点一致性及性能验收 | Codex |
 | [fixed-parallel.md](design/fixed-parallel.md) | 多进程并行扫描 `fixed_sweep`：分片与种子、续跑、206 批一致性、进程数测速与诊断 | Codex |
+| [quantization-selection.md](design/quantization-selection.md) | 噪声预算下的逐模块位宽筛选、FIR 频响、定点译码接入与配对 BER 验证 | Codex |
 
 ## Codex 任务说明书（`specs/`）
+
+- [spec-quantization.md](specs/spec-quantization.md)：逐模块噪声预算、位宽筛选与累计验收；来源：用户授权，Codex 编写。
 
 Claude 派给 Codex worker 的任务说明，记录当时的需求、约束和验收标准。
 
@@ -50,3 +53,4 @@ Codex worker 在 `results/` 下生成的报告。根目录 `results/` 不进 git
 | [searcher-hw-worker.md](reports/searcher-hw-worker.md) | `results/searcher-hw/worker-report.md` | 硬件 Searcher worker 报告（内容已并入 design/searcher-hw.md） |
 | [searcher-hw-summary.md](reports/searcher-hw-summary.md) | `results/searcher-hw/summary.md` | 硬件 Searcher 由 CSV 自动生成的统计表 |
 | [fixed-summary.md](reports/fixed-summary.md) | `results/fixed/summary.md` | 定点步骤 0~3 由 CSV 自动生成的验收统计 |
+| [量化选型证据](reports/quantization/README.md) | `results/fixed/quantization/` | 单模块预算、软值范围比较、FIR 频谱、边界与累计 BER 验证的精简表；来源：Codex |
