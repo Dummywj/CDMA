@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="580" viewBox="0 0 1400 580">
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#284b63"/>
+    </marker>
+    <marker id="arrowAccent" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#b85c38"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1400" height="580" fill="#f7f4ee"/>
+  <text x="40" y="52" font-weight="700" font-size="28px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">位宽自动优化流程</text>
+
+  <rect x="40" y="100" width="300" height="110" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="190" y="142" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">开销函数 C(b)</text>
+  <text x="190" y="174" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">运算位宽 × 次数 × 速率</text>
+
+  <rect x="40" y="235" width="300" height="110" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="190" y="277" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">恶化曲线 L_s(b)</text>
+  <text x="190" y="309" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">每阶段每少 1 位多掉多少 dB</text>
+
+  <rect x="40" y="370" width="300" height="110" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="190" y="412" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">硬约束</text>
+  <text x="190" y="444" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">FIR 阻带 ≥ 40 dB、零内部溢出</text>
+
+  <rect x="440" y="200" width="300" height="180" rx="14" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
+  <text x="590" y="245" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">优化器</text>
+  <text x="590" y="280" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">min C(b)</text>
+  <text x="590" y="308" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">s.t. 总损失 ≤ 0.30 dB</text>
+  <text x="590" y="344" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">边际贪心 或 多选背包</text>
+
+  <rect x="840" y="200" width="290" height="180" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="985" y="245" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">全链路验证</text>
+  <text x="985" y="280" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">所有阶段同时量化</text>
+  <text x="985" y="308" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">先看等效噪声代理</text>
+  <text x="985" y="336" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">再做配对 BER</text>
+
+  <rect x="1200" y="240" width="170" height="100" rx="14" fill="#dfe8d5" stroke="#5f8a3c" stroke-width="2"/>
+  <text x="1285" y="282" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">冻结格式</text>
+  <text x="1285" y="312" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">交给 RTL</text>
+
+  <path d="M340,155 L438,250" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M340,290 L438,290" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M340,425 L438,330" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M740,290 L838,290" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="789" y="278" text-anchor="middle" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">候选</text>
+  <path d="M1130,290 L1198,290" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="1165" y="278" text-anchor="middle" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">通过</text>
+
+  <path d="M985,380 L985,520 L590,520 L590,384" fill="none" stroke="#b85c38" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#arrowAccent)"/>
+  <text x="787" y="550" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#b85c38">预测与实测偏差大：在当前点附近重测曲线，加入耦合修正项</text>
+</svg>

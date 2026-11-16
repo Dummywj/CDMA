@@ -14,6 +14,7 @@
 - [04 硬件友好 Searcher](results/04-searcher-hw.md)：导频分段能量搜索，无开方无除法，C-hw 1.92 dB、D-hw 2.20 dB。
 - [05 定点化基础与提速](results/05-fixed.md)：运算库、定点 Viterbi、宽位宽集成与范围统计、运算库提速 5.3 倍、4 进程并行扫描。
 - [06 定点量化方案](results/06-quantization.md)：各阶段量化方法与单独损失（均 <0.04 dB），全链路累计损失 C/D 约 0.021 / 0.000 dB，定点与浮点 BER 曲线。
+- [07 按硬件开销优化位宽（思路）](results/07-quant-opt.md)：开销函数、量化噪声恶化曲线、优化问题的形式与解法、阶段间耦合的处理。
 
 ## 教程
 
@@ -44,6 +45,7 @@
 | `searcher-hw-ber` 硬件 Searcher BER 对照 | 04-searcher-hw |
 | `fixed-quantization-ber-overview.png` 定点验收点叠加浮点完整 BER 曲线（MATLAB 输出） | 06-quantization |
 | `fixed-quantization-ber.png` 选定格式与浮点的局部 BER 对照（MATLAB 输出） | 06-quantization |
+| `quant-opt-flow` 位宽自动优化流程 | 07-quant-opt |
 
 ## 参考材料
 
