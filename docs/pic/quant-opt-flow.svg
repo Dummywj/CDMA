@@ -12,7 +12,7 @@
 
   <rect x="40" y="100" width="300" height="110" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
   <text x="190" y="142" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">开销函数 C(b)</text>
-  <text x="190" y="174" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">运算位宽 × 次数 × 速率</text>
+  <text x="190" y="174" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">加法、乘法和存储的面积当量</text>
 
   <rect x="40" y="235" width="300" height="110" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
   <text x="190" y="277" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">均匀量化理论噪声模型</text>
