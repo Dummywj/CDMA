@@ -80,3 +80,7 @@ TOP=cdma_stage1_core VIVADO_PART=<installed-xilinx-part> \
 - Yosys FPGA 映射不能代表实际 Xilinx 器件布局布线后的时序和资源，需使用 Vivado 指定 `VIVADO_PART` 复核。
 - 没有时钟端口或 `CLOCK_PORT` 未设置时，Vivado timing report 不能给出有意义的受约束时序。`CLOCK_PORT` 和 `CLOCK_PERIOD_NS` 必须随 RTL 接口填写。
 - 综合工具对复杂 SystemVerilog、黑盒 IP 或行为级存储器的处理若失败，原始日志保留在结果目录，报告中按工具不支持处理。
+
+## 完整收发定点基线
+
+原始表记录早期 Tx 冒烟实验，旧 ASIC 面积缺少未映射触发器。当前基线、各阶段明细、存储器端口以及完整的 RTL 哈希见 [resources.json](../../hardware/results/stage1/resources.json)。运行 `python3 hardware/cost/calibrate.py` 和 `python3 hardware/cost/measure.py` 可重建标定和综合。当前流程先执行 dfflibmap 再执行 ABC，排除存储阵列后求标准单元面积，RAM/ROM 容量另报。两顶层按各一个计数，内部子模块用于诊断。

@@ -12,7 +12,15 @@ rtl_files:
   /home/yuweijie/projects/cdma/hardware/rtl/cdma_params_pkg.sv
   /home/yuweijie/projects/cdma/hardware/rtl/cdma_pilot_estimator.sv
   /home/yuweijie/projects/cdma/hardware/rtl/cdma_rake.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_receiver.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_rx_batch.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_rx_fixed.sv
   /home/yuweijie/projects/cdma/hardware/rtl/cdma_searcher.sv
   /home/yuweijie/projects/cdma/hardware/rtl/cdma_stage1_core.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_traffic_decoder.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_viterbi_decoder.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_viterbi_reliability.sv
 tb_files:
+  /home/yuweijie/projects/cdma/hardware/tb/tb_frontend_golden.sv
   /home/yuweijie/projects/cdma/hardware/tb/tb_stage1.sv
+  /home/yuweijie/projects/cdma/hardware/tb/tb_viterbi.sv

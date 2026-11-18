@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "tx": ["cdma_tx_shaper"],
+    "adc": ["cdma_block_agc", "cdma_adc_quantizer"],
+    "matched_filter": ["cdma_matched_filter"],
+    "searcher": ["cdma_searcher_correlator", "cdma_searcher_decision"],
+    "pilot": ["cdma_pilot_estimator"],
+    "rake": ["cdma_rake_despreader", "cdma_rake_combiner"],
+    "viterbi": ["cdma_viterbi_decoder"],
+    "traffic": ["cdma_traffic_decoder"],
+    "rx_frontend": ["cdma_rx_frontend"],
+    "rx_batch": ["cdma_rx_batch"],
+    "receiver": ["cdma_receiver"]
+  },
+  "aggregate": ["tx", "receiver"],
+  "external_memories": [
+    {
+      "name": "matched_filter_batch_store",
+      "depth": 393264,
+      "width_from_ports": ["mem_wre", "mem_wim"],
+      "read_ports": 1,
+      "write_ports": 1
+    },
+    {
+      "name": "pn_sign_rom",
+      "depth": 32768,
+      "width": 2,
+      "read_ports": 1,
+      "write_ports": 0
+    }
+  ]
+}

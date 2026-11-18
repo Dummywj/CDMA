@@ -93,3 +93,10 @@ vivado*.backup.log
 ~$*.docx
 ~$*.pptx
 ~$*.xlsx
+
+# Local simulation executables and reproducible synthesis intermediates
+/hardware/results/iverilog/latest/*.vvp
+/hardware/results/yosys/latest/asic-*/
+/hardware/results/yosys/latest/fpga-*/
+/hardware/results/yosys/latest/compat_rtl/
+/hardware/results/yosys/latest/compatibility.txt

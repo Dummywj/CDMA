@@ -16,6 +16,10 @@ fi
 
 COMPAT_DIR="$OUT/compat_rtl"
 mkdir -p "$COMPAT_DIR"
+for header in "$RTL_DIR"/*.svh; do
+    [[ -f "$header" ]] || continue
+    cp "$header" "$COMPAT_DIR/$(basename "$header")"
+done
 cat > "$OUT/compatibility.txt" <<'NOTE'
 The installed Yosys frontend rejects the always_comb loop variable in the
 original SystemVerilog as a latch. For synthesis only, this script creates a
@@ -24,10 +28,17 @@ modified. This preserves combinational sensitivity while allowing Yosys 0.33
 to lower the design.
 NOTE
 RTL_ARGS=()
+DEFINE_ARGS=()
+if [[ -n "${SV_DEFINES:-}" ]]; then
+    read -r -a DEFINE_NAMES <<< "$SV_DEFINES"
+    for define_name in "${DEFINE_NAMES[@]}"; do
+        DEFINE_ARGS+=("-D$define_name")
+    done
+fi
 for source in "${RTL_ARRAY[@]}"; do
     compat_source="$COMPAT_DIR/$(basename "$source")"
     sed 's/always_comb/always @*/g' "$source" > "$compat_source"
-    RTL_ARGS+=("read_verilog -sv -I$COMPAT_DIR $compat_source;")
+    RTL_ARGS+=("read_verilog -sv -I$COMPAT_DIR ${DEFINE_ARGS[*]} $compat_source;")
 done
 
 FPGA_DIR="$OUT/fpga-xc7"
@@ -75,6 +86,7 @@ opt;
 stat;
 techmap;
 opt;
+dfflibmap -liberty $liberty;
 abc -fast -liberty $liberty;
 opt;
 stat -liberty $liberty;

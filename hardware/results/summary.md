@@ -1,4 +1,8 @@
-# `cdma_stage1_core` RTL 资源统计
+# 完整收发 RTL 资源
+
+当前阶段一的各模块资源、存储容量和两个顶层的综合数据见 [resources.json](stage1/resources.json)。历史记录中的 ASIC 面积漏计了未映射的触发器。
+
+## 历史 Tx 原型统计
 
 本目录由 `hardware/scripts/run_yosys.sh` 和 `run_verilator.sh` 生成。完整原始日志在各工具子目录，输入文件清单和工具版本也随报告保存。
 

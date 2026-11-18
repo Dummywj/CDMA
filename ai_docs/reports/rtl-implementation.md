@@ -38,3 +38,7 @@ cdma_stage1_core 当前顶层连接的是发端的信道求和、PN 复数扩频
 
 因此，本阶段的资源数字是当前可综合顶层的基线，不能解释为完整 CDMA 收发链路的最终资源。阶段 2 的位宽搜索先使用理论开销模型，待各方案确定后再把结果写入这些参数并重新综合。
 
+
+## 完整阶段一回归（取代以上初版覆盖状态）
+
+当前版本连接了发端定点成形，以及从 ADC 到解交织与 Viterbi 的接收机。运行 `hardware/scripts/run_frontend_golden.sh` 对照生产 MATLAB 检查 Tx 与模拟输入接口。先在 MATLAB 运行 `addpath('hardware/tb/link'); export_link('results/hardware/link')`，再执行 `hardware/scripts/run_link.sh` 可重放两种信道。两批各比对 393264 个复匹配滤波样本、1536 个软值、768 个解码位。C/D 使用相同业务与噪声种子，Eb/N0 为 2 dB。外部同步 RAM 保存 MF 整批，PN ROM 按 chip 地址提供符号。噪声和多径用 MATLAB 注入。

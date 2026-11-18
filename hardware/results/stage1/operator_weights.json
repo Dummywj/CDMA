@@ -1,0 +1,36 @@
+{
+  "sky130": {
+    "add": {
+      "area": 484.2144,
+      "units": 12,
+      "area_per_unit": 40.3512
+    },
+    "mul": {
+      "area": 5151.1904,
+      "units": 99,
+      "area_per_unit": 52.03222626262627
+    },
+    "reg": {
+      "area": 320.3072,
+      "units": 16,
+      "area_per_unit": 20.0192
+    }
+  },
+  "nangate45": {
+    "add": {
+      "area": 105.07,
+      "units": 12,
+      "area_per_unit": 8.755833333333333
+    },
+    "mul": {
+      "area": 1002.022,
+      "units": 99,
+      "area_per_unit": 10.121434343434345
+    },
+    "reg": {
+      "area": 72.352,
+      "units": 16,
+      "area_per_unit": 4.522
+    }
+  }
+}

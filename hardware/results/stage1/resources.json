@@ -1,0 +1,1391 @@
+{
+  "name": "baseline-final",
+  "defines": [],
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "liberties": {
+    "sky130": {
+      "path": "/usr/local/share/yosys/liberty/sky130_fd_sc_hd/sky130_fd_sc_hd__tt_025C_1v80.lib",
+      "sha256": "ec0e1067a35c8bf20b11e58d1e8ac53326067e4dac84a125cc1b917a3518d0d9"
+    },
+    "nangate45": {
+      "path": "/usr/local/share/yosys/liberty/nangate45/NangateOpenCellLibrary_typical.lib",
+      "sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1"
+    }
+  },
+  "rtl_sha256": {
+    "cdma_channel_sum.sv": "c6bf7302cb61f701015b68a573d15dde13b8be389f1e9e7d5bd07f4d1ac18b5c",
+    "cdma_complex_mul.sv": "58851a85346fddbc4837de7dfa914aa8c5b76ba45e381e3a39099c8663552895",
+    "cdma_fir_complex.sv": "909a831efcbd16ad31b22e50bc3f9cf6065cc73f9f7538484d34e16f2c7160ba",
+    "cdma_frontend.sv": "5d8ad2259cbf1de64e10feff53436c774892f3103da6a19e20fdf369317fef19",
+    "cdma_fx_math.sv": "6abfceb3c88a608767e9504d196bb7110cb73a937b2081879db81c2ad958caef",
+    "cdma_params_pkg.sv": "36b756ed28e605b2c07cbf6644273bdf1acdd35951ed945a2172ce124a10be3f",
+    "cdma_pilot_estimator.sv": "b79ffe8f388402c8919f5594e3b579a8a1f87668f12e09858dc26a69e9c6a180",
+    "cdma_rake.sv": "c1d9c82c2746c4e15136364f8acf078b98204f84b76a0c2a2c1e6a8ee5a7a9c9",
+    "cdma_receiver.sv": "16068868b2e5250dde53ac3d023507927f5cb45fc43cad90f6cb07cb5af317d0",
+    "cdma_rx_batch.sv": "c36bcaee2cfcf3ae7d770c055ca658d5d2c24482a8fb5c911113cb6af44fdebb",
+    "cdma_rx_fixed.sv": "bb41de54a759124732fbdfbd7371e62d4365b677ed13bd9bc6cf25d327fd21ab",
+    "cdma_rx_widths.svh": "b32f0bb2a7b79bc5f2168d3b00c6279aa2f55b3487a33a815265841bc5d091ab",
+    "cdma_searcher.sv": "4f6f26e4bbd11ffd695937158d62d75455ab106c933e7a1d6ffb6a1f655559e3",
+    "cdma_stage1_core.sv": "a4c7d33a278164117dd01e42a017a1a135a37d9ebb812b6126e1a43e2ab60716",
+    "cdma_traffic_decoder.sv": "dcc7a9ebdfc4c5922d2e37d6c600d2df5c7f4c1f3fb35d1bac7f005cbe5d2b1e",
+    "cdma_viterbi_decoder.sv": "994e0dabe14fa1cfd4f7474e21b0b621fe17ab97bb55e849a366bf8321dd5f65",
+    "cdma_viterbi_reliability.sv": "e5440a3352a96ff402484a548a6962d7810cb957de0fc0e75dbe0bbe67cc8b59",
+    "cdma_viterbi_widths.svh": "019bc8d44cd8dc2dd004ed4b8abf4d5c00ae02f3ed25d38cb8b373b26751aa1d",
+    "cdma_widths.svh": "f0418c7653f0bb545baa966ddb7438bfcb183566aba1b2829ec1625a8f16289e"
+  },
+  "operator_weights": {
+    "sky130": {
+      "add": {
+        "area": 484.2144,
+        "units": 12,
+        "area_per_unit": 40.3512
+      },
+      "mul": {
+        "area": 5151.1904,
+        "units": 99,
+        "area_per_unit": 52.03222626262627
+      },
+      "reg": {
+        "area": 320.3072,
+        "units": 16,
+        "area_per_unit": 20.0192
+      }
+    },
+    "nangate45": {
+      "add": {
+        "area": 105.07,
+        "units": 12,
+        "area_per_unit": 8.755833333333333
+      },
+      "mul": {
+        "area": 1002.022,
+        "units": 99,
+        "area_per_unit": 10.121434343434345
+      },
+      "reg": {
+        "area": 72.352,
+        "units": 16,
+        "area_per_unit": 4.522
+      }
+    }
+  },
+  "measurement": {
+    "standard_cell_area": "Liberty area after dfflibmap and ABC, excluding RAM and ROM",
+    "operator_area_estimate": "Standalone operator weights applied to reduced add, compare, multiply and register widths",
+    "register_bits": "Flip-flop bits after merging eligible registered memory ports",
+    "inferred_memory_bits": "Capacity of inferred memories with their topology reported per module"
+  },
+  "groups": {
+    "tx": {
+      "tops": [
+        "cdma_tx_shaper"
+      ],
+      "resources": {
+        "adders": 101,
+        "add_bits": 1940,
+        "arithmetic_comparators": 397,
+        "compare_bits": 8032,
+        "multipliers": 98,
+        "mul_operand_products": 9614,
+        "register_bits": 879,
+        "inferred_memory_bits": 704
+      },
+      "standard_cell_area": {
+        "sky130": 573827.8464,
+        "nangate45": 108052.924
+      },
+      "operator_area_estimate": {
+        "sky130": 920216.8665,
+        "nangate45": 188595.4778
+      }
+    },
+    "adc": {
+      "tops": [
+        "cdma_block_agc",
+        "cdma_adc_quantizer"
+      ],
+      "resources": {
+        "adders": 20,
+        "add_bits": 460,
+        "arithmetic_comparators": 22,
+        "compare_bits": 910,
+        "multipliers": 2,
+        "mul_operand_products": 1568,
+        "register_bits": 91,
+        "inferred_memory_bits": 327680
+      },
+      "standard_cell_area": {
+        "sky130": 131905.2576,
+        "nangate45": 25696.132
+      },
+      "operator_area_estimate": {
+        "sky130": 138689.422,
+        "nangate45": 28277.4027
+      }
+    },
+    "matched_filter": {
+      "tops": [
+        "cdma_matched_filter"
+      ],
+      "resources": {
+        "adders": 96,
+        "add_bits": 2284,
+        "arithmetic_comparators": 389,
+        "compare_bits": 9278,
+        "multipliers": 96,
+        "mul_operand_products": 12672,
+        "register_bits": 1154,
+        "inferred_memory_bits": 704
+      },
+      "standard_cell_area": {
+        "sky130": 721469.4464,
+        "nangate45": 143343.41
+      },
+      "operator_area_estimate": {
+        "sky130": 1148995.1024,
+        "nangate45": 234712.149
+      }
+    },
+    "searcher": {
+      "tops": [
+        "cdma_searcher_correlator",
+        "cdma_searcher_decision"
+      ],
+      "resources": {
+        "adders": 21,
+        "add_bits": 257,
+        "arithmetic_comparators": 40,
+        "compare_bits": 620,
+        "multipliers": 6,
+        "mul_operand_products": 614,
+        "register_bits": 184,
+        "inferred_memory_bits": 833
+      },
+      "standard_cell_area": {
+        "sky130": 48008.544,
+        "nangate45": 9473.324
+      },
+      "operator_area_estimate": {
+        "sky130": 71019.3221,
+        "nangate45": 14725.4745
+      }
+    },
+    "pilot": {
+      "tops": [
+        "cdma_pilot_estimator"
+      ],
+      "resources": {
+        "adders": 10,
+        "add_bits": 158,
+        "arithmetic_comparators": 16,
+        "compare_bits": 308,
+        "multipliers": 4,
+        "mul_operand_products": 496,
+        "register_bits": 73,
+        "inferred_memory_bits": 0
+      },
+      "standard_cell_area": {
+        "sky130": 25917.3568,
+        "nangate45": 5117.308
+      },
+      "operator_area_estimate": {
+        "sky130": 46073.045,
+        "nangate45": 9430.5558
+      }
+    },
+    "rake": {
+      "tops": [
+        "cdma_rake_despreader",
+        "cdma_rake_combiner"
+      ],
+      "resources": {
+        "adders": 15,
+        "add_bits": 224,
+        "arithmetic_comparators": 28,
+        "compare_bits": 380,
+        "multipliers": 6,
+        "mul_operand_products": 496,
+        "register_bits": 54,
+        "inferred_memory_bits": 0
+      },
+      "standard_cell_area": {
+        "sky130": 35572.8672,
+        "nangate45": 6732.992
+      },
+      "operator_area_estimate": {
+        "sky130": 51261.1458,
+        "nangate45": 10552.9428
+      }
+    },
+    "viterbi": {
+      "tops": [
+        "cdma_viterbi_decoder"
+      ],
+      "resources": {
+        "adders": 54,
+        "add_bits": 605,
+        "arithmetic_comparators": 21,
+        "compare_bits": 276,
+        "multipliers": 0,
+        "mul_operand_products": 0,
+        "register_bits": 588,
+        "inferred_memory_bits": 16896
+      },
+      "standard_cell_area": {
+        "sky130": 71333.4144,
+        "nangate45": 14615.902
+      },
+      "operator_area_estimate": {
+        "sky130": 47320.6968,
+        "nangate45": 10372.8252
+      }
+    },
+    "traffic": {
+      "tops": [
+        "cdma_traffic_decoder"
+      ],
+      "resources": {
+        "adders": 57,
+        "add_bits": 622,
+        "arithmetic_comparators": 21,
+        "compare_bits": 280,
+        "multipliers": 0,
+        "mul_operand_products": 0,
+        "register_bits": 604,
+        "inferred_memory_bits": 22272
+      },
+      "standard_cell_area": {
+        "sky130": 72366.9056,
+        "nangate45": 14838.012
+      },
+      "operator_area_estimate": {
+        "sky130": 48488.3792,
+        "nangate45": 10629.0497
+      }
+    },
+    "rx_frontend": {
+      "tops": [
+        "cdma_rx_frontend"
+      ],
+      "resources": {
+        "adders": 119,
+        "add_bits": 2774,
+        "arithmetic_comparators": 415,
+        "compare_bits": 10258,
+        "multipliers": 98,
+        "mul_operand_products": 14240,
+        "register_bits": 1255,
+        "inferred_memory_bits": 328384
+      },
+      "standard_cell_area": {
+        "sky130": 807066.5408,
+        "nangate45": 160377.518
+      },
+      "operator_area_estimate": {
+        "sky130": 1291919.8364,
+        "nangate45": 263910.3551
+      }
+    },
+    "rx_batch": {
+      "tops": [
+        "cdma_rx_batch"
+      ],
+      "resources": {
+        "adders": 48,
+        "add_bits": 650,
+        "arithmetic_comparators": 80,
+        "compare_bits": 1310,
+        "multipliers": 14,
+        "mul_operand_products": 1390,
+        "register_bits": 434,
+        "inferred_memory_bits": 833
+      },
+      "standard_cell_area": {
+        "sky130": 89071.6768,
+        "nangate45": 17441.886
+      },
+      "operator_area_estimate": {
+        "sky130": 160101.4793,
+        "nangate45": 33192.7751
+      }
+    },
+    "receiver": {
+      "tops": [
+        "cdma_receiver"
+      ],
+      "resources": {
+        "adders": 226,
+        "add_bits": 4067,
+        "arithmetic_comparators": 516,
+        "compare_bits": 11893,
+        "multipliers": 112,
+        "mul_operand_products": 15630,
+        "register_bits": 2294,
+        "inferred_memory_bits": 351489
+      },
+      "standard_cell_area": {
+        "sky130": 952679.9456,
+        "nangate45": 189889.686
+      },
+      "operator_area_estimate": {
+        "sky130": 1503192.8933,
+        "nangate45": 308314.5868
+      }
+    }
+  },
+  "modules": {
+    "cdma_adc_quantizer": {
+      "generic_cells": {
+        "$add": 5,
+        "$gt": 4,
+        "$logic_not": 2,
+        "$logic_or": 3,
+        "$lt": 6,
+        "$mux": 16,
+        "$neg": 2,
+        "$or": 4,
+        "$sshl": 4,
+        "$sshr": 8,
+        "$sub": 3
+      },
+      "resources": {
+        "adders": 10,
+        "add_bits": 238,
+        "arithmetic_comparators": 10,
+        "compare_bits": 404,
+        "multipliers": 0,
+        "mul_operand_products": 0,
+        "register_bits": 0,
+        "inferred_memory_bits": 0
+      },
+      "memories": [],
+      "standard_cell_area": {
+        "sky130": 22800.6176,
+        "nangate45": 4747.036
+      },
+      "port_widths": {
+        "sample_re": 40,
+        "sample_im": 40,
+        "block_exponent": 6,
+        "code_re": 5,
+        "code_im": 5,
+        "physical_re": 20,
+        "physical_im": 20,
+        "saturated": 1
+      }
+    },
+    "cdma_block_agc": {
+      "generic_cells": {
+        "$add": 7,
+        "$eq": 6,
+        "$gt": 6,
+        "$logic_and": 16,
+        "$logic_not": 5,
+        "$logic_or": 6,
+        "$lt": 6,
+        "$mem_v2": 1,
+        "$mul": 2,
+        "$mux": 34,
+        "$ne": 8,
+        "$not": 1,
+        "$pmux": 2,
+        "$reduce_and": 6,
+        "$reduce_bool": 4,
+        "$sdff": 1,
+        "$sdffe": 8,
+        "$shl": 1,
+        "$sub": 3
+      },
+      "resources": {
+        "adders": 10,
+        "add_bits": 222,
+        "arithmetic_comparators": 12,
+        "compare_bits": 506,
+        "multipliers": 2,
+        "mul_operand_products": 1568,
+        "register_bits": 91,
+        "inferred_memory_bits": 327680
+      },
+      "memories": [
+        {
+          "name": "g_internal_scratch.samples",
+          "width": 80,
+          "depth": 4096,
+          "bits": 327680,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 109104.64,
+        "nangate45": 20949.096
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "frame_start": 1,
+        "input_valid": 1,
+        "input_last": 1,
+        "input_ready": 1,
+        "input_re": 40,
+        "input_im": 40,
+        "output_valid": 1,
+        "output_start": 1,
+        "output_last": 1,
+        "output_re": 40,
+        "output_im": 40,
+        "block_exponent": 6,
+        "scratch_write_en": 1,
+        "scratch_read_en": 1,
+        "scratch_addr": 12,
+        "scratch_write_data": 80,
+        "scratch_read_data": 80
+      }
+    },
+    "cdma_matched_filter": {
+      "generic_cells": {
+        "$add": 96,
+        "$gt": 194,
+        "$logic_and": 3,
+        "$logic_not": 1,
+        "$logic_or": 3,
+        "$lt": 195,
+        "$mem_v2": 1,
+        "$mul": 96,
+        "$mux": 488,
+        "$or": 338,
+        "$reduce_or": 1,
+        "$sdff": 2,
+        "$sdffe": 96
+      },
+      "resources": {
+        "adders": 96,
+        "add_bits": 2284,
+        "arithmetic_comparators": 389,
+        "compare_bits": 9278,
+        "multipliers": 96,
+        "mul_operand_products": 12672,
+        "register_bits": 1154,
+        "inferred_memory_bits": 704
+      },
+      "memories": [
+        {
+          "name": "u_mf.coeff_mem",
+          "width": 11,
+          "depth": 64,
+          "bits": 704,
+          "read_ports": 64,
+          "write_ports": 1,
+          "clocked_read_ports": 0,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 721469.446401,
+        "nangate45": 143343.41
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "frame_start": 1,
+        "sample_valid": 1,
+        "sample_re": 12,
+        "sample_im": 12,
+        "coeff_we": 1,
+        "coeff_addr": 6,
+        "coeff_value": 11,
+        "output_valid": 1,
+        "output_re": 12,
+        "output_im": 12,
+        "saturated": 1
+      }
+    },
+    "cdma_pilot_estimator": {
+      "generic_cells": {
+        "$add": 9,
+        "$gt": 8,
+        "$logic_and": 2,
+        "$lt": 8,
+        "$mul": 4,
+        "$mux": 18,
+        "$not": 1,
+        "$reduce_and": 2,
+        "$sdff": 1,
+        "$sdffe": 6,
+        "$sub": 1
+      },
+      "resources": {
+        "adders": 10,
+        "add_bits": 158,
+        "arithmetic_comparators": 16,
+        "compare_bits": 308,
+        "multipliers": 4,
+        "mul_operand_products": 496,
+        "register_bits": 73,
+        "inferred_memory_bits": 0
+      },
+      "memories": [],
+      "standard_cell_area": {
+        "sky130": 25917.3568,
+        "nangate45": 5117.308
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "chip_valid": 1,
+        "finger_last": 1,
+        "finger_id": 1,
+        "sample_re": 12,
+        "sample_im": 12,
+        "pn_negative_re": 1,
+        "pn_negative_im": 1,
+        "h_valid": 1,
+        "h0_re": 7,
+        "h0_im": 7,
+        "h1_re": 7,
+        "h1_im": 7
+      }
+    },
+    "cdma_rake_combiner": {
+      "generic_cells": {
+        "$add": 5,
+        "$gt": 4,
+        "$lt": 4,
+        "$mul": 4,
+        "$mux": 8
+      },
+      "resources": {
+        "adders": 5,
+        "add_bits": 76,
+        "arithmetic_comparators": 8,
+        "compare_bits": 112,
+        "multipliers": 4,
+        "mul_operand_products": 280,
+        "register_bits": 0,
+        "inferred_memory_bits": 0
+      },
+      "memories": [],
+      "standard_cell_area": {
+        "sky130": 19078.2976,
+        "nangate45": 3657.766
+      },
+      "port_widths": {
+        "z0_re": 10,
+        "z0_im": 10,
+        "z1_re": 10,
+        "z1_im": 10,
+        "h0_re": 7,
+        "h0_im": 7,
+        "h1_re": 7,
+        "h1_im": 7,
+        "soft_out": 14
+      }
+    },
+    "cdma_rake_despreader": {
+      "generic_cells": {
+        "$add": 7,
+        "$gt": 10,
+        "$logic_and": 1,
+        "$lt": 10,
+        "$mul": 2,
+        "$mux": 24,
+        "$neg": 2,
+        "$reduce_and": 1,
+        "$sdff": 1,
+        "$sdffe": 5,
+        "$sub": 1
+      },
+      "resources": {
+        "adders": 10,
+        "add_bits": 148,
+        "arithmetic_comparators": 20,
+        "compare_bits": 268,
+        "multipliers": 2,
+        "mul_operand_products": 216,
+        "register_bits": 54,
+        "inferred_memory_bits": 0
+      },
+      "memories": [],
+      "standard_cell_area": {
+        "sky130": 16494.5696,
+        "nangate45": 3075.226
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "chip_valid": 1,
+        "chip_last": 1,
+        "finger_id": 1,
+        "walsh_negative": 1,
+        "sample_re": 12,
+        "sample_im": 12,
+        "pn_negative_re": 1,
+        "pn_negative_im": 1,
+        "symbol_valid": 1,
+        "symbol_finger": 1,
+        "symbol_re": 10,
+        "symbol_im": 10
+      }
+    },
+    "cdma_receiver": {
+      "generic_cells": {
+        "$add": 182,
+        "$and": 19,
+        "$dffe": 19,
+        "$eq": 58,
+        "$ge": 7,
+        "$gt": 246,
+        "$le": 8,
+        "$logic_and": 67,
+        "$logic_not": 67,
+        "$logic_or": 56,
+        "$lt": 255,
+        "$mem_v2": 8,
+        "$mul": 112,
+        "$mux": 868,
+        "$ne": 49,
+        "$neg": 9,
+        "$not": 12,
+        "$or": 3,
+        "$pmux": 37,
+        "$reduce_and": 45,
+        "$reduce_bool": 22,
+        "$reduce_or": 4,
+        "$reduce_xor": 4,
+        "$sdff": 15,
+        "$sdffe": 153,
+        "$shift": 6,
+        "$shiftx": 2,
+        "$shl": 1,
+        "$sshl": 4,
+        "$sshr": 8,
+        "$sub": 35
+      },
+      "resources": {
+        "adders": 226,
+        "add_bits": 4067,
+        "arithmetic_comparators": 516,
+        "compare_bits": 11893,
+        "multipliers": 112,
+        "mul_operand_products": 15630,
+        "register_bits": 2294,
+        "inferred_memory_bits": 351489
+      },
+      "memories": [
+        {
+          "name": "backend.decide_path.metrics",
+          "width": 17,
+          "depth": 49,
+          "bits": 833,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "frontend.u_agc.g_internal_scratch.samples",
+          "width": 80,
+          "depth": 4096,
+          "bits": 327680,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "frontend.u_mf.u_mf.coeff_mem",
+          "width": 11,
+          "depth": 64,
+          "bits": 704,
+          "read_ports": 64,
+          "write_ports": 1,
+          "clocked_read_ports": 0,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "traffic.decoder.history",
+          "width": 256,
+          "depth": 40,
+          "bits": 10240,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "traffic.decoder.metric_bank_0",
+          "width": 104,
+          "depth": 32,
+          "bits": 3328,
+          "read_ports": 2,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "traffic.decoder.metric_bank_1",
+          "width": 104,
+          "depth": 32,
+          "bits": 3328,
+          "read_ports": 2,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "traffic.first",
+          "width": 14,
+          "depth": 192,
+          "bits": 2688,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "traffic.second",
+          "width": 14,
+          "depth": 192,
+          "bits": 2688,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 952679.945602,
+        "nangate45": 189889.686
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "frame_start": 1,
+        "input_valid": 1,
+        "input_last": 1,
+        "input_ready": 1,
+        "input_re": 40,
+        "input_im": 40,
+        "coeff_we": 1,
+        "coeff_addr": 6,
+        "coeff_value": 11,
+        "mem_we": 1,
+        "mem_waddr": 19,
+        "mem_wre": 12,
+        "mem_wim": 12,
+        "mem_re": 1,
+        "mem_raddr": 19,
+        "pn_addr": 15,
+        "mem_rre": 12,
+        "mem_rim": 12,
+        "pn_negative_re": 1,
+        "pn_negative_im": 1,
+        "soft_valid": 1,
+        "soft_ready": 1,
+        "soft_value": 14,
+        "output_valid": 1,
+        "output_ready": 1,
+        "decoded_bit": 1,
+        "batch_done": 1
+      }
+    },
+    "cdma_rx_batch": {
+      "generic_cells": {
+        "$add": 40,
+        "$eq": 21,
+        "$ge": 6,
+        "$gt": 38,
+        "$logic_and": 16,
+        "$logic_not": 5,
+        "$logic_or": 7,
+        "$lt": 36,
+        "$mem_v2": 1,
+        "$mul": 14,
+        "$mux": 151,
+        "$ne": 23,
+        "$neg": 2,
+        "$not": 4,
+        "$pmux": 13,
+        "$reduce_and": 22,
+        "$reduce_bool": 10,
+        "$reduce_or": 4,
+        "$sdff": 12,
+        "$sdffe": 41,
+        "$sub": 6
+      },
+      "resources": {
+        "adders": 48,
+        "add_bits": 650,
+        "arithmetic_comparators": 80,
+        "compare_bits": 1310,
+        "multipliers": 14,
+        "mul_operand_products": 1390,
+        "register_bits": 434,
+        "inferred_memory_bits": 833
+      },
+      "memories": [
+        {
+          "name": "decide_path.metrics",
+          "width": 17,
+          "depth": 49,
+          "bits": 833,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 89071.6768,
+        "nangate45": 17441.886
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "start": 1,
+        "busy": 1,
+        "done": 1,
+        "rd_valid": 1,
+        "rd_sample_addr": 19,
+        "rd_chip_addr": 17,
+        "rd_sample_re": 12,
+        "rd_sample_im": 12,
+        "rd_pn_negative_re": 1,
+        "rd_pn_negative_im": 1,
+        "metric_valid": 1,
+        "metric_delay": 6,
+        "metric": 17,
+        "search_valid": 1,
+        "lock": 1,
+        "path0": 6,
+        "path1": 6,
+        "strongest": 6,
+        "h_valid": 1,
+        "h0_re": 7,
+        "h0_im": 7,
+        "h1_re": 7,
+        "h1_im": 7,
+        "soft_ready": 1,
+        "soft_valid": 1,
+        "soft_last": 1,
+        "soft_out": 14
+      }
+    },
+    "cdma_rx_frontend": {
+      "generic_cells": {
+        "$add": 110,
+        "$eq": 6,
+        "$gt": 206,
+        "$logic_and": 24,
+        "$logic_not": 9,
+        "$logic_or": 13,
+        "$lt": 209,
+        "$mem_v2": 2,
+        "$mul": 98,
+        "$mux": 547,
+        "$ne": 9,
+        "$neg": 2,
+        "$not": 1,
+        "$or": 342,
+        "$pmux": 2,
+        "$reduce_and": 8,
+        "$reduce_bool": 6,
+        "$reduce_or": 1,
+        "$sdff": 6,
+        "$sdffe": 106,
+        "$shl": 1,
+        "$sshl": 4,
+        "$sshr": 8,
+        "$sub": 7
+      },
+      "resources": {
+        "adders": 119,
+        "add_bits": 2774,
+        "arithmetic_comparators": 415,
+        "compare_bits": 10258,
+        "multipliers": 98,
+        "mul_operand_products": 14240,
+        "register_bits": 1255,
+        "inferred_memory_bits": 328384
+      },
+      "memories": [
+        {
+          "name": "u_agc.g_internal_scratch.samples",
+          "width": 80,
+          "depth": 4096,
+          "bits": 327680,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "u_mf.u_mf.coeff_mem",
+          "width": 11,
+          "depth": 64,
+          "bits": 704,
+          "read_ports": 64,
+          "write_ports": 1,
+          "clocked_read_ports": 0,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 807066.540801,
+        "nangate45": 160377.518
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "frame_start": 1,
+        "input_valid": 1,
+        "input_last": 1,
+        "input_ready": 1,
+        "input_re": 40,
+        "input_im": 40,
+        "coeff_we": 1,
+        "coeff_addr": 6,
+        "coeff_value": 11,
+        "output_valid": 1,
+        "output_start": 1,
+        "output_last": 1,
+        "output_re": 12,
+        "output_im": 12,
+        "adc_valid": 1,
+        "adc_start": 1,
+        "adc_last": 1,
+        "adc_code_re": 5,
+        "adc_code_im": 5,
+        "adc_physical_re": 20,
+        "adc_physical_im": 20,
+        "block_exponent": 6,
+        "adc_saturated": 1,
+        "mf_saturated": 1,
+        "scratch_write_en": 1,
+        "scratch_read_en": 1,
+        "scratch_addr": 12,
+        "scratch_write_data": 80,
+        "scratch_read_data": 80
+      }
+    },
+    "cdma_searcher_correlator": {
+      "generic_cells": {
+        "$add": 12,
+        "$gt": 10,
+        "$logic_and": 2,
+        "$lt": 10,
+        "$mul": 4,
+        "$mux": 23,
+        "$reduce_and": 2,
+        "$sdff": 1,
+        "$sdffe": 4,
+        "$sub": 1
+      },
+      "resources": {
+        "adders": 13,
+        "add_bits": 194,
+        "arithmetic_comparators": 20,
+        "compare_bits": 292,
+        "multipliers": 4,
+        "mul_operand_products": 376,
+        "register_bits": 69,
+        "inferred_memory_bits": 0
+      },
+      "memories": [],
+      "standard_cell_area": {
+        "sky130": 28800.1216,
+        "nangate45": 5652.766
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "chip_valid": 1,
+        "segment_last": 1,
+        "candidate_last": 1,
+        "sample_re": 12,
+        "sample_im": 12,
+        "pn_negative_re": 1,
+        "pn_negative_im": 1,
+        "metric_valid": 1,
+        "metric": 17
+      }
+    },
+    "cdma_searcher_decision": {
+      "generic_cells": {
+        "$add": 4,
+        "$eq": 5,
+        "$ge": 6,
+        "$gt": 8,
+        "$logic_and": 6,
+        "$logic_not": 3,
+        "$logic_or": 3,
+        "$lt": 6,
+        "$mem_v2": 1,
+        "$mul": 2,
+        "$mux": 45,
+        "$ne": 7,
+        "$pmux": 6,
+        "$reduce_and": 8,
+        "$reduce_bool": 4,
+        "$reduce_or": 1,
+        "$sdff": 1,
+        "$sdffe": 15,
+        "$sub": 4
+      },
+      "resources": {
+        "adders": 8,
+        "add_bits": 63,
+        "arithmetic_comparators": 20,
+        "compare_bits": 328,
+        "multipliers": 2,
+        "mul_operand_products": 238,
+        "register_bits": 115,
+        "inferred_memory_bits": 833
+      },
+      "memories": [
+        {
+          "name": "metrics",
+          "width": 17,
+          "depth": 49,
+          "bits": 833,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 19208.4224,
+        "nangate45": 3820.558
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "metric_valid": 1,
+        "metric": 17,
+        "result_valid": 1,
+        "lock": 1,
+        "path0": 6,
+        "path1": 6,
+        "strongest": 6
+      }
+    },
+    "cdma_traffic_decoder": {
+      "generic_cells": {
+        "$add": 30,
+        "$and": 19,
+        "$dffe": 19,
+        "$eq": 30,
+        "$ge": 1,
+        "$gt": 2,
+        "$le": 8,
+        "$logic_and": 22,
+        "$logic_not": 53,
+        "$logic_or": 42,
+        "$lt": 10,
+        "$mem_v2": 5,
+        "$mux": 172,
+        "$ne": 18,
+        "$neg": 5,
+        "$not": 9,
+        "$or": 3,
+        "$pmux": 22,
+        "$reduce_and": 16,
+        "$reduce_bool": 7,
+        "$reduce_or": 1,
+        "$reduce_xor": 4,
+        "$sdffe": 6,
+        "$shift": 6,
+        "$shiftx": 2,
+        "$sub": 22
+      },
+      "resources": {
+        "adders": 57,
+        "add_bits": 622,
+        "arithmetic_comparators": 21,
+        "compare_bits": 280,
+        "multipliers": 0,
+        "mul_operand_products": 0,
+        "register_bits": 604,
+        "inferred_memory_bits": 22272
+      },
+      "memories": [
+        {
+          "name": "decoder.history",
+          "width": 256,
+          "depth": 40,
+          "bits": 10240,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "decoder.metric_bank_0",
+          "width": 104,
+          "depth": 32,
+          "bits": 3328,
+          "read_ports": 2,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "decoder.metric_bank_1",
+          "width": 104,
+          "depth": 32,
+          "bits": 3328,
+          "read_ports": 2,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "first",
+          "width": 14,
+          "depth": 192,
+          "bits": 2688,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "second",
+          "width": 14,
+          "depth": 192,
+          "bits": 2688,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 72366.9056,
+        "nangate45": 14838.012
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "soft_valid": 1,
+        "soft_ready": 1,
+        "soft_value": 14,
+        "output_valid": 1,
+        "output_ready": 1,
+        "decoded_bit": 1,
+        "frame_done": 1
+      }
+    },
+    "cdma_tx_shaper": {
+      "generic_cells": {
+        "$add": 100,
+        "$eq": 1,
+        "$gt": 198,
+        "$logic_and": 11,
+        "$logic_not": 5,
+        "$logic_or": 7,
+        "$lt": 199,
+        "$mem_v2": 1,
+        "$mul": 98,
+        "$mux": 502,
+        "$or": 344,
+        "$reduce_bool": 2,
+        "$reduce_or": 3,
+        "$sdff": 4,
+        "$sdffe": 100,
+        "$sub": 1
+      },
+      "resources": {
+        "adders": 101,
+        "add_bits": 1940,
+        "arithmetic_comparators": 397,
+        "compare_bits": 8032,
+        "multipliers": 98,
+        "mul_operand_products": 9614,
+        "register_bits": 879,
+        "inferred_memory_bits": 704
+      },
+      "memories": [
+        {
+          "name": "u_tx.u_tx_fir.coeff_mem",
+          "width": 11,
+          "depth": 64,
+          "bits": 704,
+          "read_ports": 64,
+          "write_ports": 1,
+          "clocked_read_ports": 0,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 573827.8464,
+        "nangate45": 108052.924
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "frame_start": 1,
+        "input_valid": 1,
+        "input_last": 1,
+        "input_ready": 1,
+        "traffic": 5,
+        "sync": 5,
+        "pilot": 5,
+        "pn_re": 11,
+        "pn_im": 11,
+        "coeff_we": 1,
+        "coeff_addr": 6,
+        "coeff_value": 11,
+        "chip_valid": 1,
+        "channel_sum": 5,
+        "spread_re": 9,
+        "spread_im": 9,
+        "chip_saturated": 1,
+        "output_valid": 1,
+        "output_start": 1,
+        "output_last": 1,
+        "output_re": 10,
+        "output_im": 10,
+        "fir_saturated": 1
+      }
+    },
+    "cdma_viterbi_decoder": {
+      "generic_cells": {
+        "$add": 27,
+        "$and": 19,
+        "$dffe": 20,
+        "$eq": 27,
+        "$ge": 1,
+        "$gt": 2,
+        "$le": 8,
+        "$logic_and": 22,
+        "$logic_not": 51,
+        "$logic_or": 54,
+        "$lt": 10,
+        "$mem_v2": 3,
+        "$mux": 143,
+        "$ne": 15,
+        "$neg": 5,
+        "$not": 10,
+        "$or": 3,
+        "$pmux": 23,
+        "$reduce_and": 13,
+        "$reduce_bool": 6,
+        "$reduce_or": 3,
+        "$reduce_xor": 4,
+        "$sdff": 1,
+        "$sdffe": 2,
+        "$shift": 6,
+        "$shiftx": 2,
+        "$sub": 22
+      },
+      "resources": {
+        "adders": 54,
+        "add_bits": 605,
+        "arithmetic_comparators": 21,
+        "compare_bits": 276,
+        "multipliers": 0,
+        "mul_operand_products": 0,
+        "register_bits": 588,
+        "inferred_memory_bits": 16896
+      },
+      "memories": [
+        {
+          "name": "history",
+          "width": 256,
+          "depth": 40,
+          "bits": 10240,
+          "read_ports": 1,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "metric_bank_0",
+          "width": 104,
+          "depth": 32,
+          "bits": 3328,
+          "read_ports": 2,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        },
+        {
+          "name": "metric_bank_1",
+          "width": 104,
+          "depth": 32,
+          "bits": 3328,
+          "read_ports": 2,
+          "write_ports": 1,
+          "clocked_read_ports": 1,
+          "clocked_write_ports": 1
+        }
+      ],
+      "standard_cell_area": {
+        "sky130": 71333.4144,
+        "nangate45": 14615.902
+      },
+      "port_widths": {
+        "clk": 1,
+        "rst": 1,
+        "frame_start": 1,
+        "input_valid": 1,
+        "input_ready": 1,
+        "soft_a": 14,
+        "soft_b": 14,
+        "reliability_clipped": 1,
+        "metric_clipped": 1,
+        "output_valid": 1,
+        "output_ready": 1,
+        "decoded_bit": 1,
+        "frame_done": 1
+      }
+    }
+  },
+  "aggregate": {
+    "tops": [
+      "cdma_tx_shaper",
+      "cdma_receiver"
+    ],
+    "resources": {
+      "adders": 327,
+      "add_bits": 6007,
+      "arithmetic_comparators": 913,
+      "compare_bits": 19925,
+      "multipliers": 210,
+      "mul_operand_products": 25244,
+      "register_bits": 3173,
+      "inferred_memory_bits": 352193
+    },
+    "standard_cell_area": {
+      "sky130": 1526507.792,
+      "nangate45": 297942.61
+    },
+    "operator_area_estimate": {
+      "sky130": 2423409.7598,
+      "nangate45": 496910.0646
+    },
+    "external_memories": [
+      {
+        "name": "matched_filter_batch_store",
+        "depth": 393264,
+        "read_ports": 1,
+        "write_ports": 1,
+        "width": 24,
+        "bits": 9438336
+      },
+      {
+        "name": "pn_sign_rom",
+        "depth": 32768,
+        "width": 2,
+        "read_ports": 1,
+        "write_ports": 0,
+        "bits": 65536
+      }
+    ],
+    "external_memory_bits": 9503872
+  }
+}
