@@ -1,0 +1,1 @@
+Icarus compiled and ran tb_stage1. See compile.log and sim.log.

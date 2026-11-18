@@ -1,0 +1,4 @@
+Yosys synthesis completed for top cdma_stage1_core.
+ASIC reports are under asic-sky130 and asic-nangate45. Area/timing values are Liberty-based measurements when exit_code=0.
+FPGA report is under fpga-xc7. LUT/FF/DSP/BRAM values are Yosys technology-mapping estimates when exit_code=0.
+No values are reported as measured if the corresponding synthesis command failed.

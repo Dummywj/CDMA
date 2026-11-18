@@ -1,0 +1,18 @@
+project_root=/home/yuweijie/projects/cdma
+top=cdma_stage1_core
+tb_top=tb_stage1
+clock_port=
+clock_period_ns=10
+rtl_files:
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_channel_sum.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_complex_mul.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_fir_complex.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_frontend.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_fx_math.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_params_pkg.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_pilot_estimator.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_rake.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_searcher.sv
+  /home/yuweijie/projects/cdma/hardware/rtl/cdma_stage1_core.sv
+tb_files:
+  /home/yuweijie/projects/cdma/hardware/tb/tb_stage1.sv

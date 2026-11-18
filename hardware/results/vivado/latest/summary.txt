@@ -1,0 +1,1 @@
+Vivado is available, but synthesis was not run because VIVADO_PART is unset.

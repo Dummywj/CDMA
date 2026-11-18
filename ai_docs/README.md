@@ -54,3 +54,5 @@ Codex worker 在 `results/` 下生成的报告。根目录 `results/` 不进 git
 | [searcher-hw-summary.md](reports/searcher-hw-summary.md) | `results/searcher-hw/summary.md` | 硬件 Searcher 由 CSV 自动生成的统计表 |
 | [fixed-summary.md](reports/fixed-summary.md) | `results/fixed/summary.md` | 定点步骤 0~3 由 CSV 自动生成的验收统计 |
 | [量化选型证据](reports/quantization/README.md) | `results/fixed/quantization/` | 单模块预算、软值范围比较、FIR 频谱、边界与累计 BER 验证的精简表；来源：Codex |
+| [rtl-resources.md](reports/rtl-resources.md) | `hardware/results/` | RTL 综合、FPGA 资源估算和 EDA 工具基线；来源：Codex |
+| [rtl-implementation.md](reports/rtl-implementation.md) | `hardware/rtl/`、`hardware/tb/` | 阶段 1 参数化定点 RTL、逐比特 golden 测试与覆盖边界；来源：Codex |

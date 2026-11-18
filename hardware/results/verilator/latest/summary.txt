@@ -1,0 +1,1 @@
+Verilator lint passed for cdma_stage1_core. See lint.log.
