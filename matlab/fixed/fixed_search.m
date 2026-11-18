@@ -2,7 +2,10 @@ function [meta,metric]=fixed_search(rx,cfg)
 % Scale the coherent sum before squaring to keep exact products below 2^53.
 n=cfg.searcherNc*cfg.searcherM;
 delays=(cfg.searchMinDelaySamples:cfg.searchMaxDelaySamples).';
-ref=fx_node(conj(cfg.pn(1:n)),fixed_fmt(cfg,'search.pn',cfg.fx.coef),'search.pn');
+offset=0;
+if isfield(cfg,'searcherPnOffset'), offset=cfg.searcherPnOffset; end
+ref=fx_node(conj(cfg.pn(mod(offset+(0:n-1)',numel(cfg.pn))+1)), ...
+    fixed_fmt(cfg,'search.pn',cfg.fx.coef),'search.pn');
 rx=fx_node(rx,fixed_fmt(cfg,'search.input',cfg.fx.signal),'search.input'); metric=zeros(size(delays));
 for k=1:numel(delays)
  segment=rx(delays(k)+(1:cfg.samplesPerChip:n*cfg.samplesPerChip));

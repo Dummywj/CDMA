@@ -22,6 +22,7 @@
 | [quantization-selection.md](design/quantization-selection.md) | 噪声预算下的逐模块位宽筛选、FIR 频响、定点译码接入与配对 BER 验证 | Codex |
 | [refactor-plan.md](design/refactor-plan.md) | 阶段 7 审核发现与重构计划（闭环 AGC、流式接收、硬件友好 FIR、RTL 标定开销函数、整数位搜索） | Claude |
 | [r1-streaming-float.md](design/r1-streaming-float.md) | R1 流式浮点 AGC、Searcher、导频估计、Eb 标定与 C/D BER 参考 | Codex |
+| [r2-fixed-hw.md](design/r2-fixed-hw.md) | R2 硬件友好流式定点模型、基线格式、范围统计与 R3 黄金向量接口 | Codex |
 
 ## Codex 任务说明书（`specs/`）
 
@@ -58,3 +59,9 @@ Codex worker 在 `results/` 下生成的报告。根目录 `results/` 不进 git
 | [量化选型证据](reports/quantization/README.md) | `results/fixed/quantization/` | 单模块预算、软值范围比较、FIR 频谱、边界与累计 BER 验证的精简表；来源：Codex |
 | [rtl-resources.md](reports/rtl-resources.md) | `hardware/results/` | RTL 综合、FPGA 资源估算和 EDA 工具基线；来源：Codex |
 | [rtl-implementation.md](reports/rtl-implementation.md) | `hardware/rtl/`、`hardware/tb/` | 阶段 1 参数化定点 RTL、逐比特 golden 测试与覆盖边界；来源：Codex |
+
+## R2 小型归档（`archive/r2-fixed-hw/`）
+
+| 路径 | 内容 |
+| --- | --- |
+| [ranges/](archive/r2-fixed-hw/ranges/) | C/D、2 dB 单批范围统计 CSV/MAT，作为 R5 统计格式样例 |
