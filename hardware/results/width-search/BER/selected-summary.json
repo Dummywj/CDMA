@@ -1,0 +1,129 @@
+{
+  "stage_order": [
+    "tx",
+    "adc",
+    "mf",
+    "search",
+    "pilot",
+    "rake",
+    "soft"
+  ],
+  "levels": [
+    2,
+    2,
+    1,
+    2,
+    3,
+    3,
+    4
+  ],
+  "search_methods": [
+    "enum",
+    "binary",
+    "greedy"
+  ],
+  "target_ber": 0.001,
+  "loss_budget_db": 0.4,
+  "batches_per_point": 1000,
+  "payload_bits_per_batch": 768,
+  "paired_batches": 11000,
+  "paired_bootstrap_replicates": 3000,
+  "seed": 20261018,
+  "noise_seed_offset": "round(1 + (nominal_EbNo_dB + 4) * 4) * 100000",
+  "float_reference": "Phase 6 paired C/D production float archive, checked against the current MATLAB model at batch zero at each point",
+  "energy_axis": {
+    "nominal_tx_energy_per_batch": 98304,
+    "float_mean_tx_energy": 129012.17869522933,
+    "fixed_mean_tx_energy": 141238.07797903442,
+    "fixed_vs_float_gain_db": 0.39321089438113577,
+    "method": "Translate each BER curve by the measured total transmit energy per bit. Channel samples and AGC/ADC operating points are those of the nominal-axis simulations."
+  },
+  "channels": {
+    "C": {
+      "path_delays_chips": [
+        2,
+        7.0
+      ],
+      "nominal_eb_no_db": [
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5
+      ],
+      "fixed_errors": 3343,
+      "float_errors": 6329,
+      "adc_and_soft_clips": 8062,
+      "arithmetic_overflows": 0,
+      "valid_paired_bootstrap_replicates": 3000,
+      "nominal_axis": {
+        "float_threshold_db": 1.9194656140415858,
+        "fixed_threshold_db": 1.4671214025543518,
+        "loss_db": -0.452344211487234,
+        "loss_95_interval_db": [
+          -0.5713014250240391,
+          -0.3270374576618982
+        ]
+      },
+      "measured_tx_energy_axis": {
+        "float_threshold_db": 3.1000608117504047,
+        "fixed_threshold_db": 3.0409274946443063,
+        "loss_db": -0.05913331710609826,
+        "loss_95_interval_db": [
+          -0.17808754400187626,
+          0.06616037436330514
+        ]
+      },
+      "nominal_acceptance": true,
+      "measured_tx_energy_acceptance": true
+    },
+    "D": {
+      "path_delays_chips": [
+        2,
+        7.5
+      ],
+      "nominal_eb_no_db": [
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5
+      ],
+      "fixed_errors": 3942,
+      "float_errors": 7973,
+      "adc_and_soft_clips": 4044,
+      "arithmetic_overflows": 0,
+      "valid_paired_bootstrap_replicates": 3000,
+      "nominal_axis": {
+        "float_threshold_db": 2.198366268687991,
+        "fixed_threshold_db": 1.9624054199539493,
+        "loss_db": -0.23596084873404166,
+        "loss_95_interval_db": [
+          -0.35684914393672634,
+          -0.1441077178339677
+        ]
+      },
+      "measured_tx_energy_axis": {
+        "float_threshold_db": 3.37896146639681,
+        "fixed_threshold_db": 3.536211512043904,
+        "loss_db": 0.1572500456470941,
+        "loss_95_interval_db": [
+          0.03635733683813607,
+          0.2491057012058771
+        ]
+      },
+      "nominal_acceptance": true,
+      "measured_tx_energy_acceptance": true
+    }
+  },
+  "source_phases": [
+    "stage7-enum-binary",
+    "stage7-enum-binary-c125"
+  ],
+  "sha256": {
+    "selected-ber.csv": "c6a882e071e88c16344d854636f59dbe26ebef8f940c9f5c0bef1d927e33b89e",
+    "selected-thresholds.csv": "0351dfdac777fb381534d92669d93e6035ee00be36bc36b0637eb166e91402b2",
+    "selected-tx-energy.csv": "7d73b6a8e5eea3982c5819f4fd06b5d444e09c720f822b068cfd1874292474a3"
+  }
+}

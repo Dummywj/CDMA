@@ -52,12 +52,39 @@ def stages(base):
     return points
 
 
-def combined(base, phase):
+def load_tx_energy(path):
+    with path.open() as stream:
+        rows = sorted(csv.DictReader(stream), key=lambda row: int(row['Batch']))
+    if [int(row['Batch']) for row in rows] != list(range(len(rows))):
+        raise ValueError('Tx energy batches must be unique and contiguous from zero')
+    energy = np.array([[float(row[key]) for key in ('FloatEnergy', 'FixedEnergy')] for row in rows])
+    if not energy.size or not np.isfinite(energy).all() or not (energy > 0).all():
+        raise ValueError('Tx energy must be finite and positive')
+    return energy
+
+
+def tx_gain_db(energy):
+    float_energy, fixed_energy = energy.sum(axis=0)
+    return float(10 * math.log10(fixed_energy / float_energy))
+
+
+def combined(base, phase, expected_batches=None, additional_phases=(), tx_energy_file=None,
+             nominal_tx_energy=None):
     groups = defaultdict(list)
-    for file in (base / phase).glob('task_*.csv'):
-        for row in csv.DictReader(file.open()):
-            r = {k: float(v) for k, v in row.items()}
-            groups[(r['Delay'], r['EbNo'])].append(r)
+    for source_phase in (phase, *additional_phases):
+        for file in (base / source_phase).glob('task_*.csv'):
+            with file.open() as stream:
+                for row in csv.DictReader(stream):
+                    r = {k: float(v) for k, v in row.items()}
+                    groups[(r['Delay'], r['EbNo'])].append(r)
+    if expected_batches is not None:
+        if not groups or set(delay for delay, _ in groups) != {7, 7.5}:
+            raise ValueError(f'{phase}: expected both C and D channel batches')
+        if not additional_phases and {snr for delay, snr in groups if delay == 7} != {snr for delay, snr in groups if delay == 7.5}:
+            raise ValueError(f'{phase}: C and D have different Eb/N0 grids')
+        for point, samples in groups.items():
+            if len(samples) != expected_batches:
+                raise ValueError(f'{phase}: {point} has {len(samples)} of {expected_batches} batches')
     rows = []
     for (delay, snr), samples in sorted(groups.items()):
         samples.sort(key=lambda r: r['Batch'])
@@ -74,6 +101,7 @@ def combined(base, phase):
                          FloatLocks=total('FloatLocked'), FixedLocks=total('FixedLocked')))
     write(base / f'{phase}-ber.csv', rows)
     thresholds = []
+    tx_energy = load_tx_energy(tx_energy_file) if tx_energy_file is not None else None
     rng = np.random.default_rng(20261110)
     for delay in sorted({k[0] for k in groups}):
         snrs = sorted(k[1] for k in groups if k[0] == delay)
@@ -85,17 +113,33 @@ def combined(base, phase):
         ber = counts.mean(axis=0)/768
         a, b = crossing(snrs,ber[:,0]), crossing(snrs,ber[:,1])
         boot = []
+        energy_adjusted_boot = []
+        if tx_energy is not None and len(tx_energy) < n:
+            raise ValueError(f'{phase}: Tx energy covers {len(tx_energy)} of {n} batches')
         for _ in range(3000):
             # Resample the same batch indices across SNRs and both models,
             # retaining common transmitted bits and within-batch error bursts.
-            sample = counts[rng.integers(n,size=n)].mean(axis=0)/768
+            indices = rng.integers(n, size=n)
+            sample = counts[indices].mean(axis=0)/768
             diff = crossing(snrs,sample[:,1])-crossing(snrs,sample[:,0])
             if math.isfinite(diff):
                 boot.append(diff)
+                if tx_energy is not None:
+                    energy_adjusted_boot.append(diff + tx_gain_db(tx_energy[indices]))
         lo, hi = np.quantile(boot,[.025,.975]) if boot else [math.nan,math.nan]
-        thresholds.append(dict(Delay=delay,BatchesPerPoint=n,FloatThreshold_dB=a,FixedThreshold_dB=b,
-                               Loss_dB=b-a,Loss95Low_dB=float(lo),Loss95High_dB=float(hi),
-                               ValidBootstrapReplicates=len(boot)))
+        threshold = dict(Delay=delay, BatchesPerPoint=n, FloatThreshold_dB=a, FixedThreshold_dB=b,
+                         Loss_dB=b-a, Loss95Low_dB=float(lo), Loss95High_dB=float(hi),
+                         ValidBootstrapReplicates=len(boot))
+        if tx_energy is not None:
+            gain = tx_gain_db(tx_energy[:n])
+            lo, hi = np.quantile(energy_adjusted_boot, [.025, .975]) if energy_adjusted_boot else [math.nan, math.nan]
+            threshold.update(FixedVsFloatTxEnergy_dB=gain, ActualEbNoLoss_dB=b-a+gain,
+                             ActualEbNoLoss95Low_dB=float(lo), ActualEbNoLoss95High_dB=float(hi))
+            if nominal_tx_energy is not None:
+                float_offset, fixed_offset = 10 * np.log10(tx_energy[:n].mean(axis=0) / nominal_tx_energy)
+                threshold.update(FloatActualEbNoThreshold_dB=a+float(float_offset),
+                                 FixedActualEbNoThreshold_dB=b+float(fixed_offset))
+        thresholds.append(threshold)
     write(base / f'{phase}-thresholds.csv', thresholds)
     print(json.dumps(dict(phase=phase,completed_batches=sum(len(x) for x in groups.values()),
                           thresholds=thresholds),ensure_ascii=False,indent=2))
@@ -146,10 +190,22 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--base',type=Path,default=Path('results/fixed/quantization'))
     p.add_argument('--phase',default='combined')
+    p.add_argument('--combined-only', action='store_true')
+    p.add_argument('--expected-batches', type=int)
+    p.add_argument('--additional-phase', action='append', default=[])
+    p.add_argument('--tx-energy', type=Path)
+    p.add_argument('--nominal-tx-energy', type=float,
+                   help='Tx energy per batch implicit in the nominal channel Eb/N0')
     args = p.parse_args()
-    stages(args.base)
-    stage_budgets(args.base)
-    combined(args.base,args.phase)
+    if args.nominal_tx_energy is not None and (
+        args.tx_energy is None or not math.isfinite(args.nominal_tx_energy) or args.nominal_tx_energy <= 0
+    ):
+        p.error('--nominal-tx-energy requires --tx-energy and a positive finite value')
+    if not args.combined_only:
+        stages(args.base)
+        stage_budgets(args.base)
+    combined(args.base, args.phase, args.expected_batches, args.additional_phase, args.tx_energy,
+             args.nominal_tx_energy)
 
 
 if __name__ == '__main__':
