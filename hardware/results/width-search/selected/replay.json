@@ -1,0 +1,21 @@
+{
+  "reference": "MATLAB fixed_batch / fixed_quant_config('selected',[2 2 1 2 3 3 4])",
+  "reference_generator": "hardware/tb/link/export_link.m",
+  "seed": 1,
+  "noiseSeedOffset": 2,
+  "batch": 0,
+  "eb_no_db": 2,
+  "channels": ["C", "D"],
+  "mismatches": 0,
+  "counts_per_channel": {
+    "channel_input_complex_samples": 393311,
+    "matched_filter_complex_samples": 393264,
+    "soft_values": 1536,
+    "decoded_bits": 768
+  },
+  "transmitter": {
+    "tx_chips_checked": 98304,
+    "tx_fir_complex_samples_checked": 393263,
+    "mismatches": 0
+  }
+}

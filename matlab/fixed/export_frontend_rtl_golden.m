@@ -39,18 +39,34 @@ for scenario = ["c" "d"]
         cfg = init_syncrake(cfg);
     end
     y = syncrake_step('TwoPathAWGN', [tx;0]);
-    [physical, exponent, code] = fixed_adc(y, cfg);
     mf = syncrake_step('MatchFilter', y);
-    fmf = fixed_fmt(cfg, 'mf.out', cfg.fx.signal);
-    % ADC decisions use dyadic thresholds down to 2^-19. Floor preserves
-    % the side of every such threshold and the detector's rounding ties.
-    write_hex(out, "channel_" + scenario, floor(iq(y, 24)), 10, 40);
-    write_hex(out, "adc_" + scenario, [iq(code, 2-adcDrop) iq(physical, 12)], [2 2 5 5], [8 8 20 20]);
-    write_hex(out, "exponent_" + scenario, exponent, 2, 6);
-    write_hex(out, "mf_" + scenario, iq(mf, fmf.F), 4, 16);
-    fprintf('%s front-end golden tx=%d channel=%d matched=%d exponent=%d\n', ...
-        upper(scenario), numel(tx), numel(y), numel(mf), exponent);
+    export_rx(out, scenario, cfg, y, mf, adcDrop);
+    fprintf('%s front-end golden tx=%d channel=%d matched=%d\n', ...
+        upper(scenario), numel(tx), numel(y), numel(mf));
 end
+
+lowerTie = repmat(complex(0.5, -0.5), 64, 1);
+upperTie = repmat(complex(1, -1), 64, 1);
+gainLimit = zeros(4100, 1);
+gainLimit(end-3:end) = complex([-1; 1; -3; 3], [1; -1; 3; -3]) * 2^-19;
+edgeCases = {lowerTie, upperTie, gainLimit};
+names = ["lower_tie", "upper_tie", "gain_limit"];
+for k=1:numel(edgeCases)
+    y = edgeCases{k};
+    physical = fixed_adc(y, cfg);
+    raw = fixed_fir(physical, cfg, 'mf');
+    export_rx(out, names(k), cfg, y, raw(cfg.matchFilterGroupDelay+1:end), adcDrop);
+end
+end
+
+function export_rx(out, scenario, cfg, y, mf, adcDrop)
+[physical, exponent, code] = fixed_adc(y, cfg);
+fmf = fixed_fmt(cfg, 'mf.out', cfg.fx.signal);
+% Floor preserves which side of each dyadic decision threshold the sample lies on.
+write_hex(out, "channel_" + scenario, floor(iq(y, 24)), 10, 40);
+write_hex(out, "adc_" + scenario, [iq(code, 2-adcDrop) iq(physical, 12)], [2 2 5 5], [8 8 20 20]);
+write_hex(out, "exponent_" + scenario, exponent, 2, 6);
+write_hex(out, "mf_" + scenario, iq(mf, fmf.F), 4, 16);
 end
 
 function value = node(x, name, cfg)

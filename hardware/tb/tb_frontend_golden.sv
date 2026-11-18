@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `include "cdma_widths.svh"
 
-module tb_frontend_golden;
+module tb_frontend_golden #(parameter bit EXTERNAL_SCRATCH = 1'b0);
   localparam int CHIPS = 98304;
   localparam int TAPS = `CDMA_FIR_TAPS;
   localparam int TX_SAMPLES = CHIPS * `CDMA_SAMPLES_PER_CHIP + TAPS - 1;
@@ -25,6 +25,20 @@ module tb_frontend_golden;
   logic mf_valid, mf_start, mf_last, mf_saturated;
   logic signed [`CDMA_MF_OUT_W-1:0] mf_re, mf_im;
 
+  logic scratch_write_en, scratch_read_en;
+  logic [$clog2(`CDMA_AGC_SAMPLES)-1:0] scratch_addr;
+  logic [2*`CDMA_ADC_IN_W-1:0] scratch_write_data, scratch_read_data;
+
+  if (EXTERNAL_SCRATCH) begin : g_test_ram
+    logic [2*`CDMA_ADC_IN_W-1:0] scratch [`CDMA_AGC_SAMPLES];
+    always @(posedge clk) begin
+      if (scratch_write_en) scratch[scratch_addr] <= scratch_write_data;
+      if (scratch_read_en) scratch_read_data <= scratch[scratch_addr];
+    end
+  end else begin : g_no_test_ram
+    assign scratch_read_data = '0;
+  end
+
   logic coeff_we;
   logic [COEFF_ADDR_W-1:0] coeff_addr;
   logic signed [`CDMA_TX_COEF_W-1:0] coeff_value;
@@ -47,7 +61,7 @@ module tb_frontend_golden;
     .output_re(tx_re), .output_im(tx_im), .fir_saturated(tx_fir_sat)
   );
 
-  cdma_rx_frontend u_rx (
+  cdma_rx_frontend #(.EXTERNAL_SCRATCH(EXTERNAL_SCRATCH)) u_rx (
     .clk, .rst, .frame_start(rx_start), .input_valid(rx_input_valid), .input_last(rx_input_last),
     .input_ready(rx_input_ready), .input_re(rx_re), .input_im(rx_im),
     .coeff_we, .coeff_addr, .coeff_value,
@@ -55,8 +69,7 @@ module tb_frontend_golden;
     .output_re(mf_re), .output_im(mf_im), .adc_valid, .adc_start, .adc_last,
     .adc_code_re, .adc_code_im, .adc_physical_re, .adc_physical_im,
     .block_exponent, .adc_saturated, .mf_saturated,
-    .scratch_write_en(), .scratch_read_en(), .scratch_addr(), .scratch_write_data(),
-    .scratch_read_data('0)
+    .scratch_write_en, .scratch_read_en, .scratch_addr, .scratch_write_data, .scratch_read_data
   );
 
   task automatic clock_cycle;
@@ -115,21 +128,23 @@ module tb_frontend_golden;
     $display("Tx matched MATLAB: %0d chips and %0d FIR samples", input_index, output_index);
   endtask
 
-  task automatic replay_rx(input string scenario);
+  task automatic replay_rx(input string scenario, input int channel_count);
     int input_index, adc_index, output_index, cycles;
+    int matched_count;
+    matched_count = channel_count - (TAPS-1);
     input_index = 0;
     adc_index = 0;
     output_index = 0;
     cycles = 0;
-    $readmemh({vector_dir, "/channel_", scenario, ".mem"}, channel_mem);
-    $readmemh({vector_dir, "/adc_", scenario, ".mem"}, adc_mem);
+    $readmemh({vector_dir, "/channel_", scenario, ".mem"}, channel_mem, 0, channel_count-1);
+    $readmemh({vector_dir, "/adc_", scenario, ".mem"}, adc_mem, 0, channel_count-1);
     $readmemh({vector_dir, "/exponent_", scenario, ".mem"}, exponent_mem);
-    $readmemh({vector_dir, "/mf_", scenario, ".mem"}, mf_mem);
+    $readmemh({vector_dir, "/mf_", scenario, ".mem"}, mf_mem, 0, matched_count-1);
     // The packet start accompanies the first sample.
     rx_start = 1'b1;
-    while (output_index < MF_SAMPLES && cycles < 2*CHANNEL_SAMPLES) begin
-      rx_input_valid = (input_index < CHANNEL_SAMPLES) && (cycles % 53 != 12);
-      rx_input_last = input_index == CHANNEL_SAMPLES-1;
+    while (output_index < matched_count && cycles < 3*channel_count + 32) begin
+      rx_input_valid = (input_index < channel_count) && (cycles % 53 != 12);
+      rx_input_last = input_index == channel_count-1;
       if (rx_input_valid)
         {rx_re, rx_im} = channel_mem[input_index];
       #1;
@@ -141,7 +156,7 @@ module tb_frontend_golden;
           $fatal(1, "%s ADC mismatch at %0d e=%0d expected=%h got=%h",
                  scenario, adc_index, block_exponent, adc_mem[adc_index],
                  {8'(adc_code_re), 8'(adc_code_im), adc_physical_re, adc_physical_im});
-        if (adc_start !== (adc_index == 0) || adc_last !== (adc_index == CHANNEL_SAMPLES-1))
+        if (adc_start !== (adc_index == 0) || adc_last !== (adc_index == channel_count-1))
           $fatal(1, "%s ADC frame marking mismatch at %0d", scenario, adc_index);
         adc_index++;
       end
@@ -151,7 +166,7 @@ module tb_frontend_golden;
         if (mf_saturated || {16'(mf_re), 16'(mf_im)} !== mf_mem[output_index])
           $fatal(1, "%s MF mismatch at %0d got (%0d,%0d) expected %h",
                  scenario, output_index, mf_re, mf_im, mf_mem[output_index]);
-        if (mf_start !== (output_index == 0) || mf_last !== (output_index == MF_SAMPLES-1))
+        if (mf_start !== (output_index == 0) || mf_last !== (output_index == matched_count-1))
           $fatal(1, "%s MF frame marking mismatch at %0d", scenario, output_index);
         output_index++;
       end
@@ -159,8 +174,8 @@ module tb_frontend_golden;
     end
     rx_input_valid = 1'b0;
     clock_cycle();
-    if (input_index != CHANNEL_SAMPLES || adc_index != CHANNEL_SAMPLES ||
-        output_index != MF_SAMPLES || adc_valid || mf_valid)
+    if (input_index != channel_count || adc_index != channel_count ||
+        output_index != matched_count || adc_valid || mf_valid)
       $fatal(1, "%s RX sample count mismatch channel=%0d ADC=%0d MF=%0d",
              scenario, input_index, adc_index, output_index);
     $display("%s matched MATLAB: %0d ADC codes and physical samples, %0d matched samples, exponent %0d",
@@ -185,8 +200,11 @@ module tb_frontend_golden;
     end
     coeff_we = 1'b0;
     replay_tx();
-    replay_rx("c");
-    replay_rx("d");
+    replay_rx("c", CHANNEL_SAMPLES);
+    replay_rx("d", CHANNEL_SAMPLES);
+    replay_rx("lower_tie", 64);
+    replay_rx("upper_tie", 64);
+    replay_rx("gain_limit", 4100);
     $finish;
   end
 endmodule

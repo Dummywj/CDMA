@@ -1,0 +1,85 @@
+{
+  "tool": "Vivado 2025.2 Build 6299465",
+  "part": "xc7a100tcsg324-1",
+  "part_selection": "Installed Artix-7 XC7A100T variant used for this comparison",
+  "mode": "out_of_context synthesis",
+  "clock_constraint_ns": null,
+  "max_threads": 2,
+  "summary_method": "Sum of separately synthesized tops",
+  "external_to_measured_tops": [
+    "Matched-filter sample RAM",
+    "PN sign ROM"
+  ],
+  "script": "hardware/scripts/vivado_compare.tcl",
+  "reports_dir": "results/vivado-width-search",
+  "baseline_defines": [],
+  "selected_defines_file": "hardware/optimization/selected_defines.txt",
+  "selected_defines": [
+    "CDMA_TX_DROP=4",
+    "CDMA_ADC_DROP=0",
+    "CDMA_MF_DROP=3",
+    "CDMA_SEARCH_DROP=1",
+    "CDMA_PILOT_DROP=1",
+    "CDMA_RAKE_DROP=1",
+    "CDMA_SOFT_F=4",
+    "CDMA_VITERBI_Q=4",
+    "CDMA_VITERBI_ACS_W=9"
+  ],
+  "utilization": {
+    "cdma_tx_shaper": {
+      "baseline": {
+        "slice_luts": 5594,
+        "luts_as_memory": 0,
+        "slice_registers": 879,
+        "dsp48e1": 96,
+        "block_ram_tiles": 0
+      },
+      "selected": {
+        "slice_luts": 9688,
+        "luts_as_memory": 0,
+        "slice_registers": 1031,
+        "dsp48e1": 0,
+        "block_ram_tiles": 0
+      }
+    },
+    "cdma_receiver": {
+      "baseline": {
+        "slice_luts": 12385,
+        "luts_as_memory": 553,
+        "slice_registers": 2335,
+        "dsp48e1": 120,
+        "block_ram_tiles": 13
+      },
+      "selected": {
+        "slice_luts": 10808,
+        "luts_as_memory": 387,
+        "slice_registers": 1985,
+        "dsp48e1": 116,
+        "block_ram_tiles": 13
+      }
+    }
+  },
+  "total": {
+    "baseline": {
+      "slice_luts": 17979,
+      "luts_as_memory": 553,
+      "slice_registers": 3214,
+      "dsp48e1": 216,
+      "block_ram_tiles": 13
+    },
+    "selected": {
+      "slice_luts": 20496,
+      "luts_as_memory": 387,
+      "slice_registers": 3016,
+      "dsp48e1": 116,
+      "block_ram_tiles": 13
+    }
+  },
+  "total_delta_percent": {
+    "slice_luts": 14.0,
+    "luts_as_memory": -30.0,
+    "slice_registers": -6.2,
+    "dsp48e1": -46.3,
+    "block_ram_tiles": 0.0
+  }
+}

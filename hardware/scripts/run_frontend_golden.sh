@@ -17,7 +17,7 @@ CDMA_FRONTEND_ADC_DROP="$adc_drop" \
   | tee "$out/matlab.log"
 
 verilator --binary --timing -j "${VERILATOR_JOBS:-4}" -Wno-TIMESCALEMOD \
-  --Mdir "$out/obj_dir" -Ihardware/rtl \
+  --Mdir "$out/obj_dir" -Ihardware/rtl "-GEXTERNAL_SCRATCH=1'b${EXTERNAL_SCRATCH:-0}" \
   "-DCDMA_TX_DROP=$tx_drop" "-DCDMA_MF_DROP=$mf_drop" "-DCDMA_ADC_DROP=$adc_drop" --top-module tb_frontend_golden \
   hardware/rtl/cdma_fx_math.sv hardware/rtl/cdma_channel_sum.sv \
   hardware/rtl/cdma_complex_mul.sv hardware/rtl/cdma_fir_complex.sv \

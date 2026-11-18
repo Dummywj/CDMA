@@ -1,0 +1,38 @@
+{
+  "stage_order": [
+    "tx",
+    "adc",
+    "mf",
+    "search",
+    "pilot",
+    "rake",
+    "soft"
+  ],
+  "levels": [
+    2,
+    2,
+    1,
+    2,
+    3,
+    3,
+    4
+  ],
+  "cost": 8903962.88288687,
+  "saving": 570068.9825131313,
+  "noise_ratio": {
+    "C": 0.09487671003122755,
+    "D": 0.08207957372067698
+  },
+  "loss_db": {
+    "C": 0.39365217653121526,
+    "D": 0.34259198993368084
+  },
+  "counts": {
+    "total_configurations": 12500,
+    "prefixes_visited": 82,
+    "prefixes_pruned_by_budget": 30,
+    "prefixes_pruned_by_saving": 22,
+    "bisection_calls": 12,
+    "bisection_probes": 34
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "stage_order": [
+    "tx",
+    "adc",
+    "mf",
+    "search",
+    "pilot",
+    "rake",
+    "soft"
+  ],
+  "levels": [
+    2,
+    2,
+    1,
+    2,
+    3,
+    3,
+    4
+  ],
+  "cost": 8903962.88288687,
+  "saving": 570068.9825131313,
+  "noise_ratio": {
+    "C": 0.09487671003122755,
+    "D": 0.08207957372067698
+  },
+  "loss_db": {
+    "C": 0.39365217653121526,
+    "D": 0.34259198993368084
+  },
+  "trace": [
+    {
+      "stage": "tx",
+      "from_level": 6,
+      "to_level": 5,
+      "saving_increment": 68368.27893333333,
+      "remaining_budget_fraction_used": {
+        "C": 0.003201080915311808,
+        "D": 0.003038619353572872
+      },
+      "score": 21357872.775507078,
+      "saving": 68368.27893333333,
+      "noise_ratio": {
+        "C": 0.014978121943370533,
+        "D": 0.014111120424931654
+      }
+    },
+    {
+      "stage": "mf",
+      "from_level": 4,
+      "to_level": 3,
+      "saving_increment": 68368.27893333333,
+      "remaining_budget_fraction_used": {
+        "C": 0.011010573193021385,
+        "D": 0.004463964361939684
+      },
+      "score": 6209329.681098334,
+      "saving": 136736.55786666667,
+      "noise_ratio": {
+        "C": 0.015875484475584265,
+        "D": 0.014478804115535125
+      }
+    },
+    {
+      "stage": "soft",
+      "from_level": 8,
+      "to_level": 7,
+      "saving_increment": 27400.0288,
+      "remaining_budget_fraction_used": {
+        "C": 0.004475188332322701,
+        "D": 0.004364342475460189
+      },
+      "score": 6122653.789137608,
+      "saving": 164136.58666666667,
+      "noise_ratio": {
+        "C": 0.016236196790392683,
+        "D": 0.014836677545123309
+      }
+    },
+    {
+      "stage": "tx",
+      "from_level": 5,
+      "to_level": 4,
+      "saving_increment": 68368.27893333335,
+      "remaining_budget_fraction_used": {
+        "C": 0.013046840346753326,
+        "D": 0.012299870210349615
+      },
+      "score": 5240217.333566637,
+      "saving": 232504.86560000002,
+      "noise_ratio": {
+        "C": 0.01728310134505285,
+        "D": 0.015840857627655313
+      }
+    },
+    {
+      "stage": "mf",
+      "from_level": 3,
+      "to_level": 2,
+      "saving_increment": 68368.27893333335,
+      "remaining_budget_fraction_used": {
+        "C": 0.04532414713315774,
+        "D": 0.018238880269227112
+      },
+      "score": 1508429.4632720673,
+      "saving": 300873.14453333337,
+      "noise_ratio": {
+        "C": 0.02087255147390777,
+        "D": 0.017311592390069196
+      }
+    },
+    {
+      "stage": "tx",
+      "from_level": 4,
+      "to_level": 3,
+      "saving_increment": 68368.27893333335,
+      "remaining_budget_fraction_used": {
+        "C": 0.05538763986417434,
+        "D": 0.050737560280523175
+      },
+      "score": 1234359.8517826558,
+      "saving": 369241.4234666667,
+      "noise_ratio": {
+        "C": 0.025060169692548435,
+        "D": 0.021328312720197206
+      }
+    },
+    {
+      "stage": "soft",
+      "from_level": 7,
+      "to_level": 6,
+      "saving_increment": 27400.02879999997,
+      "remaining_budget_fraction_used": {
+        "C": 0.02717324551597317,
+        "D": 0.025219432381792722
+      },
+      "score": 1008345.8298675998,
+      "saving": 396641.4522666667,
+      "noise_ratio": {
+        "C": 0.02700082925955785,
+        "D": 0.023223550123682855
+      }
+    },
+    {
+      "stage": "mf",
+      "from_level": 2,
+      "to_level": 1,
+      "saving_increment": 68368.27893333335,
+      "remaining_budget_fraction_used": {
+        "C": 0.20665435607927718,
+        "D": 0.08030806739669927
+      },
+      "score": 330833.95980825956,
+      "saving": 465009.73120000004,
+      "noise_ratio": {
+        "C": 0.041358629774977534,
+        "D": 0.029106489173338388
+      }
+    },
+    {
+      "stage": "tx",
+      "from_level": 3,
+      "to_level": 2,
+      "saving_increment": 68368.27893333335,
+      "remaining_budget_fraction_used": {
+        "C": 0.3038934080625165,
+        "D": 0.23848113760429188
+      },
+      "score": 224974.53751701218,
+      "saving": 533378.0101333334,
+      "noise_ratio": {
+        "C": 0.058109102649540195,
+        "D": 0.04517337049385043
+      }
+    },
+    {
+      "stage": "search",
+      "from_level": 3,
+      "to_level": 2,
+      "saving_increment": 8209.679288888816,
+      "remaining_budget_fraction_used": {
+        "C": 0.08743572215805237,
+        "D": 0.030421704438881713
+      },
+      "score": 93893.88097062592,
+      "saving": 541587.6894222222,
+      "noise_ratio": {
+        "C": 0.061463932047706865,
+        "D": 0.04673415073604285
+      }
+    },
+    {
+      "stage": "soft",
+      "from_level": 6,
+      "to_level": 5,
+      "saving_increment": 12025.283200000064,
+      "remaining_budget_fraction_used": {
+        "C": 0.1458734059345833,
+        "D": 0.1026786204880522
+      },
+      "score": 82436.43262427645,
+      "saving": 553612.9726222223,
+      "noise_ratio": {
+        "C": 0.06657158200760727,
+        "D": 0.05184180069594324
+      }
+    },
+    {
+      "stage": "rake",
+      "from_level": 4,
+      "to_level": 3,
+      "saving_increment": 4149.206690909108,
+      "remaining_budget_fraction_used": {
+        "C": 0.12497743007161531,
+        "D": 0.10360490131135666
+      },
+      "score": 33199.648036701416,
+      "saving": 557762.1793131314,
+      "noise_ratio": {
+        "C": 0.07030923378441523,
+        "D": 0.05646635004114942
+      }
+    },
+    {
+      "stage": "soft",
+      "from_level": 5,
+      "to_level": 4,
+      "saving_increment": 12025.283199999947,
+      "remaining_budget_fraction_used": {
+        "C": 0.78071875986152,
+        "D": 0.5106137764176334
+      },
+      "score": 15402.836230210449,
+      "saving": 569787.4625131313,
+      "noise_ratio": {
+        "C": 0.09073983362401683,
+        "D": 0.07689694988075102
+      }
+    },
+    {
+      "stage": "pilot",
+      "from_level": 4,
+      "to_level": 3,
+      "saving_increment": 281.5200000000186,
+      "remaining_budget_fraction_used": {
+        "C": 0.7209158350299443,
+        "D": 0.26467282881113857
+      },
+      "score": 390.50328252022183,
+      "saving": 570068.9825131313,
+      "noise_ratio": {
+        "C": 0.09487671003122755,
+        "D": 0.08207957372067698
+      }
+    }
+  ]
+}
