@@ -69,13 +69,18 @@ switch stage
         batch = round(real(u(end))/cfg.batchSeconds);
         x = u(1:end-1);
         assert(numel(x)==cfg.txSamples);
+        % Streaming reference applies the composite-energy normalization at
+        % the analog transmit boundary. Legacy mode keeps unit scale.
+        if isfield(cfg,'streaming') && cfg.streaming
+            x = cfg.txScale*x;
+        end
         y = zeros(cfg.channelSamples,1);
         for k = 1:numel(cfg.pathDelaySamples)
             idx = (1:numel(x)) + cfg.pathDelaySamples(k);
             y(idx) = y(idx) + cfg.pathGains(k)*x;
         end
         if cfg.noiseEnabled
-            variance = cfg.trafficAmplitude^2 * cfg.chipRate / ...
+            variance = (cfg.trafficAmplitude*cfg.txScale)^2 * cfg.chipRate / ...
                 (192/0.02) / 10^(cfg.EbNoDb/10);
             % Unit-energy taps preserve this complex noise variance after MF
             % and each Finger's decimation. Do not multiply it by the OSR.

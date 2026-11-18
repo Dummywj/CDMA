@@ -6,6 +6,7 @@ addpath(fullfile(fileparts(mfilename('fullpath')),'..','fixed'));
 if nargin < 1, overrides = struct(); end
 assert(isstruct(overrides) && isscalar(overrides), 'Overrides must be a scalar struct.');
 cfg = [];
+fromPrevious = false;
 if evalin('base', "exist('cfg','var')")
     previous = evalin('base','cfg');
     required = {'modelVersion','chipRate','batchSeconds','chipsPerBatch', ...
@@ -19,6 +20,7 @@ if evalin('base', "exist('cfg','var')")
     if isstruct(previous) && isscalar(previous) && ...
             all(isfield(previous,required)) && previous.modelVersion == 2
         cfg = previous;
+        fromPrevious = true;
     end
 end
 if isempty(cfg)
@@ -67,6 +69,9 @@ if isempty(cfg)
     cfg.peakToFloorThreshold = 4;
 end
 if ~isfield(cfg,'shaping'), cfg.shaping = false; end
+% The streaming receiver is the default reference.  Legacy whole-batch
+% processing remains available with cfg.streaming=false.
+if ~isfield(cfg,'streaming'), cfg.streaming = ~fromPrevious; end
 if ~isfield(cfg,'forceIntegerChipTiming'), cfg.forceIntegerChipTiming = false; end
 if ~isfield(cfg,'searcherMode'), cfg.searcherMode = 'legacy'; end
 if ~isfield(cfg,'searcherNc'), cfg.searcherNc = 2048; end
@@ -75,6 +80,29 @@ if ~isfield(cfg,'searcherThreshold'), cfg.searcherThreshold = 2; end
 names = fieldnames(overrides);
 for k = 1:numel(names)
     cfg.(names{k}) = overrides.(names{k});
+end
+% The old reference used an unnormalised composite waveform.  The streaming
+% reference normalises the pilot/sync/traffic composite while retaining Eb as
+% traffic-only energy per payload bit.
+if ~isfield(cfg,'txScale') || isempty(cfg.txScale)
+    if cfg.streaming
+        cfg.txScale = 1/sqrt(1 + cfg.pilotAmplitude^2 + cfg.syncAmplitude^2);
+    else
+        cfg.txScale = 1;
+    end
+end
+if ~cfg.streaming && ~isfield(overrides,'txScale')
+    cfg.txScale = 1;
+end
+if ~isfield(cfg,'adcHook') || isempty(cfg.adcHook), cfg.adcHook = []; end
+if ~isfield(cfg,'agcBlockSamples'), cfg.agcBlockSamples = 1024; end
+if ~isfield(cfg,'agcTargetPower'), cfg.agcTargetPower = 1; end
+if ~isfield(cfg,'agcStepDb'), cfg.agcStepDb = 0.5; end
+if ~isfield(cfg,'agcMinGainDb'), cfg.agcMinGainDb = -24; end
+if ~isfield(cfg,'agcMaxGainDb'), cfg.agcMaxGainDb = 24; end
+if ~isfield(cfg,'pilotEstimatorWindow'), cfg.pilotEstimatorWindow = 16384; end
+if ~isfield(cfg,'streamingPrefixChips')
+    cfg.streamingPrefixChips = cfg.searcherNc*cfg.searcherM + 4096;
 end
 cfg = fixed_config(cfg);
 assert(isscalar(cfg.shaping) && ismember(cfg.shaping,[false true]), ...
@@ -90,6 +118,10 @@ if strcmp(cfg.searcherMode,'hw')
     assert(cfg.searcherNc*cfg.searcherM<=cfg.searchLength);
 end
 assert(ismember(cfg.searcherThreshold,[1 2 3 4 6 8 12 16 24 32]));
+assert(isscalar(cfg.streaming) && ismember(cfg.streaming,[false true]));
+assert(isscalar(cfg.txScale) && isfinite(cfg.txScale) && cfg.txScale>0);
+assert(isscalar(cfg.streamingPrefixChips) && cfg.streamingPrefixChips >= cfg.searcherNc*cfg.searcherM);
+assert(isscalar(cfg.pilotEstimatorWindow) && ismember(cfg.pilotEstimatorWindow,2.^(0:20)));
 cfg.osr = 1 + 3*double(cfg.shaping);
 cfg.samplesPerChip = cfg.osr;
 cfg.matchFilterTaps = 1;

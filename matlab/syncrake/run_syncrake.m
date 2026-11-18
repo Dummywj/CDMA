@@ -11,7 +11,7 @@ addpath(root);
 resultDir = fullfile(fileparts(fileparts(root)),'results','syncrake');
 if ~exist(resultDir,'dir'), mkdir(resultDir); end
 assignin('base','cfg',struct());
-cfg = init_syncrake();
+cfg = init_syncrake(struct('streaming',false));
 modelFile = fullfile(root,'syncrake.slx');
 if ~isfile(modelFile), build_syncrake(); end
 load_system(modelFile);

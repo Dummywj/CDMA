@@ -21,6 +21,7 @@
 | [fixed-parallel.md](design/fixed-parallel.md) | 多进程并行扫描 `fixed_sweep`：分片与种子、续跑、206 批一致性、进程数测速与诊断 | Codex |
 | [quantization-selection.md](design/quantization-selection.md) | 噪声预算下的逐模块位宽筛选、FIR 频响、定点译码接入与配对 BER 验证 | Codex |
 | [refactor-plan.md](design/refactor-plan.md) | 阶段 7 审核发现与重构计划（闭环 AGC、流式接收、硬件友好 FIR、RTL 标定开销函数、整数位搜索） | Claude |
+| [r1-streaming-float.md](design/r1-streaming-float.md) | R1 流式浮点 AGC、Searcher、导频估计、Eb 标定与 C/D BER 参考 | Codex |
 
 ## Codex 任务说明书（`specs/`）
 

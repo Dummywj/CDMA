@@ -33,9 +33,13 @@ cd(workDir);
 assignin('base','cfg',struct());
 delays=[2;7];
 if ~strcmp(caseName,'C'), delays(2)=delays(2)+0.5; end
-cfg=init_syncrake(struct('shaping',true,'pathDelays',delays, ...
+cfg=init_syncrake(struct('shaping',true,'streaming',false,'pathDelays',delays, ...
     'forceIntegerChipTiming',strcmp(caseName,'D-int')));
-if isfield(options,'cfgOverrides'), cfg=init_syncrake(options.cfgOverrides); end
+if isfield(options,'cfgOverrides')
+    legacyOverrides=options.cfgOverrides;
+    if ~isfield(legacyOverrides,'streaming'), legacyOverrides.streaming=false; end
+    cfg=init_syncrake(legacyOverrides);
+end
 load_system(fullfile(workDir,'syncrake.slx'));
 logs=find_system('syncrake','SearchDepth',1,'BlockType','ToWorkspace');
 for k=1:numel(logs)
