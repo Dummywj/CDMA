@@ -15,8 +15,8 @@
   <text x="190" y="174" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">运算位宽 × 次数 × 速率</text>
 
   <rect x="40" y="235" width="300" height="110" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="190" y="277" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">恶化曲线 L_s(b)</text>
-  <text x="190" y="309" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">每阶段每少 1 位多掉多少 dB</text>
+  <text x="190" y="277" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">均匀量化理论噪声模型</text>
+  <text x="190" y="309" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">每少 1 位噪声功率增至 4 倍</text>
 
   <rect x="40" y="370" width="300" height="110" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
   <text x="190" y="412" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">硬约束</text>
@@ -25,8 +25,8 @@
   <rect x="440" y="200" width="300" height="180" rx="14" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
   <text x="590" y="245" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">优化器</text>
   <text x="590" y="280" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">min C(b)</text>
-  <text x="590" y="308" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">s.t. 总损失 ≤ 0.30 dB</text>
-  <text x="590" y="344" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">边际贪心 或 多选背包</text>
+  <text x="590" y="308" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">s.t. 量化损失 ≤ 0.40 dB</text>
+  <text x="590" y="344" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">三种搜索方案</text>
 
   <rect x="840" y="200" width="290" height="180" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
   <text x="985" y="245" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">全链路验证</text>
@@ -47,5 +47,5 @@
   <text x="1165" y="278" text-anchor="middle" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">通过</text>
 
   <path d="M985,380 L985,520 L590,520 L590,384" fill="none" stroke="#b85c38" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#arrowAccent)"/>
-  <text x="787" y="550" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#b85c38">预测与实测偏差大：在当前点附近重测曲线，加入耦合修正项</text>
+  <text x="787" y="550" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#b85c38">理论候选需经全链路 BER 验证</text>
 </svg>
