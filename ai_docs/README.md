@@ -20,6 +20,7 @@
 | [fixed-perf.md](design/fixed-perf.md) | 整数节点、格式/范围精确性证明、strict 与新旧逐节点一致性及性能验收 | Codex |
 | [fixed-parallel.md](design/fixed-parallel.md) | 多进程并行扫描 `fixed_sweep`：分片与种子、续跑、206 批一致性、进程数测速与诊断 | Codex |
 | [quantization-selection.md](design/quantization-selection.md) | 噪声预算下的逐模块位宽筛选、FIR 频响、定点译码接入与配对 BER 验证 | Codex |
+| [refactor-plan.md](design/refactor-plan.md) | 阶段 7 审核发现与重构计划（闭环 AGC、流式接收、硬件友好 FIR、RTL 标定开销函数、整数位搜索） | Claude |
 
 ## Codex 任务说明书（`specs/`）
 
