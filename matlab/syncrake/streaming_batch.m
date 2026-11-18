@@ -12,8 +12,10 @@ sync = sync(1:prefixChips);
 % Keep the Searcher observation window pilot-clean. Sync is already running
 % in the warm-up tail, where it cannot bias the acquisition metric.
 searchChips = cfg.searcherNc*cfg.searcherM;
+searchStartChip = cfg.agcWarmupChips;
+searchEndChip = searchStartChip + searchChips;
 prefixSymbols = cfg.pilotAmplitude + sync;
-prefixSymbols(1:searchChips) = cfg.pilotAmplitude;
+prefixSymbols(1:searchEndChip) = cfg.pilotAmplitude;
 prefixChipsWave = cfg.txScale*prefixSymbols(:).*cfg.pn(mod((0:prefixChips-1)',numel(cfg.pn))+1);
 bits = syncrake_step('TrafficSource',batch*cfg.batchSeconds);
 traffic = syncrake_step('TrafficWalsh', ...
@@ -54,21 +56,36 @@ end
 mf = mfFiltered(cfg.matchFilterGroupDelay+1:end);
 
 % Acquisition consumes only the prefix samples.
-searchInput = mf(1:prefixSamples+cfg.searchMaxDelaySamples);
-[meta,metric] = syncrake_hwsearch(searchInput,cfg);
+searchInput = mf(searchStartChip*osr+1:searchStartChip*osr+searchChips*osr+cfg.searchMaxDelaySamples);
+searchCfg = cfg;
+searchCfg.searcherPnOffset = searchStartChip;
+[meta,metric] = syncrake_hwsearch(searchInput,searchCfg);
 tau = round(real(meta(2:3)));
 if cfg.forceIntegerChipTiming
     tau = round(tau/osr)*osr;
     tau = min(tau,floor(cfg.searchMaxDelaySamples/osr)*osr);
 end
 window = cfg.pilotEstimatorWindow;
-pnIndex = mod((prefixChips-window:prefixChips-1)',numel(cfg.pn))+1;
+if strcmp(cfg.pilotEstimatorRegion,'pilot')
+    estimateEndChip = searchEndChip;
+else
+    estimateEndChip = prefixChips;
+end
+pnIndex = mod((estimateEndChip-window:estimateEndChip-1)',numel(cfg.pn))+1;
 ref = cfg.pilotAmplitude*cfg.pn(pnIndex);
 h = zeros(2,1);
 for k = 1:2
-    first = prefixSamples-window*osr+tau(k)+1;
+    first = estimateEndChip*osr-window*osr+tau(k)+1;
     segment = mf(first:osr:first+(window-1)*osr);
     h(k) = sum(segment.*conj(ref))/sum(abs(ref).^2);
+end
+if isfield(cfg,'hMode') && strcmp(cfg.hMode,'ideal')
+    ref = cfg.pilotAmplitude*cfg.pn;
+    for k = 1:2
+        first = prefixSamples+tau(k)+1;
+        segment = mf(first:osr:first+(cfg.chipsPerBatch-1)*osr);
+        h(k) = sum(segment.*conj(ref))/sum(abs(ref).^2);
+    end
 end
 
 % Rake reads the traffic interval after acquisition.  No traffic samples are

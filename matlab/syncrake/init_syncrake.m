@@ -100,9 +100,18 @@ if ~isfield(cfg,'agcTargetPower'), cfg.agcTargetPower = 1; end
 if ~isfield(cfg,'agcStepDb'), cfg.agcStepDb = 0.5; end
 if ~isfield(cfg,'agcMinGainDb'), cfg.agcMinGainDb = -24; end
 if ~isfield(cfg,'agcMaxGainDb'), cfg.agcMaxGainDb = 24; end
+if ~isfield(cfg,'agcMode'), cfg.agcMode = 'closed'; end
+if ~isfield(cfg,'agcHoldAfterPrefix'), cfg.agcHoldAfterPrefix = true; end
 if ~isfield(cfg,'pilotEstimatorWindow'), cfg.pilotEstimatorWindow = 16384; end
+if ~isfield(cfg,'pilotEstimatorRegion'), cfg.pilotEstimatorRegion = 'pilot'; end
+if ~isfield(cfg,'hMode'), cfg.hMode = 'streaming'; end
 if ~isfield(cfg,'streamingPrefixChips')
-    cfg.streamingPrefixChips = cfg.searcherNc*cfg.searcherM + 4096;
+    cfg.streamingPrefixChips = cfg.searcherNc*cfg.searcherM + 16384 + 4096;
+end
+if ~isfield(cfg,'agcWarmupChips'), cfg.agcWarmupChips = 16384; end
+minimumPrefix = cfg.agcWarmupChips + cfg.searcherNc*cfg.searcherM;
+if ~isfield(overrides,'streamingPrefixChips') && cfg.streamingPrefixChips < minimumPrefix
+    cfg.streamingPrefixChips = minimumPrefix + 4096;
 end
 cfg = fixed_config(cfg);
 assert(isscalar(cfg.shaping) && ismember(cfg.shaping,[false true]), ...
@@ -121,7 +130,14 @@ assert(ismember(cfg.searcherThreshold,[1 2 3 4 6 8 12 16 24 32]));
 assert(isscalar(cfg.streaming) && ismember(cfg.streaming,[false true]));
 assert(isscalar(cfg.txScale) && isfinite(cfg.txScale) && cfg.txScale>0);
 assert(isscalar(cfg.streamingPrefixChips) && cfg.streamingPrefixChips >= cfg.searcherNc*cfg.searcherM);
-assert(isscalar(cfg.pilotEstimatorWindow) && ismember(cfg.pilotEstimatorWindow,2.^(0:20)));
+assert(isscalar(cfg.agcWarmupChips) && cfg.agcWarmupChips >= 0 && ...
+    cfg.streamingPrefixChips >= cfg.agcWarmupChips + cfg.searcherNc*cfg.searcherM);
+assert(isscalar(cfg.pilotEstimatorWindow) && ...
+    ismember(cfg.pilotEstimatorWindow,[2.^(0:20) 98304]));
+assert(ismember(cfg.agcMode,{'closed','frozen'}));
+assert(isscalar(cfg.agcHoldAfterPrefix) && ismember(cfg.agcHoldAfterPrefix,[false true]));
+assert(ismember(cfg.pilotEstimatorRegion,{'pilot','prefixTail'}));
+assert(ismember(cfg.hMode,{'streaming','ideal'}));
 cfg.osr = 1 + 3*double(cfg.shaping);
 cfg.samplesPerChip = cfg.osr;
 cfg.matchFilterTaps = 1;

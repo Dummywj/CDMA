@@ -27,6 +27,8 @@ rows=zeros(numel(ebnoGrid),7);
 batchErrors=zeros(numBatches,numel(ebnoGrid));
 searcherDelays=zeros(2,numBatches,numel(ebnoGrid));
 locks=false(numBatches,numel(ebnoGrid));
+trueDelaysSamples=sort(cfg.pathDelaySamples(:));
+delayErrors=zeros(2,numBatches,numel(ebnoGrid));
 agcConvergence=zeros(numBatches,numel(ebnoGrid));
 agcRipple=zeros(numBatches,numel(ebnoGrid));
 energy=zeros(numBatches,3);
@@ -39,6 +41,7 @@ for p=1:numel(ebnoGrid)
         n=streaming_batch(cfg,b);
         batchErrors(b+1,p)=n.errors;
         searcherDelays(:,b+1,p)=n.decision(2:3);
+        delayErrors(:,b+1,p)=n.decision(2:3)-trueDelaysSamples;
         locks(b+1,p)=n.decision(1)>=0.5;
         agcConvergence(b+1,p)=n.agc.convergenceSamples;
         agcRipple(b+1,p)=n.agc.steadyGainRippleDb;
@@ -53,7 +56,7 @@ for p=1:numel(ebnoGrid)
         'VariableNames',{'EbNo_dB','BitErrors','Bits','BER','SyncLocks','Batches','SyncLockRate'});
     writetable(results,fullfile(resultDir,'ber.csv'));
     save(fullfile(resultDir,'sweep.mat'),'cfg','caseName','numBatches','ebnoGrid', ...
-        'seedIndices','results','batchErrors','searcherDelays','locks', ...
+        'seedIndices','results','batchErrors','searcherDelays','trueDelaysSamples','delayErrors','locks', ...
         'agcConvergence','agcRipple','energy');
     fprintf('%s [%d/%d] Eb/N0=%g BER=%.7g lock=%.3f\n',caseName,p, ...
         numel(ebnoGrid),ebnoGrid(p),rows(p,4),rows(p,7));
