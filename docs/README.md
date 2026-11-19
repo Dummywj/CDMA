@@ -26,6 +26,8 @@
 - [CDMA 无线数据传输项目的实现路线](tutorial/route.md)：从规范冻结、浮点链路到定点、RTL 和硬件验证的基本步骤。
 - [CDMA 链路定点化入门](tutorial/quant.md)：定点化的意义与 Q 格式、链路中哪些模块要定点化、逐层调试与验收方法。
 - [流式 CDMA 链路架构详解](tutorial/stream_link.md)：阶段 7 重构后的 R1 流式浮点与 R2 硬件友好定点架构、前导时间线、闭环 AGC、Searcher、Rake 与基线位宽。
+- [AGC 入门](tutorial/agc.md)：为什么需要 AGC、模拟 VGA → ADC → 数字功率检测的闭环做法、ADC 加载与削峰的折中、CDMA 下 AGC 控制的是总功率。
+- [瑞利衰落信道入门](tutorial/Rayleigh.md)：AWGN、多径与瑞利衰落的关系，多普勒扩展与深衰落，Rake 与交织的分集作用，接收机为什么要持续跟踪。
 
 ## 设计决策
 
@@ -55,6 +57,11 @@
 | `fix-prefix-timeline` 流式接收的前导与业务批次时间线 | fix/07-quant-opt、stream_link |
 | `stream-link-arch` 流式 CDMA 端到端链路架构与基线位宽 | stream_link |
 | `stream-agc-loop` 闭环 AGC 与模拟 VGA / 5 位 ADC 协同工作原理 | stream_link |
+| `agc-loop` AGC 闭环：模拟前端与数字检测控制 | agc |
+| `agc-adc-loading.png` 5 位 ADC 加高斯输入的 SQNR 与回退量（MATLAB 输出） | agc |
+| `rayleigh-multipath` 可分辨径与散射簇、r(t) 模型 | Rayleigh |
+| `rayleigh-envelope.png` 800 MHz 瑞利衰落功率随时间变化（Python 输出） | Rayleigh |
+| `rayleigh-ber.png` BPSK 在 AWGN、瑞利与两径 MRC 下的理论 BER（Python 输出） | Rayleigh |
 
 ## 参考材料
 

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="640" viewBox="0 0 1440 640">
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,1 L11,6 L0,11 Z" fill="#284b63"/>
+    </marker>
+    <marker id="arrow-teal" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,1 L11,6 L0,11 Z" fill="#438a87"/>
+    </marker>
+    <marker id="arrow-amber" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M0,1 L13,7 L0,13 Z" fill="#c58b1c"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="640" fill="#f7f4ee"/>
+  <text x="40" y="48" font-weight="700" font-size="26px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">AGC 闭环：增益在 ADC 之前生效，功率在 ADC 之后测量</text>
+
+  <!-- Domain panels -->
+  <rect x="24" y="84" width="692" height="500" rx="14" fill="#fbf4e4" stroke="#c58b1c" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="44" y="116" font-weight="700" font-size="17px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">模拟前端（连续信号，增益在这里生效）</text>
+  <rect x="724" y="84" width="692" height="500" rx="14" fill="#eef5f4" stroke="#438a87" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="744" y="116" font-weight="700" font-size="17px" font-family='"Noto Sans CJK SC", sans-serif' fill="#2d6461">数字部分（整数码字，检测与控制在这里）</text>
+
+  <!-- Analog / digital boundary -->
+  <line x1="720" y1="76" x2="720" y2="596" stroke="#173042" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="720" y="622" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">模拟 / 数字边界（ADC）</text>
+
+  <!-- Antenna -->
+  <path d="M44,150 L72,150 L58,170 Z" fill="#c58b1c"/>
+  <line x1="58" y1="150" x2="58" y2="210" stroke="#284b63" stroke-width="2"/>
+  <line x1="58" y1="210" x2="98" y2="210" stroke="#284b63" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="58" y="240" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">天线</text>
+
+  <!-- LNA -->
+  <rect x="100" y="170" width="130" height="80" rx="12" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
+  <text x="165" y="204" text-anchor="middle" font-weight="700" font-size="19px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">LNA</text>
+  <text x="165" y="230" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">低噪声放大</text>
+  <line x1="230" y1="210" x2="268" y2="210" stroke="#284b63" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Mixer -->
+  <rect x="270" y="170" width="150" height="80" rx="12" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
+  <text x="345" y="204" text-anchor="middle" font-weight="700" font-size="19px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">混频 / 下变频</text>
+  <text x="345" y="230" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">射频 → 基带 I/Q</text>
+  <line x1="420" y1="210" x2="458" y2="210" stroke="#284b63" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- VGA -->
+  <rect x="460" y="170" width="150" height="80" rx="12" fill="#f3e3bf" stroke="#c58b1c" stroke-width="3.5"/>
+  <text x="535" y="204" text-anchor="middle" font-weight="700" font-size="19px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">VGA</text>
+  <text x="535" y="230" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">可变增益放大</text>
+  <line x1="610" y1="210" x2="648" y2="210" stroke="#284b63" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ADC on the boundary -->
+  <rect x="650" y="170" width="140" height="80" rx="12" fill="#ffffff" stroke="#284b63" stroke-width="2.5"/>
+  <text x="720" y="204" text-anchor="middle" font-weight="700" font-size="19px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">ADC</text>
+  <text x="720" y="230" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">满量程固定</text>
+
+  <!-- Main digital path -->
+  <line x1="790" y1="210" x2="1178" y2="210" stroke="#284b63" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="900" y="198" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">I/Q 码字</text>
+  <rect x="1180" y="170" width="210" height="80" rx="12" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="1285" y="204" text-anchor="middle" font-weight="700" font-size="19px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">数字基带</text>
+  <text x="1285" y="230" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">解扩 · RAKE · 译码</text>
+
+  <!-- Tap to detector -->
+  <circle cx="1100" cy="210" r="5" fill="#438a87"/>
+  <polyline points="1100,210 1100,330 1285,330 1285,398" fill="none" stroke="#438a87" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <!-- Detector -->
+  <rect x="1180" y="400" width="210" height="90" rx="12" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="1285" y="436" text-anchor="middle" font-weight="700" font-size="19px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">功率检测</text>
+  <text x="1285" y="464" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">一块内累加 I²+Q²</text>
+  <line x1="1180" y1="445" x2="1132" y2="445" stroke="#438a87" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <!-- Compare -->
+  <rect x="950" y="400" width="180" height="90" rx="12" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="1040" y="436" text-anchor="middle" font-weight="700" font-size="19px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">门限比较</text>
+  <text x="1040" y="464" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">目标 ± 死区</text>
+  <line x1="950" y1="445" x2="902" y2="445" stroke="#438a87" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="926" y="430" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#2d6461">±1</text>
+
+  <!-- Gain register -->
+  <rect x="750" y="400" width="150" height="90" rx="12" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="825" y="436" text-anchor="middle" font-weight="700" font-size="19px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">增益寄存器</text>
+  <text x="825" y="464" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">累加步数（积分）</text>
+
+  <!-- Feedback to VGA -->
+  <polyline points="750,445 535,445 535,254" fill="none" stroke="#c58b1c" stroke-width="3.5" marker-end="url(#arrow-amber)"/>
+  <text x="640" y="432" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">增益命令（dB 步）</text>
+  <text x="552" y="330" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">反馈：下一块起生效</text>
+
+  <!-- Bottom note -->
+  <text x="44" y="540" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">放大只能在 ADC 之前做：</text>
+  <text x="44" y="564" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">削掉的峰值、量化丢掉的细节，数字侧都补不回来。</text>
+  <text x="744" y="540" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">检测看到的是"已经放大过"的信号，</text>
+  <text x="744" y="564" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">所以叫闭环：测一块 → 调一步 → 再测下一块。</text>
+</svg>
