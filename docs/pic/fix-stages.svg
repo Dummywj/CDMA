@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="400" viewBox="0 0 1400 400">
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#284b63"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1400" height="400" fill="#f7f4ee"/>
+  <text x="40" y="52" font-weight="700" font-size="28px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">重构的六个阶段</text>
+
+  <rect x="40" y="100" width="190" height="150" rx="14" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="135" y="138" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">R1</text>
+  <text x="135" y="170" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">浮点算法流式化</text>
+  <text x="135" y="200" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">新浮点参考</text>
+  <text x="135" y="228" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">闭环 AGC · 前导捕获</text>
+
+  <rect x="265" y="100" width="190" height="150" rx="14" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
+  <text x="360" y="138" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">R2</text>
+  <text x="360" y="170" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">定点模型硬件化</text>
+  <text x="360" y="200" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">常系数 FIR · 基线位宽</text>
+  <text x="360" y="228" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">范围统计</text>
+
+  <rect x="490" y="100" width="190" height="150" rx="14" fill="#ffffff" stroke="#6b7a8f" stroke-width="2"/>
+  <text x="585" y="138" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">R3</text>
+  <text x="585" y="170" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">流式 RTL 重写</text>
+  <text x="585" y="200" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">宏定义位宽</text>
+  <text x="585" y="228" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">逐比特一致</text>
+
+  <rect x="715" y="100" width="190" height="150" rx="14" fill="#ffffff" stroke="#6b7a8f" stroke-width="2"/>
+  <text x="810" y="138" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">R4</text>
+  <text x="810" y="170" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">开销函数标定</text>
+  <text x="810" y="200" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">位宽扫描综合</text>
+  <text x="810" y="228" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">拟合 + 留出验证</text>
+
+  <rect x="940" y="100" width="190" height="150" rx="14" fill="#ffffff" stroke="#6b7a8f" stroke-width="2"/>
+  <text x="1035" y="138" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">R5</text>
+  <text x="1035" y="170" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">三方独立搜索</text>
+  <text x="1035" y="200" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">整数位 + 小数位</text>
+  <text x="1035" y="228" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">映射 RTL · BER 验收</text>
+
+  <rect x="1165" y="100" width="190" height="150" rx="14" fill="#ffffff" stroke="#6b7a8f" stroke-width="2"/>
+  <text x="1260" y="138" text-anchor="middle" font-weight="700" font-size="20px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">R6</text>
+  <text x="1260" y="170" text-anchor="middle" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">结果文档</text>
+  <text x="1260" y="200" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">07-quant-opt</text>
+  <text x="1260" y="228" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">progress</text>
+
+  <line x1="230" y1="175" x2="263" y2="175" stroke="#284b63" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="455" y1="175" x2="488" y2="175" stroke="#284b63" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="680" y1="175" x2="713" y2="175" stroke="#284b63" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="905" y1="175" x2="938" y2="175" stroke="#284b63" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="1130" y1="175" x2="1163" y2="175" stroke="#284b63" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="290" width="26" height="20" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="76" y="306" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">已验收</text>
+  <rect x="160" y="290" width="26" height="20" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
+  <text x="196" y="306" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">进行中</text>
+  <rect x="280" y="290" width="26" height="20" fill="#ffffff" stroke="#6b7a8f" stroke-width="2"/>
+  <text x="316" y="306" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">待开始</text>
+  <text x="40" y="352" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">每个阶段由 Codex worker 执行，Claude 审核证据后才进入下一阶段；不通过则退回修改。</text>
+</svg>

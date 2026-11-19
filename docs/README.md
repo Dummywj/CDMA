@@ -16,6 +16,10 @@
 - [06 定点量化方案](results/06-quantization.md)：各阶段量化方法与单独损失（均 <0.04 dB），全链路累计损失 C/D 约 0.021 / 0.000 dB，定点与浮点 BER 曲线。
 - [07 按硬件开销优化位宽](results/07-quant-opt.md)：定点 RTL 基线逐比特验收；三种独立搜索得到同一最优格式 `[2,2,1,2,3,3,4]`，模型开销 −6.02%、sky130 面积 −28.63%、Vivado DSP 换 LUT；按实际 Tx 能量修正后 BER 损失 C/D −0.059 / 0.157 dB，通过 0.40 dB 验收。
 
+## 阶段 7 重构（进行中）
+
+- [阶段 7 重构：流式架构与位宽优化](fix/07-quant-opt.md)：旧阶段 7 的审核问题、R1～R6 重构计划；R1 流式浮点参考 C 1.867 dB、D 2.212 dB，R2 进行中。
+
 ## 教程
 
 - [CDMA 无线数据传输项目的时代背景](tutorial/background.md)：蜂窝通信的容量压力、模拟与数字通信和多址方式的区别。
@@ -46,6 +50,8 @@
 | `fixed-quantization-ber-overview.png` 定点验收点叠加浮点完整 BER 曲线（MATLAB 输出） | 06-quantization |
 | `fixed-quantization-ber.png` 选定格式与浮点的局部 BER 对照（MATLAB 输出） | 06-quantization |
 | `quant-opt-flow` 位宽自动优化流程 | 07-quant-opt |
+| `fix-stages` 重构六个阶段与状态 | fix/07-quant-opt |
+| `fix-prefix-timeline` 流式接收的前导与业务批次时间线 | fix/07-quant-opt |
 
 ## 参考材料
 

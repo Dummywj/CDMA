@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="440" viewBox="0 0 1400 440">
+  <rect x="0" y="0" width="1400" height="440" fill="#f7f4ee"/>
+  <text x="40" y="52" font-weight="700" font-size="28px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">流式接收的时间线（每批）</text>
+
+  <!-- scale: total 217088 chips over 1320 px (x 40..1360) => 0.006081 px/chip -->
+  <!-- AGC warm-up 16384 -> 99.6 px -->
+  <rect x="40" y="110" width="100" height="90" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
+  <text x="90" y="150" text-anchor="middle" font-weight="700" font-size="17px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">AGC</text>
+  <text x="90" y="176" text-anchor="middle" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">收敛</text>
+
+  <!-- Searcher window 98304 -> 597.8 px -->
+  <rect x="140" y="110" width="598" height="90" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="439" y="146" text-anchor="middle" font-weight="700" font-size="18px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">Searcher 窗口（只发导频）</text>
+  <text x="439" y="176" text-anchor="middle" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">判决两条路径的时延</text>
+
+  <!-- warm-up 4096 -> 24.9 px -->
+  <rect x="738" y="110" width="25" height="90" fill="#dfe3ea" stroke="#6b7a8f" stroke-width="2"/>
+
+  <!-- traffic 98304 -> 597.8 px -->
+  <rect x="763" y="110" width="597" height="90" fill="#f6dcd0" stroke="#b85c38" stroke-width="2"/>
+  <text x="1061" y="146" text-anchor="middle" font-weight="700" font-size="18px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">业务批次</text>
+  <text x="1061" y="176" text-anchor="middle" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">Rake 用固定时延解调，统计误码</text>
+
+  <!-- pilot estimate window: last 65536 of searcher window: 398.5 px ending at 738 -->
+  <rect x="340" y="222" width="398" height="40" rx="6" fill="#ffffff" stroke="#438a87" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="539" y="248" text-anchor="middle" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">导频信道估计：一次累加 65,536 chip</text>
+
+  <!-- chip-count labels -->
+  <text x="90" y="96" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">16,384</text>
+  <text x="439" y="96" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">98,304 chip</text>
+  <text x="750" y="96" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">4,096</text>
+  <text x="1061" y="96" text-anchor="middle" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">98,304 chip</text>
+
+  <!-- brace-like bars -->
+  <line x1="40" y1="300" x2="763" y2="300" stroke="#284b63" stroke-width="3"/>
+  <line x1="40" y1="290" x2="40" y2="310" stroke="#284b63" stroke-width="3"/>
+  <line x1="763" y1="290" x2="763" y2="310" stroke="#284b63" stroke-width="3"/>
+  <text x="401" y="334" text-anchor="middle" font-weight="700" font-size="17px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">前导 118,784 chip：不统计误码</text>
+
+  <line x1="763" y1="300" x2="1360" y2="300" stroke="#b85c38" stroke-width="3"/>
+  <line x1="1360" y1="290" x2="1360" y2="310" stroke="#b85c38" stroke-width="3"/>
+  <text x="1061" y="334" text-anchor="middle" font-weight="700" font-size="17px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">与旧模型相同的业务比特和噪声种子</text>
+
+  <text x="40" y="392" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">信道和噪声在前导与业务批次之间连续；前导结束时 AGC 增益、路径时延和信道估计 h 全部确定，业务批次内保持不变。</text>
+  <text x="40" y="420" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">灰色小段为导频 + 同步预热（4,096 chip）。</text>
+</svg>
