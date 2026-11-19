@@ -1,181 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="750" viewBox="0 0 1400 750">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="700" viewBox="0 0 1400 700">
   <defs>
     <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
       <path d="M0,1 L11,6 L0,11 Z" fill="#284b63"/>
     </marker>
-    <marker id="arrow-amber" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
-      <path d="M0,1 L11,6 L0,11 Z" fill="#c58b1c"/>
-    </marker>
-    <marker id="arrow-teal" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
-      <path d="M0,1 L11,6 L0,11 Z" fill="#438a87"/>
+    <marker id="arrowO" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,1 L11,6 L0,11 Z" fill="#c0612b"/>
     </marker>
   </defs>
+  <rect x="0" y="0" width="1400" height="700" fill="#ffffff"/>
+  <text x="700" y="36" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="24" font-weight="bold" fill="#1d2d3a">流式 CDMA 前向链路：发射机、信道与接收机</text>
 
-  <rect x="0" y="0" width="1400" height="750" fill="#f7f4ee"/>
-  <text x="40" y="44" font-weight="700" font-size="26px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">流式 CDMA 端到端链路架构（R2 硬件友好定点基线）</text>
-  <text x="40" y="72" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">青色为数字基带模块，琥珀色/陶土色为模拟信道与射频前端；框内底行标注基线定点格式 s(W,F) / u(W,F)</text>
+  <!-- Transmitter band -->
+  <rect x="20" y="58" width="1360" height="200" rx="10" fill="#f3f7fa" stroke="#9fb6c8" stroke-width="1.5"/>
+  <text x="38" y="86" font-family="Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#284b63">发射机（基站）</text>
 
-  <!-- ==================== Row 1: Digital Tx ==================== -->
-  <rect x="36" y="92" width="1328" height="132" rx="12" fill="#eef5f5" stroke="#438a87" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="54" y="114" font-weight="700" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">数字发端（Tx）</text>
+  <rect x="40" y="104" width="150" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="115" y="132" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">导频：全 +1</text>
+  <rect x="40" y="158" width="150" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="115" y="186" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">同步：固定模式</text>
+  <rect x="40" y="212" width="150" height="38" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="115" y="237" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">业务比特</text>
 
-  <rect x="54" y="124" width="286" height="86" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="197" y="150" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">三路逻辑信道合成</text>
-  <text x="197" y="174" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">业务(1) + 导频(0.5) + 同步(0.25)</text>
-  <text x="197" y="196" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">txSum: s(4,2) 精确码</text>
+  <rect x="230" y="212" width="170" height="38" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="315" y="237" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">卷积编码 + 交织</text>
+  <line x1="190" y1="231" x2="228" y2="231" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <line x1="340" y1="167" x2="378" y2="167" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="440" y="104" width="130" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="505" y="132" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">× Walsh 0</text>
+  <rect x="440" y="158" width="130" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="505" y="186" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">× Walsh 32</text>
+  <rect x="440" y="212" width="130" height="38" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="505" y="237" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">× Walsh 1</text>
+  <line x1="190" y1="126" x2="438" y2="126" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="190" y1="180" x2="438" y2="180" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="400" y1="231" x2="438" y2="231" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <rect x="380" y="124" width="246" height="86" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="503" y="150" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">PN 扩频（符号翻转）</text>
-  <text x="503" y="174" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">仅翻转 I/Q 符号，无乘法器</text>
-  <text x="503" y="196" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">无舍入，沿用 s(4,2)</text>
+  <circle cx="640" cy="180" r="24" fill="#ffffff" stroke="#284b63" stroke-width="1.8"/>
+  <text x="640" y="188" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="24" fill="#1d2d3a">Σ</text>
+  <line x1="570" y1="126" x2="620" y2="164" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="570" y1="180" x2="614" y2="180" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="570" y1="231" x2="620" y2="196" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="640" y="232" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#5a6b78">每个 chip 都叠加</text>
 
-  <line x1="626" y1="167" x2="664" y2="167" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="700" y="158" width="140" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="770" y="186" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">× 短 PN</text>
+  <line x1="664" y1="180" x2="698" y2="180" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="880" y="158" width="160" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="960" y="186" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">成形 FIR（4× 采样）</text>
+  <line x1="840" y1="180" x2="878" y2="180" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <rect x="666" y="124" width="246" height="86" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="789" y="150" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">4× 过采样（多相）</text>
-  <text x="789" y="174" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">每 chip 插 3 零 → 4.9152 Msps</text>
-  <text x="789" y="196" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">可拆为 4 相 × 12 抽头</text>
+  <!-- Channel -->
+  <rect x="1090" y="120" width="270" height="120" rx="10" fill="#fdf1e8" stroke="#c0612b" stroke-width="1.8"/>
+  <text x="1225" y="150" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#8a3f14">信道</text>
+  <text x="1225" y="178" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">两径：h₁(t)、h₂(t) 瑞利衰落</text>
+  <text x="1225" y="202" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">第二径晚 5 或 5.5 chip</text>
+  <text x="1225" y="226" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">+ 高斯白噪声</text>
+  <line x1="1040" y1="180" x2="1088" y2="180" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <line x1="912" y1="167" x2="950" y2="167" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <!-- Receiver band -->
+  <rect x="20" y="290" width="1360" height="390" rx="10" fill="#f4f8f3" stroke="#a5c0a0" stroke-width="1.5"/>
+  <text x="38" y="318" font-family="Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#3d6b35">接收机（手机）</text>
 
-  <rect x="952" y="124" width="394" height="86" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="1149" y="150" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">Tx 成形 FIR（48 抽头常系数）</text>
-  <text x="1149" y="174" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">11 位系数 s(11,10) 并入 txScale/√2，全精度累加</text>
-  <text x="1149" y="196" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">输出单次舍入 → txFirOut: s(10,8)</text>
+  <line x1="1225" y1="240" x2="1225" y2="350" stroke="#c0612b" stroke-width="1.8"/>
+  <line x1="1225" y1="350" x2="1192" y2="350" stroke="#c0612b" stroke-width="1.8" marker-end="url(#arrowO)"/>
 
-  <!-- Gutter line from Tx FIR to Channel -->
-  <polyline points="1149,210 1149,242 152,242 152,286" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="1070" y="328" width="120" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="1130" y="356" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">模拟 VGA</text>
+  <rect x="920" y="328" width="110" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="975" y="356" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">ADC</text>
+  <line x1="1070" y1="350" x2="1032" y2="350" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="740" y="328" width="140" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="810" y="356" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">匹配 FIR</text>
+  <line x1="920" y1="350" x2="882" y2="350" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <!-- ==================== Row 2: Analog Channel & Frontend + Digital Rx ==================== -->
-  <!-- Analog Zone -->
-  <rect x="36" y="262" width="572" height="148" rx="12" fill="#faf1df" stroke="#c58b1c" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="54" y="284" font-weight="700" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">模拟信道与前端（非数字）</text>
-
-  <rect x="54" y="294" width="196" height="100" rx="10" fill="#f6dcd0" stroke="#b85c38" stroke-width="2"/>
-  <text x="152" y="320" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">两径 AWGN 信道</text>
-  <text x="152" y="344" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">C: 2 / 7 chip</text>
-  <text x="152" y="364" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">D: 2 / 7.5 chip</text>
-  <text x="152" y="384" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">第二径 0.6·exp(j0.35)</text>
-
-  <line x1="250" y1="344" x2="282" y2="344" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-  <rect x="284" y="294" width="144" height="100" rx="10" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
-  <text x="356" y="322" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">模拟 VGA</text>
-  <text x="356" y="346" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">0.5 dB 步进</text>
-  <text x="356" y="366" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">−24 ~ +24 dB</text>
-  <text x="356" y="385" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">位于 ADC 之前</text>
-
-  <line x1="428" y1="344" x2="460" y2="344" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-  <rect x="462" y="294" width="130" height="100" rx="10" fill="#ffffff" stroke="#b85c38" stroke-width="2.5"/>
-  <text x="527" y="322" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">5 位 ADC</text>
-  <text x="527" y="346" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">I/Q 独立</text>
-  <text x="527" y="366" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">s(5,2)</text>
-  <text x="527" y="385" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#b85c38">码字 −16..15</text>
-
-  <!-- Analog/Digital Boundary -->
-  <line x1="616" y1="262" x2="616" y2="540" stroke="#b85c38" stroke-width="2" stroke-dasharray="6 5"/>
-
-  <!-- Digital Rx Zone -->
-  <rect x="642" y="262" width="722" height="278" rx="12" fill="#eef5f5" stroke="#438a87" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="660" y="284" font-weight="700" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">数字收端（Rx）—— 从 ADC 码字开始，前导完成捕获与估计</text>
-
-  <!-- ADC to MF arrow -->
-  <line x1="592" y1="344" x2="658" y2="344" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-  <!-- Matched FIR -->
-  <rect x="660" y="294" width="290" height="100" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="805" y="320" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">匹配 FIR（48 抽头常系数）</text>
-  <text x="805" y="344" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">11 位对称系数 s(11,10)，全精度累加</text>
-  <text x="805" y="364" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">输出单次舍入/饱和</text>
-  <text x="805" y="384" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">mfOut: s(16,8)</text>
-
-  <!-- MF to Searcher -->
-  <line x1="950" y1="344" x2="1002" y2="344" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <!-- AGC loop -->
+  <rect x="930" y="402" width="250" height="40" rx="6" fill="#fff8e6" stroke="#b08a2e" stroke-width="1.5"/>
+  <text x="1055" y="428" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">AGC：每 256 chip 测功率，±0.5 dB</text>
+  <line x1="975" y1="372" x2="975" y2="400" stroke="#b08a2e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="1130" y1="402" x2="1130" y2="374" stroke="#b08a2e" stroke-width="1.6" marker-end="url(#arrow)"/>
 
   <!-- Searcher -->
-  <rect x="1004" y="294" width="342" height="100" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="1175" y="320" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">流式 Searcher（前导 98,304 chip）</text>
-  <text x="1175" y="344" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">49 候选 · 2048 相干 × 48 非相干段</text>
-  <text x="1175" y="364" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">交叉乘判决（无开方/无除法）→ 冻结 τ1, τ2</text>
-  <text x="1175" y="384" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">searchAcc: s(19,8) · searchEnergy: s(24,16)</text>
+  <rect x="560" y="470" width="320" height="64" rx="6" fill="#eef1fb" stroke="#4b5fa8" stroke-width="1.5"/>
+  <text x="720" y="496" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" font-weight="bold" fill="#2c3b7a">Searcher（后台，每 20 ms）</text>
+  <text x="720" y="520" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#1d2d3a">用导频测各时延能量，平均后分配手指</text>
+  <line x1="810" y1="372" x2="810" y2="468" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <!-- Tap from ADC to Digital AGC -->
-  <circle cx="634" cy="344" r="4" fill="#284b63"/>
-  <polyline points="634,344 634,476 658,476" fill="none" stroke="#c58b1c" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <!-- Fingers -->
+  <rect x="440" y="328" width="200" height="110" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="540" y="354" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" font-weight="bold" fill="#1d2d3a">手指 1、手指 2</text>
+  <text x="540" y="380" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#1d2d3a">按各自时延取样</text>
+  <text x="540" y="402" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#1d2d3a">× PN，Walsh 0 → 导频 y</text>
+  <text x="540" y="424" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#1d2d3a">× PN，Walsh 1 → 业务 z</text>
+  <line x1="740" y1="350" x2="642" y2="350" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="560" y1="502" x2="540" y2="502" stroke="#4b5fa8" stroke-width="1.6"/>
+  <line x1="540" y1="502" x2="540" y2="440" stroke="#4b5fa8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="532" y="472" text-anchor="end" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#4b5fa8">时延 τ₁、τ₂</text>
 
-  <!-- Boundary label drawn on top -->
-  <rect x="556" y="424" width="66" height="24" rx="4" fill="#f7f4ee"/>
-  <text x="589" y="441" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#b85c38">模数边界</text>
+  <!-- Pilot filter / MRC / decode -->
+  <rect x="200" y="328" width="200" height="54" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="300" y="352" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">导频滤波 → ĥ₁、ĥ₂</text>
+  <text x="300" y="373" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" fill="#5a6b78">127 符号滑动平均</text>
+  <rect x="200" y="400" width="200" height="54" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="300" y="424" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">业务缓存 63 符号</text>
+  <text x="300" y="445" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" fill="#5a6b78">等滤波窗口对齐</text>
+  <line x1="440" y1="355" x2="402" y2="355" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="440" y1="427" x2="402" y2="427" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <!-- Digital AGC -->
-  <rect x="660" y="424" width="290" height="100" rx="10" fill="#ffffff" stroke="#c58b1c" stroke-width="2"/>
-  <text x="805" y="450" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">数字 AGC 环路</text>
-  <text x="805" y="474" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">1024 采样平方和 · 目标 40 code²</text>
-  <text x="805" y="494" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">整数门限比较 → 0.5 dB 增益指令</text>
-  <text x="805" y="514" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">前导末（第 464 块）冻结</text>
+  <rect x="40" y="370" width="130" height="60" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="105" y="396" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" font-weight="bold" fill="#1d2d3a">MRC</text>
+  <text x="105" y="418" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" fill="#1d2d3a">Re(Σ ĥₖ*·zₖ)</text>
+  <line x1="200" y1="365" x2="172" y2="385" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="200" y1="427" x2="172" y2="415" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <!-- AGC feedback to Analog VGA -->
-  <polyline points="805,524 805,548 356,548 356,396" fill="none" stroke="#c58b1c" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrow-amber)"/>
-  <text x="480" y="541" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">0.5 dB 增益指令（闭环反馈）</text>
+  <rect x="40" y="480" width="130" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="105" y="508" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">解交织</text>
+  <line x1="105" y1="430" x2="105" y2="478" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="40" y="560" width="130" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="105" y="588" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">Viterbi 译码</text>
+  <line x1="105" y1="524" x2="105" y2="558" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="170" y1="582" x2="228" y2="582" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="236" y="588" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">业务比特（每 20 ms 一帧）</text>
 
-  <!-- Tap from MF to Pilot Estimate -->
-  <circle cx="976" cy="344" r="4" fill="#284b63"/>
-  <polyline points="976,344 976,474 1002,474" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-  <!-- Searcher to Pilot Estimate (tau) -->
-  <line x1="1175" y1="394" x2="1175" y2="422" stroke="#438a87" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow-teal)"/>
-  <text x="1216" y="413" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">冻结 τ1, τ2</text>
-
-  <!-- Pilot Estimate -->
-  <rect x="1004" y="424" width="342" height="100" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="1175" y="450" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">导频估计 h（Searcher 窗末 65,536 chip）</text>
-  <text x="1175" y="474" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">一次累加，单次常系数缩放</text>
-  <text x="1175" y="494" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">整数除法器每批算一次 1/|h|² → s(24,14)</text>
-  <text x="1175" y="514" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">pilotH: s(11,8)</text>
-
-  <!-- ==================== Row 3: Traffic Demod & Decode ==================== -->
-  <rect x="36" y="582" width="1328" height="142" rx="12" fill="#eef5f5" stroke="#438a87" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="300" y="604" font-weight="700" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">数字收端（Rx）—— 业务批次（98,304 chip = 4 帧 = 768 业务位），用冻结的增益、τ1/τ2 与 h 直接流式解调</text>
-
-  <!-- MF bus down to Rake -->
-  <polyline points="976,474 976,564 210,564 210,614" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
-  <text x="890" y="558" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">业务段 mfOut</text>
-
-  <!-- Pilot h & tau down to Rake -->
-  <polyline points="1175,524 1175,573 255,573 255,614" fill="none" stroke="#438a87" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow-teal)"/>
-  <text x="1162" y="567" text-anchor="end" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">冻结 τ1, τ2 与 h, 1/|h|²</text>
-
-  <!-- Rake -->
-  <rect x="54" y="616" width="350" height="94" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="229" y="642" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">两径 Rake 合并（MRC）</text>
-  <text x="229" y="666" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">PN 解扩 + Walsh64 平均 → 全精度加权合并</text>
-  <text x="229" y="686" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">乘 1/|h|² 后单次舍入</text>
-  <text x="229" y="704" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">rakeCombine / soft: s(15,8)</text>
-
-  <line x1="404" y1="663" x2="442" y2="663" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-  <!-- Deinterleave -->
-  <rect x="444" y="616" width="210" height="94" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="549" y="644" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">块解交织</text>
-  <text x="549" y="670" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">384 符号/帧 × 4 帧</text>
-  <text x="549" y="694" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">沿用 soft: s(15,8)</text>
-
-  <line x1="654" y1="663" x2="692" y2="663" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-  <!-- Reliability Mapping -->
-  <rect x="694" y="616" width="290" height="94" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="839" y="644" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">可靠度映射</text>
-  <text x="839" y="670" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">clamp(floor(128 − 32×soft), 0, 255)</text>
-  <text x="839" y="694" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">vitReliability: u(8,0)</text>
-
-  <line x1="984" y1="663" x2="1022" y2="663" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-  <!-- Viterbi -->
-  <rect x="1024" y="616" width="322" height="94" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
-  <text x="1185" y="644" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">Viterbi 译码（256 状态）</text>
-  <text x="1185" y="670" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">回溯深度 40 · 减最小值防溢出 → 768 比特</text>
-  <text x="1185" y="694" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">vitPathMetric: u(14,0)</text>
+  <!-- Rate legend -->
+  <text x="560" y="580" font-family="Noto Sans CJK SC, sans-serif" font-size="15" font-weight="bold" fill="#3d6b35">各段的处理节拍</text>
+  <text x="560" y="606" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#1d2d3a">VGA → 匹配 FIR：每个采样（4.9152 MHz）</text>
+  <text x="560" y="630" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#1d2d3a">手指解扩：每个 chip 累加，每 64 chip 出一个符号（19.2 kHz）</text>
+  <text x="560" y="654" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#1d2d3a">导频滤波、MRC：每个符号；解交织与 Viterbi：每 384 个符号（20 ms）</text>
 </svg>

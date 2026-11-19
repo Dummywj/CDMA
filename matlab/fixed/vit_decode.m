@@ -50,46 +50,17 @@ tab = vit_trellis_tables();
 pm = zeros(256,F); valid = false(256,1); valid(1)=true;
 history = false(256,F,N); decoded = zeros(N,F); offsets = (0:F-1)*256;
 ties = zeros(1,F); spread = 0;
-maxMetric = 0;
-% The reference trace keeps the original per-register fx operations.
-fastPath = fixed && ~fx_strict() && ~fx_trace('enabled');
-if fastPath
-    pathLimit = 2^cfg.metricWidth;
-    pathOver = false(2*256*F,N);
-    normSamples = 0;
-end
-pathMetrics = [];
-if fixed && cfg.collectPathMetrics
-    pathMetrics = zeros(2*256*F*N,1);
-end
-pathCount = 0;
 for k = 1:N
     bm = reshape(branch(:,k,:),4,F);
     a = pm(tab.pred(:,1),:); b = pm(tab.pred(:,2),:);
     ba = bm(tab.out(:,1),:); bb = bm(tab.out(:,2),:);
-    va = valid(tab.pred(:,1)); vb = valid(tab.pred(:,2));
-    if ~isempty(pathMetrics)
-        candidates = reshape([a(va,:)+ba(va,:); b(vb,:)+bb(vb,:)],[],1);
-        pathMetrics(pathCount+(1:numel(candidates))) = candidates;
-        pathCount = pathCount+numel(candidates);
-    end
-    if fastPath
-        % Sum of integer operands below 2^40 is exactly represented.
-        a = a+ba;
-        b = b+bb;
-        pathOver(:,k) = [a(:)>=pathLimit; b(:)>=pathLimit];
-        if wrap
-            a = mod(a,pathLimit);
-            b = mod(b,pathLimit);
-        else
-            a = min(a,pathLimit-1);
-            b = min(b,pathLimit-1);
-        end
-    elseif fixed
+    if fixed
+        % Integer operands are below 2^40; their sums are exact doubles.
         a = fx_quant(a+ba,mf,'vit.path'); b = fx_quant(b+bb,mf,'vit.path');
     else
         a = a+ba; b = b+bb;
     end
+    va = valid(tab.pred(:,1)); vb = valid(tab.pred(:,2));
     if fixed && wrap
         delta = mod(b-a+2^(cfg.metricWidth-1),2^cfg.metricWidth)-2^(cfg.metricWidth-1);
         pick = delta<0;
@@ -108,18 +79,14 @@ for k = 1:N
     else
         rank = pm;
     end
-    maxMetric = max(maxMetric,max(abs(rank),[],'all'));
     rank(~valid,:)=inf;
     low = min(rank,[],1);
     [~,rev] = min(flipud(rank),[],1); best = 257-rev;
     spread = max(spread,max(max(rank(valid,:),[],1)-low));
     if ~wrap
         pm(~valid,:)=0;
-        if fastPath
-            % Subtracting the minimum preserves the unsigned register range.
-            pm(valid,:) = pm(valid,:)-low;
-            normSamples = normSamples + nnz(valid)*F;
-        elseif fixed
+        if fixed
+            % Wider subtraction output is unnecessary: low is the minimum.
             pm(valid,:) = fx_quant(pm(valid,:)-low,mf,'vit.normalize');
         else
             pm(valid,:) = pm(valid,:)-low;
@@ -135,22 +102,18 @@ for k = 1:N
         decoded(k-cfg.depth,:) = state>128;
     end
 end
-if fastPath
-    fx_log('record','vit.path',pathOver);
-    if ~wrap, fx_log('zero','vit.normalize',normSamples); end
-end
 state=best;
 for j=N:-1:N-cfg.depth+1
     decoded(j,:) = state>128;
     ix=state+offsets; h=history(:,:,j);
     state=reshape(tab.pred(state,1),1,[])+double(h(ix));
 end
-info = struct('acsTies',ties,'maxSpread',spread,'maxPathMetric',maxMetric,'pathMetrics',pathMetrics(1:pathCount),'config',cfg);
+info = struct('acsTies',ties,'maxSpread',spread,'config',cfg);
 end
 
 function cfg = defaults(cfg)
 d = struct('mode','float','q',4,'scale',2,'shift',0,'input','soft', ...
-    'normalization','minimum','metricWidth',10,'branchWidth',[], 'depth',40,'collectPathMetrics',false);
+    'normalization','minimum','metricWidth',10,'branchWidth',[], 'depth',40);
 names = fieldnames(d);
 for k=1:numel(names)
     if ~isfield(cfg,names{k}), cfg.(names{k})=d.(names{k}); end

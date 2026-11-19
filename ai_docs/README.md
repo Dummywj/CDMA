@@ -22,7 +22,7 @@
 | [quantization-selection.md](design/quantization-selection.md) | 噪声预算下的逐模块位宽筛选、FIR 频响、定点译码接入与配对 BER 验证 | Codex |
 | [refactor-plan.md](design/refactor-plan.md) | 阶段 7 审核发现与重构计划（闭环 AGC、流式接收、硬件友好 FIR、RTL 标定开销函数、整数位搜索） | Claude |
 | [r1-streaming-float.md](design/r1-streaming-float.md) | R1 流式浮点 AGC、Searcher、导频估计、Eb 标定与 C/D BER 参考 | Codex |
-| [r2-fixed-hw.md](design/r2-fixed-hw.md) | R2 流式定点模型、基线格式、R3 黄金向量接口及[复核实验归档](archive/r2-fixed-hw/review2/) | Codex |
+| [link-realism.md](design/link-realism.md) | L1–L2 连续流式浮点链路设计、冒烟证据、导频/重搜调优（默认 `ma_sym L=127`）、AWGN/瑞利 BER&FER 曲线、MRC/Searcher 消融与 AGC 鲁棒性报告 | Gemini |
 
 ## Codex 任务说明书（`specs/`）
 
@@ -42,6 +42,7 @@ Claude 派给 Codex worker 的任务说明，记录当时的需求、约束和�
 | [spec-fx03.md](specs/spec-fx03.md) | 定点集成步骤 0~3 |
 | [spec-fxperf.md](specs/spec-fxperf.md) | 定点库性能优化第 1 步：整数表示与静态精确性检查 |
 | [spec-fxpar.md](specs/spec-fxpar.md) | 定点库性能优化第 2 步：多进程并行扫描（不含缓存与 MEX） |
+| [spec-link-realism.md](specs/spec-link-realism.md) | 删除 R2；连续发射、时变两径瑞利、持续跟踪接收机的流式浮点链路 |
 
 ## 随代码生成的报告（`reports/`）
 
@@ -59,15 +60,3 @@ Codex worker 在 `results/` 下生成的报告。根目录 `results/` 不进 git
 | [量化选型证据](reports/quantization/README.md) | `results/fixed/quantization/` | 单模块预算、软值范围比较、FIR 频谱、边界与累计 BER 验证的精简表；来源：Codex |
 | [rtl-resources.md](reports/rtl-resources.md) | `hardware/results/` | RTL 综合、FPGA 资源估算和 EDA 工具基线；来源：Codex |
 | [rtl-implementation.md](reports/rtl-implementation.md) | `hardware/rtl/`、`hardware/tb/` | 阶段 1 参数化定点 RTL、逐比特 golden 测试与覆盖边界；来源：Codex |
-
-## R2 小型归档（`archive/r2-fixed-hw/`）
-
-| 路径 | 内容 |
-| --- | --- |
-| [ranges/](archive/r2-fixed-hw/ranges/) | C/D、2 dB 单批范围统计 CSV/MAT，作为 R5 统计格式样例 |
-| [acceptance_selected40/](archive/r2-fixed-hw/acceptance_selected40/) | 最终选定格式与 R1 归档的 C/D 各 1000 批逐批 BER、锁定和 clipping 数据 |
-| [acceptance_selected40_summary.mat](archive/r2-fixed-hw/acceptance_selected40_summary.mat) | 最终交点、损失和 bootstrap 95% CI |
-| [ranges100_C/](archive/r2-fixed-hw/ranges100_C/)、[ranges100_D/](archive/r2-fixed-hw/ranges100_D/) | 1.5:0.25:3 dB、每点 100 批的 max-abs、直方图和整数位尾部概率 |
-| [review2/](archive/r2-fixed-hw/review2/) | R2 review #2 的交叉配置、300/1000 批配对验收、ADC/AGC 区域统计、倒数一致性与最终范围归档 |
-| [saturation100_C/](archive/r2-fixed-hw/saturation100_C/)、[saturation100_D/](archive/r2-fixed-hw/saturation100_D/) | 100 批/点的逐节点饱和计数 |
-| [stage_losses/](archive/r2-fixed-hw/stage_losses/) | 20 批单阶段格式收窄对照 |

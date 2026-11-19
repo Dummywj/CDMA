@@ -1,9 +1,5 @@
 function nodes = streaming_batch(cfg,batch)
 % Process one prefix plus one traffic batch with causal receiver state.
-if isfield(cfg,'fixedHw') && cfg.fixedHw
-    nodes=fixed_streaming_batch(cfg,batch);
-    return
-end
 assignin('base','cfg',cfg);
 osr = cfg.samplesPerChip;
 prefixChips = cfg.streamingPrefixChips;

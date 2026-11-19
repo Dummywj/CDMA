@@ -16,16 +16,18 @@
 - [06 定点量化方案](results/06-quantization.md)：各阶段量化方法与单独损失（均 <0.04 dB），全链路累计损失 C/D 约 0.021 / 0.000 dB，定点与浮点 BER 曲线。
 - [07 按硬件开销优化位宽](results/07-quant-opt.md)：定点 RTL 基线逐比特验收；三种独立搜索得到同一最优格式 `[2,2,1,2,3,3,4]`，模型开销 −6.02%、sky130 面积 −28.63%、Vivado DSP 换 LUT；按实际 Tx 能量修正后 BER 损失 C/D −0.059 / 0.157 dB，通过 0.40 dB 验收。
 
-## 阶段 7 重构（进行中）
+- [08 贴近真实系统的流式链路](results/08-link-realism.md)：连续发射、持续跟踪的接收机，单径 AWGN 与时变两径瑞利；AWGN 3.30 dB，瑞利跟踪损失 0.35～0.94 dB；MRC 归一化、Searcher 重搜、AGC 冻结的对照实验。
 
-- [阶段 7 重构：流式架构与位宽优化](fix/07-quant-opt.md)：旧阶段 7 的审核问题、R1～R6 重构计划；R1 流式浮点参考 C 1.867 dB、D 2.212 dB，R2 定点基线损失 C −0.012 dB、D +0.039 dB（已通过审核，待用户确认）。
+## 阶段 7 重构（已改方向）
+
+- [阶段 7 重构：流式架构与位宽优化](fix/07-quant-opt.md)：旧阶段 7 的审核问题和 R1～R6 计划。R1 已完成；R2 已删除，方向改为先做阶段 8 的贴近真实系统链路。
 
 ## 教程
 
 - [CDMA 无线数据传输项目的时代背景](tutorial/background.md)：蜂窝通信的容量压力、模拟与数字通信和多址方式的区别。
 - [CDMA 无线数据传输项目的实现路线](tutorial/route.md)：从规范冻结、浮点链路到定点、RTL 和硬件验证的基本步骤。
 - [CDMA 链路定点化入门](tutorial/quant.md)：定点化的意义与 Q 格式、链路中哪些模块要定点化、逐层调试与验收方法。
-- [流式 CDMA 链路架构详解](tutorial/stream-link.md)：阶段 7 重构后的 R1 流式浮点与 R2 硬件友好定点架构、前导时间线、闭环 AGC、Searcher、Rake 与基线位宽。
+- [流式 CDMA 链路入门](tutorial/stream-link.md)：从零讲流式实现：三路信道连续发射、两径衰落信道，接收端 AGC、后台 Searcher、导频滤波、MRC、解交织译码的节拍与状态。
 - [AGC 入门](tutorial/agc.md)：为什么需要 AGC、模拟 VGA → ADC → 数字功率检测的闭环做法、ADC 加载与削峰的折中、CDMA 下 AGC 控制的是总功率。
 - [瑞利衰落信道入门](tutorial/Rayleigh.md)：AWGN、多径与瑞利衰落的关系，多普勒扩展与深衰落，Rake 与交织的分集作用，接收机为什么要持续跟踪。
 
@@ -54,14 +56,16 @@
 | `fixed-quantization-ber.png` 选定格式与浮点的局部 BER 对照（MATLAB 输出） | 06-quantization |
 | `quant-opt-flow` 位宽自动优化流程 | 07-quant-opt |
 | `fix-stages` 重构六个阶段与状态 | fix/07-quant-opt |
-| `fix-prefix-timeline` 流式接收的前导与业务批次时间线 | fix/07-quant-opt、stream-link |
-| `stream-link-arch` 流式 CDMA 端到端链路架构与基线位宽 | stream-link |
-| `stream-agc-loop` 闭环 AGC 与模拟 VGA / 5 位 ADC 协同工作原理 | stream-link |
+| `fix-prefix-timeline` 流式接收的前导与业务批次时间线（旧 R1 结构） | fix/07-quant-opt |
+| `stream-link-arch` 流式 CDMA 前向链路：发射机、信道与接收机 | stream-link |
 | `agc-loop` AGC 闭环：模拟前端与数字检测控制 | agc |
 | `agc-adc-loading.png` 5 位 ADC 加高斯输入的 SQNR 与回退量（MATLAB 输出） | agc |
 | `rayleigh-multipath` 可分辨径与散射簇、r(t) 模型 | Rayleigh |
 | `rayleigh-envelope.png` 800 MHz 瑞利衰落功率随时间变化（Python 输出） | Rayleigh |
 | `rayleigh-ber.png` BPSK 在 AWGN、瑞利与两径 MRC 下的理论 BER（Python 输出） | Rayleigh |
+| `link-pilot-filter.png` 导频滤波长度与跟踪损失（MATLAB 输出） | 08-link-realism |
+| `link-awgn-ber.png` 新链路单径 AWGN 的 BER/FER（MATLAB 输出） | 08-link-realism |
+| `link-rayleigh-ber.png` 新链路两径瑞利的 BER（MATLAB 输出） | 08-link-realism |
 
 ## 参考材料
 
