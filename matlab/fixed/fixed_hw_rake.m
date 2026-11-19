@@ -18,17 +18,23 @@ for k = 1:2
     z(:,k) = double(a).';
 end
 zfx = fx_node(z,g.rakeCombine,'rake.symbol');
-weighted = fx_cmul(zfx,conj(hfx.'),g.rakeCombine,'rake.weighted');
-combined = fx_acc(weighted,g.rakeCombine,'rake.combine',2,'fast');
-% The reciprocal channel-energy is computed once per pilot block.  It is a
-% constant multiplier for all traffic samples, so no per-sample divider is
-% present in the streaming path.
-den = sum(abs(double(hfx)).^2);
-invDen = fx_node(1/max(den,eps),fx_fmt(24,14),'rake.invEnergy');
+productFmt = g.rakeCombine;
+sumFmt = g.rakeCombine;
+if cfg.hw.rakeFullPrecision
+    % Keep the two weighted products on their joint grid until after gain correction.
+    w = cfg.hw.internalWidths;
+    productFmt = fx_fmt(w.rakeProduct.W,w.rakeProduct.F);
+    sumFmt = fx_fmt(w.rakeProductSum.W,w.rakeProductSum.F);
+end
+weighted = fx_cmul(zfx,conj(hfx.'),productFmt,'rake.weighted');
+combined = fx_acc(weighted,sumFmt,'rake.combine',2,'fast');
+% The reciprocal is calculated once per batch from the quantized pilot.
+[invDen,denInt] = fixed_hw_reciprocal(hfx);
 normalised = fx_mul(real(combined),invDen,g.rakeCombine,'rake.normalise');
 soft = double(fx_node(normalised,g.soft,'soft.out'));
 if nargout > 1
-    debug = struct('z',z,'combined',double(combined),'den',den, ...
+    debug = struct('z',z,'combined',double(combined),'denInt',denInt, ...
+        'den',double(denInt)*2^(-2*g.pilotH.F),'invQ',invDen.q, ...
         'normalised',double(normalised));
 end
 end

@@ -22,7 +22,7 @@
 | [quantization-selection.md](design/quantization-selection.md) | 噪声预算下的逐模块位宽筛选、FIR 频响、定点译码接入与配对 BER 验证 | Codex |
 | [refactor-plan.md](design/refactor-plan.md) | 阶段 7 审核发现与重构计划（闭环 AGC、流式接收、硬件友好 FIR、RTL 标定开销函数、整数位搜索） | Claude |
 | [r1-streaming-float.md](design/r1-streaming-float.md) | R1 流式浮点 AGC、Searcher、导频估计、Eb 标定与 C/D BER 参考 | Codex |
-| [r2-fixed-hw.md](design/r2-fixed-hw.md) | R2 硬件友好流式定点模型、基线格式、范围统计与 R3 黄金向量接口 | Codex |
+| [r2-fixed-hw.md](design/r2-fixed-hw.md) | R2 流式定点模型、基线格式、R3 黄金向量接口及[复核实验归档](archive/r2-fixed-hw/review2/) | Codex |
 
 ## Codex 任务说明书（`specs/`）
 
@@ -68,5 +68,6 @@ Codex worker 在 `results/` 下生成的报告。根目录 `results/` 不进 git
 | [acceptance_selected40/](archive/r2-fixed-hw/acceptance_selected40/) | 最终选定格式与 R1 归档的 C/D 各 1000 批逐批 BER、锁定和 clipping 数据 |
 | [acceptance_selected40_summary.mat](archive/r2-fixed-hw/acceptance_selected40_summary.mat) | 最终交点、损失和 bootstrap 95% CI |
 | [ranges100_C/](archive/r2-fixed-hw/ranges100_C/)、[ranges100_D/](archive/r2-fixed-hw/ranges100_D/) | 1.5:0.25:3 dB、每点 100 批的 max-abs、直方图和整数位尾部概率 |
+| [review2/](archive/r2-fixed-hw/review2/) | R2 review #2 的交叉配置、300/1000 批配对验收、ADC/AGC 区域统计、倒数一致性与最终范围归档 |
 | [saturation100_C/](archive/r2-fixed-hw/saturation100_C/)、[saturation100_D/](archive/r2-fixed-hw/saturation100_D/) | 100 批/点的逐节点饱和计数 |
 | [stage_losses/](archive/r2-fixed-hw/stage_losses/) | 20 批单阶段格式收窄对照 |

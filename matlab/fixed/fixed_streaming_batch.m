@@ -1,13 +1,22 @@
-function nodes = fixed_streaming_batch(cfg,batch,decode)
+function nodes = fixed_streaming_batch(cfg,batch,decode,adcBypass,reference,changedGroup)
 %FIXED_STREAMING_BATCH Hardware-friendly fixed-point R1 streaming link.
 % The channel and AWGN remain floating-point test fixtures. Every modeled
 % transmitter, ADC, receiver, detector, combiner, and decoder boundary is
 % quantized on an explicit integer grid.
 if nargin < 3, decode = true; end
-addpath(fileparts(mfilename('fullpath')));
-assignin('base','cfg',cfg);
+if nargin < 4, adcBypass = false; end
+if nargin < 5, reference=[]; end
+if nargin < 6, changedGroup=''; end
 cfg = fixed_hw_prepare(cfg);
 assignin('base','cfg',cfg);
+if ~isempty(reference)
+    if strcmp(changedGroup,'mfOut')
+        mfAll=fixed_hw_fir(reference.adc,cfg,'mf');
+        reference.mf=mfAll(cfg.matchFilterGroupDelay+1:end);
+    end
+    nodes=receive(reference,cfg,decode,changedGroup);
+    return
+end
 g = cfg.hw.groups;
 osr = cfg.samplesPerChip;
 prefixChips = cfg.streamingPrefixChips;
@@ -38,7 +47,7 @@ chipq = complex(sumfx.q.*real(pnSign),sumfx.q.*imag(pnSign));
 txChips = double(fx_value(chipq,g.txSum));
 stuffed = zeros(numel(txChips)*osr + cfg.matchFilterGroupDelay,1);
 stuffed(1:osr:numel(txChips)*osr) = txChips;
-tx = fixed_hw_fir(stuffed,cfg,'tx.fir');
+tx = fixed_hw_fir(stuffed,cfg,'tx.fir',osr);
 
 maxDelay = cfg.searchMaxDelaySamples;
 channel = zeros(numel(tx)+maxDelay,1);
@@ -54,12 +63,42 @@ if cfg.noiseEnabled
         randn(stream,numel(channel),1));
 end
 [adc,agc]=fixed_streaming_agc(channel,cfg);
-mfAll=fixed_hw_fir(adc,cfg,'mf');
+if adcBypass
+    % Diagnostic reference with the same VGA command and MF coefficients.
+    analog=10.^(agc.gainDb/20).*channel;
+    mfAll=fx_quant(filter(double(cfg.hw.mfCoefficients),1,analog),g.mfOut,'mf.out');
+else
+    mfAll=fixed_hw_fir(adc,cfg,'mf');
+end
 mf=mfAll(cfg.matchFilterGroupDelay+1:end);
 
+nodes=struct('bits',bits,'txSum',double(sumfx),'txChips',txChips,'txChipsQ',chipq,'txFIR',tx, ...
+    'txFirCoefficients',double(cfg.hw.txFirCoefficients),'channel',channel, ...
+    'vgaGainCommand',agc.gainCommand,'adcCodes',agc.adcCodes,'adc',adc, ...
+    'agc',agc,'mf',mf,'txEnergy',mean(abs(cfg.txScale*batchSymbols(:).*cfg.pn).^2), ...
+    'trafficEnergy',mean(abs(cfg.txScale*traffic(:).*cfg.pn).^2), ...
+    'compositeEnergy',mean(abs(cfg.txScale*batchSymbols(:).*cfg.pn).^2), ...
+    'prefixChips',prefixChips);
+nodes=receive(nodes,cfg,decode,'');
+end
+
+function nodes=receive(nodes,cfg,decode,changedGroup)
+% An isolation replay can reuse upstream stages whose format is unchanged.
+g=cfg.hw.groups;
+mf=nodes.mf;
+osr=cfg.samplesPerChip;
+searchChips=cfg.searcherNc*cfg.searcherM;
+searchStartChip=cfg.agcWarmupChips;
+searchEndChip=searchStartChip+searchChips;
 searchInput=mf(searchStartChip*osr+1:searchStartChip*osr+searchChips*osr+cfg.searchMaxDelaySamples);
 searchCfg=cfg; searchCfg.searcherPnOffset=searchStartChip;
-[meta,metric,searchTrace]=syncrake_hwsearch(searchInput,searchCfg);
+if ismember(changedGroup,{'pilotH','rakeCombine','soft'})
+    meta=nodes.decision;
+    metric=nodes.metric;
+    searchTrace=struct('coherent',nodes.rangeGroups.searchAcc);
+else
+    [meta,metric,searchTrace]=syncrake_hwsearch(searchInput,searchCfg);
+end
 tau=round(real(meta(2:3)));
 if cfg.forceIntegerChipTiming
     tau=round(tau/osr)*osr;
@@ -73,47 +112,55 @@ window=cfg.hw.pilotWindow;
 endChip=searchEndChip;
 pnIndex=mod((endChip-window:endChip-1)',numel(cfg.pn))+1;
 h=zeros(2,1);
-for k=1:2
-    first=endChip*osr-window*osr+tau(k)+1;
-    seg=mf(first:osr:first+(window-1)*osr);
-    p=fx_cmul(fx_node(seg,g.mfOut,['pilot.input' num2str(k)]), ...
-        fx_node(conj(cfg.pn(pnIndex)),fx_fmt(11,10),'pilot.pn'), ...
-        g.mfOut,['pilot.product' num2str(k)]);
-    a=fx_acc(p,fx_fmt(18+g.mfOut.F,g.mfOut.F),'pilot.acc',1,'fast');
-    c=fx_node(1/(window*cfg.pilotAmplitude),fx_fmt(24,22),'pilot.coef');
-    h(k)=double(fx_mul(a,c,g.pilotH,['pilot.h' num2str(k)]));
+if ismember(changedGroup,{'rakeCombine','soft'})
+    h=nodes.h;
+else
+    for k=1:2
+        first=endChip*osr-window*osr+tau(k)+1;
+        seg=mf(first:osr:first+(window-1)*osr);
+        p=fx_cmul(fx_node(seg,g.mfOut,['pilot.input' num2str(k)]), ...
+            fx_node(conj(cfg.pn(pnIndex)),fx_fmt(11,10),'pilot.pn'), ...
+            g.mfOut,['pilot.product' num2str(k)]);
+        accFmt=cfg.hw.internalWidths.pilotAccumulator;
+        a=fx_acc(p,fx_fmt(accFmt.W,accFmt.F),'pilot.acc',1,'fast');
+        pilotCoef=fx_node(1/(window*cfg.pilotAmplitude),fx_fmt(24,22),'pilot.coef');
+        h(k)=double(fx_mul(a,pilotCoef,g.pilotH,['pilot.h' num2str(k)]));
+    end
 end
 
-if meta(1)<0.5 || sum(abs(h).^2)<eps
+if meta(1)<0.5 || ~any(h)
     soft=zeros(1536,1);
+    rake=struct('normalised',soft,'denInt',uint64(0),'invQ',0);
 else
-    soft=fixed_hw_rake(mf,meta,h,cfg);
+    [soft,rake]=fixed_hw_rake(mf,meta,h,cfg);
 end
 decoded=[];
-vitInfo=struct('maxPathMetric',0);
-deinterleaved=soft;
+vitInfo=struct('maxPathMetric',0,'pathMetrics',[]);
+data=reshape(soft,384,4); restored=zeros(size(data));
+restored(cfg.trafficPermutation,:)=data;
+deinterleaved=restored(:);
 if decode
-    data=reshape(soft,384,4); restored=zeros(size(data));
-    restored(cfg.trafficPermutation,:)=data;
-    deinterleaved=restored(:);
     [decoded,vitInfo]=vit_decode(reshape(deinterleaved,384,4),cfg.viterbi);
     decoded=decoded(:);
 end
 
-nodes=struct('bits',bits,'txSum',double(sumfx),'txChips',txChips,'txChipsQ',chipq,'txFIR',tx, ...
-    'txFirCoefficients',double(cfg.hw.txFirCoefficients),'channel',channel, ...
-    'vgaGainCommand',agc.gainCommand,'adcCodes',agc.adcCodes,'adc',adc, ...
-    'agc',agc,'mf',mf,'decision',meta,'metric',metric,'h',h, ...
-    'rakeSoft',soft,'soft',soft,'deinterleavedSoft',deinterleaved, ...
-    'decoded',decoded,'errors',ternary_errors(decoded,bits,decode), ...
-    'txEnergy',mean(abs(cfg.txScale*batchSymbols(:).*cfg.pn).^2), ...
-    'trafficEnergy',mean(abs(cfg.txScale*traffic(:).*cfg.pn).^2), ...
-    'compositeEnergy',mean(abs(cfg.txScale*batchSymbols(:).*cfg.pn).^2), ...
-    'prefixChips',prefixChips,'saturationCounts',fx_report());
-nodes.rangeGroups=struct('txSum',double(sumfx),'txFirOut',tx,'adcCode',agc.adcCodes,'mfOut',mf, ...
-    'searchAcc',searchTrace.coherent,'searchEnergy',metric,'pilotH',h,'rakeCombine',soft, ...
-    'soft',soft,'vitReliability',round(127.5-32*soft), ...
-    'vitPathMetric',vitInfo.maxPathMetric);
+nodes.decision=meta;
+nodes.metric=metric;
+nodes.h=h;
+nodes.rakeSoft=soft;
+nodes.rakeDenInt=rake.denInt;
+nodes.rakeInvQ=rake.invQ;
+nodes.soft=soft;
+nodes.deinterleavedSoft=deinterleaved;
+nodes.decoded=decoded;
+nodes.errors=ternary_errors(decoded,nodes.bits,decode);
+nodes.saturationCounts=fx_report();
+nodes.rangeGroups=struct('txSum',nodes.txSum,'txFirOut',nodes.txFIR, ...
+    'adcCode',nodes.adcCodes,'mfOut',mf,'searchAcc',searchTrace.coherent, ...
+    'searchEnergy',metric*2^-22,'pilotH',h,'rakeCombine',rake.normalised, ...
+    'soft',soft,'vitReliability',floor((2^cfg.viterbi.q-1)/2-cfg.viterbi.scale*soft+0.5), ...
+    'vitPathMetric',vitInfo.pathMetrics);
+if isempty(vitInfo.pathMetrics), nodes.rangeGroups.vitPathMetric=vitInfo.maxPathMetric; end
 end
 
 function e = ternary_errors(decoded,bits,decode)
@@ -133,8 +180,12 @@ cfg.fx.coef=fx_fmt(11,10);
 cfg.fx.acc=cfg.hw.groups.searchAcc;
 cfg.fx.energy=cfg.hw.groups.searchEnergy;
 cfg.fx.soft=cfg.hw.groups.soft;
-cfg.viterbi=struct('mode','fixed','q',8,'scale',32,'shift',0, ...
-    'input','soft','normalization','minimum','metricWidth',14, ...
-    'branchWidth',9,'depth',40);
+q=cfg.hw.groups.vitReliability.W;
+cfg.viterbi=struct('mode','fixed','q',q,'scale',cfg.hw.viterbiScale,'shift',0, ...
+    'input','soft','normalization','minimum','metricWidth',cfg.hw.groups.vitPathMetric.W, ...
+    'branchWidth',q+1,'depth',40);
+if isfield(cfg.hw,'collectPathMetrics')
+    cfg.viterbi.collectPathMetrics=cfg.hw.collectPathMetrics;
+end
 if cfg.hw.strict, fx_strict(true); else, fx_strict(false); end
 end
