@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="510" viewBox="0 0 1400 510">
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,1 L11,6 L0,11 Z" fill="#284b63"/>
+    </marker>
+    <marker id="arrow-amber" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,1 L11,6 L0,11 Z" fill="#c58b1c"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="510" fill="#f7f4ee"/>
+  <text x="40" y="46" font-weight="700" font-size="26px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">闭环 AGC 与模拟 VGA / 5 位 ADC 协同工作原理</text>
+  <text x="40" y="74" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">模拟 VGA 置于 ADC 之前；数字环路仅统计 5 位整数码字平方和，按预计算整数门限以 0.5 dB 步进调节增益</text>
+
+  <!-- Analog Frontend Box -->
+  <rect x="36" y="102" width="548" height="140" rx="12" fill="#faf1df" stroke="#c58b1c" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="54" y="124" font-weight="700" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">模拟前端（VGA + ADC）</text>
+
+  <!-- Channel Input -->
+  <text x="100" y="176" text-anchor="middle" font-weight="700" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">两径 AWGN</text>
+  <text x="100" y="196" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">连续复基带</text>
+  <line x1="146" y1="182" x2="180" y2="182" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Analog VGA -->
+  <rect x="182" y="134" width="174" height="96" rx="10" fill="#f3e3bf" stroke="#c58b1c" stroke-width="2"/>
+  <text x="269" y="160" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">模拟 VGA</text>
+  <text x="269" y="184" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">G = 0.5 × cmd dB</text>
+  <text x="269" y="204" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">范围 −24 ~ +24 dB</text>
+  <text x="269" y="222" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">块内增益恒定</text>
+
+  <line x1="356" y1="182" x2="394" y2="182" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 5-bit ADC -->
+  <rect x="396" y="134" width="172" height="96" rx="10" fill="#ffffff" stroke="#b85c38" stroke-width="2.5"/>
+  <text x="482" y="160" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">5 位 ADC</text>
+  <text x="482" y="184" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">I/Q 独立 s(5,2)</text>
+  <text x="482" y="204" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">整数码 −16 ~ +15</text>
+  <text x="482" y="222" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#b85c38">半步进舍入 + 饱和</text>
+
+  <!-- ADC output arrow to MF -->
+  <line x1="568" y1="182" x2="730" y2="182" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="732" y="148" width="144" height="68" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="804" y="178" text-anchor="middle" font-weight="700" font-size="15px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">送往匹配 FIR</text>
+  <text x="804" y="200" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">数字收端主通路</text>
+
+  <!-- Digital AGC Loop Box -->
+  <rect x="150" y="284" width="726" height="192" rx="12" fill="#eef5f5" stroke="#438a87" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="396" y="308" font-weight="700" font-size="14px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">数字 AGC 环路（无除法、无对数、无大缓存）</text>
+
+  <!-- Tap from ADC output down to Power Detector -->
+  <circle cx="640" cy="182" r="4.5" fill="#284b63"/>
+  <polyline points="640,182 640,260 756,260 756,324" fill="none" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="706" y="252" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">ADC 整数码 I_q, Q_q</text>
+
+  <!-- Power Detector -->
+  <rect x="652" y="326" width="208" height="114" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="756" y="354" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">块功率检测</text>
+  <text x="756" y="380" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">块长 n = 1,024 采样</text>
+  <text x="756" y="402" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">P = Σ(I_q² + Q_q²)</text>
+  <text x="756" y="424" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">（256 chip/块，纯整数累加）</text>
+
+  <line x1="652" y1="383" x2="612" y2="383" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Integer Comparator -->
+  <rect x="396" y="326" width="214" height="114" rx="10" fill="#e4f0f0" stroke="#438a87" stroke-width="2"/>
+  <text x="503" y="354" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">整数门限比较器</text>
+  <text x="503" y="380" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">P &gt; 45,957 → cmd − 1</text>
+  <text x="503" y="402" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">P &lt; 36,506 → cmd + 1</text>
+  <text x="503" y="424" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">目标 40 code² ± 0.5 dB 死区</text>
+
+  <line x1="396" y1="383" x2="356" y2="383" stroke="#284b63" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Gain Command Register -->
+  <rect x="168" y="326" width="186" height="114" rx="10" fill="#ffffff" stroke="#c58b1c" stroke-width="2"/>
+  <text x="261" y="354" text-anchor="middle" font-weight="700" font-size="16px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">增益指令寄存器</text>
+  <text x="261" y="380" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">cmd ∈ [−48, +48]</text>
+  <text x="261" y="402" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">初值 0，约 9,900 chip 收敛</text>
+  <text x="261" y="424" text-anchor="middle" font-size="12px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">前导末（第 464 块）冻结</text>
+
+  <!-- Feedback arrow from Gain Register up to Analog VGA -->
+  <line x1="269" y1="326" x2="269" y2="232" stroke="#c58b1c" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-amber)"/>
+  <rect x="276" y="253" width="128" height="22" rx="4" fill="#f7f4ee"/>
+  <text x="282" y="269" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#8a5a00">0.5 dB 增益指令</text>
+
+  <!-- Right Panel: Why Target = 40 code^2 -->
+  <rect x="908" y="102" width="456" height="374" rx="12" fill="#ffffff" stroke="#6b7a8f" stroke-width="2"/>
+  <text x="932" y="138" font-weight="700" font-size="18px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">为什么目标功率选 40 code²？</text>
+  <text x="932" y="164" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">在 5 位 ADC 的量化精度（SQNR）与饱和余量之间折中：</text>
+
+  <!-- Table Header -->
+  <rect x="928" y="182" width="416" height="32" rx="4" fill="#dfe3ea"/>
+  <text x="978" y="203" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">目标(code²)</text>
+  <text x="1074" y="203" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">业务 SQNR</text>
+  <text x="1178" y="203" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">业务饱和率</text>
+  <text x="1288" y="203" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">特点</text>
+
+  <!-- Row 16 -->
+  <text x="978" y="240" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">16</text>
+  <text x="1074" y="240" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">19.7 dB</text>
+  <text x="1178" y="240" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">0.000002%</text>
+  <text x="1288" y="240" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">幅度偏小</text>
+  <line x1="928" y1="252" x2="1344" y2="252" stroke="#e5e8ec" stroke-width="1"/>
+
+  <!-- Row 32 -->
+  <text x="978" y="276" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">32</text>
+  <text x="1074" y="276" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">22.7 dB</text>
+  <text x="1178" y="276" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">0.006%</text>
+  <text x="1288" y="276" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">精度略低</text>
+  <line x1="928" y1="288" x2="1344" y2="288" stroke="#e5e8ec" stroke-width="1"/>
+
+  <!-- Row 40 (highlighted) -->
+  <rect x="928" y="290" width="416" height="34" rx="4" fill="#e4f0f0" stroke="#438a87" stroke-width="1.5"/>
+  <text x="978" y="312" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">40（选用）</text>
+  <text x="1074" y="312" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">23.7 dB</text>
+  <text x="1178" y="312" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#173042">0.034%</text>
+  <text x="1288" y="312" text-anchor="middle" font-weight="700" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#284b63">最佳折中</text>
+
+  <!-- Row 64 -->
+  <text x="978" y="348" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">64</text>
+  <text x="1074" y="348" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">24.4 dB</text>
+  <text x="1178" y="348" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#b85c38">0.453%</text>
+  <text x="1288" y="348" text-anchor="middle" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#b85c38">饱和增 13×</text>
+  <line x1="928" y1="362" x2="1344" y2="362" stroke="#e5e8ec" stroke-width="1"/>
+
+  <!-- Callout Bullets -->
+  <text x="932" y="392" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">• 40 code² 对应 I/Q 各约 20 code²，实测 SQNR 23.7 dB</text>
+  <text x="944" y="414" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">与均匀量化理论 10·lg(12×19.7) = 23.74 dB 吻合。</text>
+  <text x="932" y="438" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">• 暖机段（前 16,384 chip）因初值 0 dB 有 ~7.2% 短暂</text>
+  <text x="944" y="460" font-size="13px" font-family='"Noto Sans CJK SC", sans-serif' fill="#3f525d">饱和；收敛后进入 Searcher/业务段即降至 0.034%。</text>
+</svg>

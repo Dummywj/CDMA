@@ -25,6 +25,7 @@
 - [CDMA 无线数据传输项目的时代背景](tutorial/background.md)：蜂窝通信的容量压力、模拟与数字通信和多址方式的区别。
 - [CDMA 无线数据传输项目的实现路线](tutorial/route.md)：从规范冻结、浮点链路到定点、RTL 和硬件验证的基本步骤。
 - [CDMA 链路定点化入门](tutorial/quant.md)：定点化的意义与 Q 格式、链路中哪些模块要定点化、逐层调试与验收方法。
+- [流式 CDMA 链路架构详解](tutorial/stream_link.md)：阶段 7 重构后的 R1 流式浮点与 R2 硬件友好定点架构、前导时间线、闭环 AGC、Searcher、Rake 与基线位宽。
 
 ## 设计决策
 
@@ -51,7 +52,9 @@
 | `fixed-quantization-ber.png` 选定格式与浮点的局部 BER 对照（MATLAB 输出） | 06-quantization |
 | `quant-opt-flow` 位宽自动优化流程 | 07-quant-opt |
 | `fix-stages` 重构六个阶段与状态 | fix/07-quant-opt |
-| `fix-prefix-timeline` 流式接收的前导与业务批次时间线 | fix/07-quant-opt |
+| `fix-prefix-timeline` 流式接收的前导与业务批次时间线 | fix/07-quant-opt、stream_link |
+| `stream-link-arch` 流式 CDMA 端到端链路架构与基线位宽 | stream_link |
+| `stream-agc-loop` 闭环 AGC 与模拟 VGA / 5 位 ADC 协同工作原理 | stream_link |
 
 ## 参考材料
 
