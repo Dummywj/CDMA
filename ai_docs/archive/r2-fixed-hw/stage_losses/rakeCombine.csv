@@ -1,0 +1,5 @@
+Stage,Case,BaselineErrors,CandidateErrors,BaselineBER,CandidateBER
+rakeCombine,1,3,3,0.0001953125,0.0001953125
+rakeCombine,1,2,2,0.000130208333333333,0.000130208333333333
+rakeCombine,2,39,39,0.0025390625,0.0025390625
+rakeCombine,2,15,15,0.0009765625,0.0009765625

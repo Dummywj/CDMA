@@ -65,3 +65,8 @@ Codex worker 在 `results/` 下生成的报告。根目录 `results/` 不进 git
 | 路径 | 内容 |
 | --- | --- |
 | [ranges/](archive/r2-fixed-hw/ranges/) | C/D、2 dB 单批范围统计 CSV/MAT，作为 R5 统计格式样例 |
+| [acceptance_selected40/](archive/r2-fixed-hw/acceptance_selected40/) | 最终选定格式与 R1 归档的 C/D 各 1000 批逐批 BER、锁定和 clipping 数据 |
+| [acceptance_selected40_summary.mat](archive/r2-fixed-hw/acceptance_selected40_summary.mat) | 最终交点、损失和 bootstrap 95% CI |
+| [ranges100_C/](archive/r2-fixed-hw/ranges100_C/)、[ranges100_D/](archive/r2-fixed-hw/ranges100_D/) | 1.5:0.25:3 dB、每点 100 批的 max-abs、直方图和整数位尾部概率 |
+| [saturation100_C/](archive/r2-fixed-hw/saturation100_C/)、[saturation100_D/](archive/r2-fixed-hw/saturation100_D/) | 100 批/点的逐节点饱和计数 |
+| [stage_losses/](archive/r2-fixed-hw/stage_losses/) | 20 批单阶段格式收窄对照 |

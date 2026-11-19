@@ -1,90 +1,116 @@
 # R2 硬件友好流式定点模型
 
-## 结论
+## 最终结论
 
-R2 已加入独立的 `fixed_streaming_batch` 生产入口。发送端把复 PN 的 `1/sqrt(2)` 和 R1 的 `txScale` 合并到 11 位成形 FIR 系数，PN 芯片路径只保留两个符号位。FIR 的乘积和完整累加器保持整数全精度，输出边界只执行一次舍入和饱和，因此直接型与零插值多相实现具有相同的算术定义。
+R2 采用了按阶段筛选后的基线格式和 `agcTargetCodePower=40`。Tx 通道和所有接收节点都经过整数网格边界，Tx/MF FIR 采用完整乘积累加后单次输出舍入。C/D 与 R1 浮点归档逐批配对，各 1000 批、每点 768000 bit，BER=1e-3 交点和 3000 次批级 bootstrap 结果如下。
 
-接收端的模拟 VGA 在 5-bit ADC 之前施加。数字 AGC 只读取 ADC 整数码字的块内平方和，使用整数比较和半 dB 增益命令。基线 ADC 为有符号 `s(5,2)`，目标功率为 16 code²，R1 的前缀末端冻结增益。单批压力测试的 ADC 分量饱和率约 0.57%，其余节点没有饱和记录。
-
-固定链路在 C、2 dB 的 10 批测试中为 4/7680 误码，在 C、2.5 dB 为 1/7680。D、2 dB 为 20/7680，D、2.5 dB 和 3 dB 的三批测试均为零误码。完整的 1000 批/点配对运行入口已提供，但本次 worker 运行只完成了上述短批次和严格整数检查，不能把短批次结果当作完整 BER 交点或损失验收。
-
-## 生产入口和接口
-
-| 文件 | 用途 |
-| --- | --- |
-| `matlab/fixed/fixed_hw_config.m` | 基线 I/F 格式、11 位系数、AGC 控制和内部宽度公式 |
-| `matlab/fixed/fixed_streaming_batch.m` | R1 前缀、Tx、VGA/ADC、MF、Searcher、导频、Rake、解交织和 Viterbi |
-| `matlab/fixed/fixed_hw_fir.m` | 常系数全精度 FIR，单次输出舍入/饱和 |
-| `matlab/fixed/fixed_streaming_agc.m` | VGA 前置、5-bit ADC 和 ADC-code 检测器 |
-| `matlab/fixed/fixed_hw_rake.m` | PN/Walsh 解扩、MRC 和一次性信道能量倒数乘法 |
-| `matlab/fixed/run_fixed_streaming_acceptance.m` | 与 R1 MAT 归档配对，1000 批/点和 3000 次批级 bootstrap |
-| `matlab/fixed/collect_fixed_streaming_ranges.m` | R5 的 max-abs、直方图和候选整数位尾部概率 |
-| `matlab/fixed/verify_fixed_streaming_integer.m` | `fx_strict` 模式和每个接口网格检查 |
-| `matlab/fixed/export_fixed_streaming_golden.m` | R3 分阶段 MAT/CSV golden-vector 导出 |
-
-`fixed_streaming_batch` 的输出字段覆盖 Tx chips、Tx FIR、VGA command、ADC codes、MF、Searcher metric/decision、`h`、Rake soft、deinterleaved soft 和 decoded bits。交通批次的 PN 在前缀后按 R1 定义重新从 chip 0 开始，Searcher 的 PN 参考则带前缀相位偏移。
-
-## 基线格式
-
-整数位 `I` 包含符号位，定点总宽度为 `W=I+F`。基线格式如下。
-
-| 组 | I | F | W | 说明 |
+| 信道 | R1 浮点交点 | R2 定点交点 | 损失 | 损失 95% CI |
 | --- | ---: | ---: | ---: | --- |
-| `txSum` | 3 | 10 | 13 | 通道三路和 |
-| `txFirOut` | 3 | 10 | 13 | Tx 成形输出 |
-| `adcCode` | 3 | 2 | 5 | 固定 ADC |
-| `mfOut` | 9 | 10 | 19 | 匹配 FIR 输出 |
-| `searchAcc` | 14 | 10 | 24 | Searcher 相干累加 |
-| `searchEnergy` | 29 | 8 | 37 | 平方和与门限 |
-| `pilotH` | 3 | 10 | 13 | 一次性导频估计 |
-| `rakeCombine` | 9 | 8 | 17 | MRC 合并 |
-| `soft` | 8 | 8 | 16 | Viterbi 输入软值 |
-| `vitReliability` | 8 | 0 | 8 | 无符号可靠度 |
-| `vitPathMetric` | 14 | 0 | 14 | 归一化路径度量 |
+| C | 1.867399 dB | 1.910571 dB | 0.043172 dB | [0.000606, 0.112553] dB |
+| D | 2.211736 dB | 2.284057 dB | 0.072321 dB | [0.007612, 0.161057] dB |
 
-内部宽度按下式推导，`ceil(log2(N))` 是 N 项累加的最坏增长。
+完整逐批数据位于 `ai_docs/archive/r2-fixed-hw/acceptance_selected40/`。旧的宽格式对照结果位于 `acceptance_points/`，其损失 C/D 为 0.291986/0.296807 dB，最终选择采用下面的减宽格式。
+
+## 选定格式
+
+整数位 `I` 包含符号位，`W=I+F`。ADC 总宽度固定为 5 位，FIR 系数总宽度固定为 11 位，二者没有进入搜索变量。
+
+| 组 | I | F | W | 选择依据 |
+| --- | ---: | ---: | ---: | --- |
+| `txSum` | 2 | 2 | 4 | `{-1.75:0.25:1.75}` 精确集合，最小有符号格式 |
+| `txFirOut` | 2 | 8 | 10 | 100 批范围最大值 0.875，保留 1 个整数余量 |
+| `adcCode` | 3 | 2 | 5 | 用户固定的 5-bit ADC |
+| `mfOut` | 8 | 8 | 16 | 100 批最大值 11.49，I=8 无饱和 |
+| `searchAcc` | 11 | 8 | 19 | 2048-chip 相干和，100 批范围最大 351.9，I=11 保留约 2x 峰值余量 |
+| `searchEnergy` | 23 | 8 | 31 | 100 批最大值 2.34e6，I=23 无饱和 |
+| `pilotH` | 3 | 8 | 11 | 100 批最大值 0.199 |
+| `rakeCombine` | 7 | 8 | 15 | 100 批最大值 4.42 |
+| `soft` | 7 | 8 | 15 | 与 Viterbi q=8 接口对齐 |
+| `vitReliability` | 8 | 0 | 8 | q=8 无符号可靠度 |
+| `vitPathMetric` | 14 | 0 | 14 | 每步最小值归一化 |
+
+内部宽度公式使用最坏累加增长。
 
 | 内部量 | I | F | W |
 | --- | --- | --- | --- |
-| FIR product | `I_x + I_c` | `F_x + F_c` | `W_x + W_c` |
-| FIR accumulator | `I_product + ceil(log2(N_tap))` | `F_product` | `W_product + ceil(log2(N_tap))` |
-| Searcher coherent | `I_mf + ceil(log2(M))` | `F_mf + F_pn` | `W_mf + ceil(log2(M))` |
-| Pilot accumulator | `I_mf + ceil(log2(65536))` | `F_mf + F_pn` | `W_mf + ceil(log2(65536))` |
-| Walsh accumulator | `I_mf + 6` | `F_mf` | `W_mf + 6` |
+| FIR product | `I_x+I_c` | `F_x+F_c` | `W_x+W_c` |
+| FIR accumulator | `I_product+ceil(log2(Ntap))` | `F_product` | `W_product+ceil(log2(Ntap))` |
+| Searcher coherent | `I_mf+ceil(log2(M))` | `F_mf+F_pn` | `I+F` |
+| Pilot accumulator | `I_mf+ceil(log2(65536))` | `F_mf+F_pn` | `I+F` |
+| Walsh accumulator | `I_mf+6` | `F_mf` | `W_mf+6` |
 
-Tx 成形系数为
+## Tx、FIR 和 AGC
 
-`c_tx = round_to_s(11,10)((txScale/sqrt(2)) * h_shape)`，
+复 PN 的两个分量只用于符号翻转，`1/sqrt(2)` 和 R1 `txScale` 合并到固定 11-bit Tx FIR 系数。
 
-其中 `txScale=1/sqrt(1+0.5^2+0.25^2)=0.8728715609`。匹配 FIR 系数为 `round_to_s(11,10)(h_shape)`。系数宽度固定为 11 位，不作为 R5 搜索变量。
+`c_tx = round_s(11,10)((txScale/sqrt(2))*h_shape)`，其中 `txScale=0.8728715609`。匹配 FIR 系数为 `round_s(11,10)(h_shape)`。两种 FIR 都保持整数乘积和完整累加器，输出端执行一次 round/sat。
 
-## AGC、Rake 和定点语义
+AGC sweep 的 10 批/点 SQNR 和 ADC 分量 clipping rate如下，C/D 数值几乎相同。
 
-每个 AGC 块先以当前整数命令驱动模拟 VGA，再对 I/Q 各自量化到 `s(5,2)`。检测量为 `sum(I_code^2+Q_code^2)/N`，阈值为 `target*10^(±step/10)`，命令是整数半 dB 步数。实现中没有逐样本除法或平方根。Rake 的 `1/sum(|h|^2)` 在一次 pilot block 结束时计算为常量定点乘数，交通样本只经过乘法和累加。
+| 目标 code² | SQNR C/D | clipping C/D |
+| ---: | ---: | ---: |
+| 16 | 11.502/11.501 dB | 0.575965/0.576022% |
+| 24 | 12.728/12.729 dB | 0.577180/0.577237% |
+| 32 | 13.508/13.506 dB | 0.585989/0.586012% |
+| 40 | 14.268/14.267 dB | 0.626290/0.626457% |
+| 48 | 15.041/15.040 dB | 0.763622/0.763178% |
+| 56 | 15.427/15.426 dB | 0.908674/0.908346% |
+| 64 | 15.831/15.831 dB | 1.1766/1.1760% |
 
-`fixed_hw_fir` 以整数 payload 做卷积，乘积和所有累加前缀不量化。仅输出端执行 `fx_quant`，且会记录输出饱和。Searcher、pilot、Walsh、Rake、软值和 Viterbi 复用 `fx_*` 的舍入、饱和、严格整数检查和溢出日志。
+选择 40 是 SQNR 与 clipping 的折中，100 批/点范围运行的总 ADC 饱和计数为 C 6,753,429、D 6,751,751，节点日志中只有 ADC code 出现饱和。VGA 先施加模拟增益，ADC code 平方和检测和半 dB 整数命令在随后进行，前缀末端冻结命令。
 
-## 证据和复现
+## 阶段损失分配和实测
 
-```matlab
-addpath('matlab/syncrake'); addpath('matlab/fixed');
-assignin('base','cfg',struct());
-cfg=init_syncrake(struct('shaping',true,'searcherMode','hw', ...
-    'streaming',true,'EbNoDb',2));
-n=fixed_streaming_batch(cfg,0);
-verify_fixed_streaming_integer(cfg,0);
-export_fixed_streaming_golden('ai_docs/archive/r2-fixed-hw/golden','C',2,0);
-collect_fixed_streaming_ranges('ai_docs/archive/r2-fixed-hw/ranges',1,2);
-```
+总预算按 0.10 dB 分配。下表的实测值来自同一 seed、C/D、2/2.5 dB、每点 20 批的单阶段对照，记录该阶段收窄格式与宽格式的 BER。小样本点用于筛选，最终验收使用上面的 1000 批曲线。
 
-完整配对入口为 `run_fixed_streaming_acceptance`。它读取 `ai_docs/archive/r1-streaming-float/{C,D}-sweep.mat`，沿用相同 batch index、noise seed 和 Eb/N0 网格，计算 BER=1e-3 交点、损失及批级 bootstrap 95% CI。当前提交中的 `archive/r2-fixed-hw/ranges/` 保存 C/D、2 dB 单批 CSV/MAT，用于确认 R5 文件格式，完整 1000 批范围统计需在长时运行中生成。
+| 阶段 | 预算 dB | 选定 F | C/D 单阶段结果 |
+| --- | ---: | ---: | --- |
+| Tx sum | 0.005 | 2 | 误码数完全相同 |
+| Tx FIR | 0.010 | 8 | 误码数完全相同 |
+| MF | 0.015 | 8 | C 3→2，D 不变 |
+| Searcher coherent | 0.010 | 8 | 对照误码数不变 |
+| Searcher energy | 0.010 | 8 | 对照误码数不变 |
+| Pilot h | 0.020 | 8 | D 2.5 dB 15→27，仍由累计验收约束 |
+| Rake | 0.015 | 8 | 对照误码数不变 |
+| Soft/Viterbi | 0.015 | 8 | 对照误码数不变 |
+| ADC/AGC | 0.010 | 2 | 由 AGC SQNR/clipping sweep 选择 |
+| 合计 | 0.100 | — | 最终配对损失 C 0.043、D 0.072 dB |
+
+## 范围、尾部和饱和证据
+
+`ranges100_C/` 与 `ranges100_D/` 覆盖 1.5:0.25:3 dB、每点 100 批。每个 CSV/MAT 保存 max-abs、对数直方图、`I_base` 到 `I_base-4` 的 `P(|x|>=2^(I-1))`，以及最小零超限整数位 `IZeroMin`。C/D 在 2 dB 的关键行如下，完整 7 点文件保存在归档目录。
+
+| 组 | Count | MaxAbs | I | F | IZeroMin | P(I) | P(I-1) | P(I-2) | P(I-3) | P(I-4) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| txSum | 43,417,600 | 1.75 | 2 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
+| txFirOut | 173,679,800 | 0.875 | 2 | 8 | 1 | 0 | 0 | 0.0718 | 0.299 | 0.723 |
+| ADC code | 173,689,400 | 4.0 | 3 | 2 | 4 | 0.00311 | 0.103 | 0.439 | 0.740 | 0.912 |
+| MF out | 173,680,000 | 11.49 | 8 | 8 | 5 | 0 | 0 | 0 | 0 | 3.80e-5 |
+| Search coherent (C/D) | 470,400/470,400 | 351.9/345.0 | 11 | 8 | 10 | 0 | 0 | 0.00170/0.00108 | 0.0596/0.0522 | 0.288/0.279 |
+| Search energy | 9,800 | 2.34e6 | 23 | 8 | 23 | 0 | 7.14e-4 | 0.0347 | 0.0902 | 0.171 |
+| Pilot h | 400 | 0.199 | 3 | 8 | -1 | 0 | 0 | 0 | 0 | 0 |
+| Rake/soft | 307,200 | 4.42 | 7 | 8 | 4 | 0 | 0 | 0 | 0 | 1.30e-5 |
+| Viterbi reliability | 307,200 | 269 | 8 | 0 | 10 | 0.255 | 0.482 | 0.499 | 0.500 | 0.500 |
+| Viterbi path metric (C/D) | 100/100 | 1,494/1,467 | 14 | 0 | 12 | 0 | 0 | 0 | 0.97/0.98 | 1/1 |
+
+`IZeroMin` 是按观测 max-abs 得到的最小无观测超限整数位。范围统计把复数 I/Q 分量作为同一格式的标量样本，ADC 和 Viterbi 允许饱和，其他节点内部溢出计数为零。
+
+## 入口和复现
+
+- `matlab/fixed/fixed_hw_config.m` 定义选定 I/F、AGC 和内部宽度。
+- `matlab/fixed/fixed_streaming_batch.m` 是固定链路入口，输出 Tx chips、Tx FIR、VGA command、ADC codes、MF、Searcher metric/decision、h、Rake soft、deinterleaved soft 和 decoded bits。
+- `matlab/fixed/run_fixed_streaming_acceptance.m` 可重跑完整配对验收。
+- `matlab/fixed/merge_fixed_streaming_acceptance.m` 合并并计算阈值和 bootstrap CI。
+- `matlab/fixed/collect_fixed_streaming_ranges.m` 和 `collect_fixed_streaming_saturation.m` 生成 R5 统计。
+- `matlab/fixed/verify_fixed_streaming_integer.m` 的 strict 模式检查所有边界整数网格，最终选定格式运行的 `MaxGridError` 全部为 0。
+- `matlab/fixed/export_fixed_streaming_golden.m` 导出 R3 的 per-stage MAT/CSV golden vectors。
 
 ## 假设
 
-1. 信道、AWGN 和浮点随机源仍使用 R1 的静态两径模型，定点边界从发端通道和 ADC/VGA 开始建模。
-2. ADC 为有符号二补码 `s(5,2)`，I/Q 独立量化，饱和是允许记录的节点。
-3. AGC 采用 1024 sample 检测块、0.5 dB 命令步长，并在 `streamingPrefixChips` 末端冻结，与 R1 流程一致。
-4. `I` 包含符号位，复数节点的范围统计把 I/Q 分量作为同一格式的标量样本。
-5. 导频窗口固定为 65536 chip，Searcher 只读取 pilot-only 前缀窗口。
-6. Rake 的信道能量倒数是块级常量乘数，允许在 pilot 与 traffic 边界计算一次。
-7. 本次 worker 未完成 1000 批/点长时 BER 和完整 C/D 范围扫描，报告中的短批次数据只用于回归和接口检查。
+1. 信道和 AWGN 仍采用 R1 的静态两径模型，浮点信道只作为 ADC/VGA 前的测试夹具。
+2. ADC 是有符号二补码 5-bit、`s(5,2)`，饱和只允许发生在 ADC code 节点。
+3. AGC 使用 1024 sample 检测块、0.5 dB 整数命令，并在前缀末端冻结。
+4. `I` 包含符号位，复数范围统计按 I/Q 标量合并。
+5. 导频估计窗口固定 65536 chip，Searcher 只读取 pilot-only 前缀。
+6. Rake 的信道能量倒数在 pilot block 结束时计算一次，交通样本只使用该常量乘法。
+7. 选定格式的阶段筛选使用每点 20 批，最终 BER 和 CI 使用 C/D 各 1000 批，范围和饱和统计使用每点 100 批。

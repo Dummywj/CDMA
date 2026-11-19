@@ -9,18 +9,18 @@ if ~isfield(cfg,'hw') || ~isstruct(cfg.hw)
     cfg.hw = struct();
 end
 
-% Baseline chosen with two integer guard bits where the R1 range probes have
-% large tails.  R5 may change every I/F entry independently.
+% Selected baseline after the R2 stage-6-style sweep. R5 may change every
+% integer and fractional entry independently.
 groups = struct();
-groups.txSum       = fmt(3,10);
-groups.txFirOut    = fmt(3,10);
+groups.txSum       = fmt(2,2);       % exact set {-1.75:0.25:1.75}
+groups.txFirOut    = fmt(2,8);
 groups.adcCode     = fmt(3,2);       % fixed 5-bit signed ADC, W=5
-groups.mfOut       = fmt(9,10);
-groups.searchAcc   = fmt(14,10);
-groups.searchEnergy= fmt(29,8);
-groups.pilotH      = fmt(3,10);
-groups.rakeCombine = fmt(9,8);
-groups.soft        = fmt(8,8);
+groups.mfOut       = fmt(8,8);
+groups.searchAcc   = fmt(11,8);
+groups.searchEnergy= fmt(23,8);
+groups.pilotH      = fmt(3,8);
+groups.rakeCombine = fmt(7,8);
+groups.soft        = fmt(7,8);
 groups.vitReliability = fmt(8,0,'signed',false);
 groups.vitPathMetric  = fmt(14,0,'signed',false,'overflow','sat');
 names = fieldnames(groups);
@@ -35,9 +35,8 @@ end
 
 if ~isfield(cfg.hw,'coefficientF'), cfg.hw.coefficientF = 10; end
 if ~isfield(cfg.hw,'coefficientW'), cfg.hw.coefficientW = 11; end
-% Complex RMS target 16 codes^2 gives approximately 4-sigma component
-% headroom in the signed [-4,3.75] physical ADC range.
-if ~isfield(cfg.hw,'agcTargetCodePower'), cfg.hw.agcTargetCodePower = 16; end
+% Target 40 codes^2 was selected by the measured SQNR/clipping sweep.
+if ~isfield(cfg.hw,'agcTargetCodePower'), cfg.hw.agcTargetCodePower = 40; end
 if ~isfield(cfg.hw,'agcStepDb'), cfg.hw.agcStepDb = 0.5; end
 if ~isfield(cfg.hw,'agcMinCommand'), cfg.hw.agcMinCommand = -48; end
 if ~isfield(cfg.hw,'agcMaxCommand'), cfg.hw.agcMaxCommand = 48; end
@@ -76,8 +75,9 @@ w.mfProduct = struct('I',g.adcCode.I+cfg.hw.coefficientW-cfg.hw.coefficientF, ..
     'F',g.adcCode.F+cfg.hw.coefficientF, 'W',g.adcCode.W+cfg.hw.coefficientW);
 w.mfAccumulator = struct('I',w.mfProduct.I+ceil(log2(max(1,Nfir))), ...
     'F',w.mfProduct.F, 'W',w.mfProduct.W+ceil(log2(max(1,Nfir))));
-w.searchCoherent = struct('I',g.mfOut.I+cfg.hw.groups.searchAcc.I, ...
-    'F',g.mfOut.F+10, 'W',g.mfOut.W+ceil(log2(cfg.searcherM)));
+w.searchCoherent = struct('I',g.mfOut.I+ceil(log2(cfg.searcherM)), ...
+    'F',g.mfOut.F+cfg.hw.coefficientF, ...
+    'W',g.mfOut.I+ceil(log2(cfg.searcherM))+g.mfOut.F+cfg.hw.coefficientF);
 w.pilotAccumulator = struct('I',g.mfOut.I+ceil(log2(cfg.hw.pilotWindow)), ...
     'F',g.mfOut.F+10, 'W',g.mfOut.W+ceil(log2(cfg.hw.pilotWindow)));
 w.rakeAccumulator = struct('I',g.mfOut.I+6, 'F',g.mfOut.F, ...

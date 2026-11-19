@@ -50,6 +50,7 @@ tab = vit_trellis_tables();
 pm = zeros(256,F); valid = false(256,1); valid(1)=true;
 history = false(256,F,N); decoded = zeros(N,F); offsets = (0:F-1)*256;
 ties = zeros(1,F); spread = 0;
+maxMetric = 0;
 for k = 1:N
     bm = reshape(branch(:,k,:),4,F);
     a = pm(tab.pred(:,1),:); b = pm(tab.pred(:,2),:);
@@ -79,6 +80,7 @@ for k = 1:N
     else
         rank = pm;
     end
+    maxMetric = max(maxMetric,max(abs(rank),[],'all'));
     rank(~valid,:)=inf;
     low = min(rank,[],1);
     [~,rev] = min(flipud(rank),[],1); best = 257-rev;
@@ -108,7 +110,7 @@ for j=N:-1:N-cfg.depth+1
     ix=state+offsets; h=history(:,:,j);
     state=reshape(tab.pred(state,1),1,[])+double(h(ix));
 end
-info = struct('acsTies',ties,'maxSpread',spread,'config',cfg);
+info = struct('acsTies',ties,'maxSpread',spread,'maxPathMetric',maxMetric,'config',cfg);
 end
 
 function cfg = defaults(cfg)
