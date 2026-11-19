@@ -38,7 +38,7 @@ if strcmp(stage,'robustness')
  assert(rejected,'Manifest mismatch accepted');
  % Compare a batch directly with the original serial production entry.
  addpath('matlab/syncrake');assignin('base','cfg',struct());
- c=init_syncrake(struct('shaping',true,'searcherMode','hw','EbNoDb',0));
+ c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw','EbNoDb',0));
  names=fieldnames(c.fixed);for k=1:numel(names),c.fixed.(names{k})=true;end
  fx_log_reset;z=fixed_batch(c,0);r=b.records{1};
  assert(isequaln(z.decoded,r.decoded) && isequaln(z.decision,r.decision));

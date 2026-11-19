@@ -5,7 +5,7 @@ for id=worker:pool.n:numel(p.tasks)
  t=p.tasks{id};file=fullfile(out,sprintf('task_%03d.mat',id));if isfile(file),continue;end
  rows=[];logs={};
  for b=0:t.batches-1
-  assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'searcherMode','hw', ...
+  assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw', ...
    'pathDelays',[2;t.delay],'EbNoDb',t.snr,'noiseEnabled',isfinite(t.snr),'noiseSeedOffset',round((t.snr+4)*4)*100000));
   a=fixed_batch(c,b);a.batch=b;
   expected=syncrake_step('Interleave',syncrake_step('ConvEncode',a.bits));expected=1-2*expected;

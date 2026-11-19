@@ -2,7 +2,7 @@ function benchmark_fixed()
 %BENCHMARK_FIXED Paired single-thread float/frozen/new timings and profiles.
 addpath('matlab/syncrake');root=fileparts(mfilename('fullpath'));
 threads=maxNumCompThreads(1);cleanup=onCleanup(@()maxNumCompThreads(threads));
-assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'searcherMode','hw','EbNoDb',2));
+assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw','EbNoDb',2));
 f=c;names=fieldnames(f.fixed);for k=1:numel(names),f.fixed.(names{k})=true;end
 fx_strict(false);fx_trace('stop');times=zeros(3,3);
 for b=0:2

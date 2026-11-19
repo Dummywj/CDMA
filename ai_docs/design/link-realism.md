@@ -236,3 +236,11 @@ Genie（含 4× IS-95 成形与连续 AGC）与无成形单径基线高度吻合
 - L2.2：`l2_2_awgn.csv`、`l2_2_rayleigh.csv`、`l2_2_crossings.csv`、`l2_2_awgn_ber_fer.png`、`l2_2_rayleigh_ber.png`
 - L2.3：`l2_3_mrc_ablation.csv`、`l2_3_searcher_ablation.csv`
 - L2.4：`l2_4_agc.csv`、`l2_4_agc_traces.png`
+
+## 附：旧定点基线回归修复（2026-11-19，Claude）
+
+- 现象：`verify_fixed_integration` 报 "Float golden changed"。
+- 原因：f255ae7 让 `init_syncrake` 默认 `streaming=true`，发射波形乘 `txScale=1/sqrt(1+0.5²+0.25²)=0.873`；旧定点工具没有显式关闭，所有信号节点幅度偏 12.7%，s(38,22) 实际不在原工作点上运行（软值和译码不受影响）。另有 h/soft 约 1e-16 的浮点舍入差异，来源于 11-09 之后的运行环境。
+- 修复（5fd84db）：`matlab/fixed/` 中所有 `init_syncrake` 调用显式传 `streaming=false`；`fixed_batch` 断言 `txScale==1`；用 `make_golden` 重新生成 `results/fixed/golden/`（连跑两次逐位一致）。
+- 验证：`verify_fixed_integration` 默认规模 206 批全部通过（译码零差异、零溢出）；`verify_fx_lib` 通过。
+- 注意：这些工具是旧批处理链路的 s(38,22) 基线；新流式链路的定点化需要另做，不复用这里的参考数据。

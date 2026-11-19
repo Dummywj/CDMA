@@ -3,7 +3,7 @@ function verify_selected_quantization()
 addpath('matlab/syncrake');o=fixed_quant_config('selected');rows=[];
 for delay=[7 7.5]
  for snr=[Inf -4 0 2 6]
-  assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'searcherMode','hw', ...
+  assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw', ...
    'pathDelays',[2;delay],'EbNoDb',snr,'noiseEnabled',isfinite(snr)));
   names=fieldnames(o);f=c;for k=1:numel(names),f.(names{k})=o.(names{k});end
   f=fixed_config(f);

@@ -9,7 +9,7 @@ range_probe('reset',[]);
 for d=delays
  for snr=snrs
   assignin('base','cfg',struct());
-  c=init_syncrake(struct('shaping',true,'searcherMode','hw','pathDelays',[2;d], ...
+  c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw','pathDelays',[2;d], ...
    'noiseEnabled',true,'EbNoDb',snr,'seed',20261018));
   for b=0:batches-1
    n=fixed_batch(c,b);float_probes(n,c);

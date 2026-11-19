@@ -6,7 +6,7 @@ if nargin < 4, adcDrop = 0; end
 if ~isfolder(out), mkdir(out); end
 addpath('matlab/syncrake');
 settings = fixed_quant_config('selected', [6-txDrop 2-adcDrop 4-mfDrop 3 4 4 8]);
-extra = struct('shaping', true, 'searcherMode', 'hw', 'EbNoDb', 2, ...
+extra = struct('shaping', true, 'streaming', false, 'searcherMode', 'hw', 'EbNoDb', 2, ...
     'seed', 1, 'noiseSeedOffset', 2, 'pathDelays', [2;7]);
 assignin('base', 'cfg', struct());
 cfg = init_syncrake(extra);

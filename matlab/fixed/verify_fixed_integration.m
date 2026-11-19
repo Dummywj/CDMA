@@ -9,7 +9,7 @@ rows={}; errors=struct();
 for d=delays
  for snr=snrs
   assignin('base','cfg',struct());
-  c=init_syncrake(struct('shaping',true,'searcherMode','hw','pathDelays',[2;d], ...
+  c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw','pathDelays',[2;d], ...
    'noiseEnabled',isfinite(snr),'EbNoDb',snr,'seed',20261018));
   f=c; names=fieldnames(f.fixed); for k=1:numel(names),f.fixed.(names{k})=true;end
   count=batches; if isinf(snr),count=3;end

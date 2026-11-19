@@ -28,6 +28,7 @@ for c=1:numel(job.configs)
  for e=1:numel(job.ebno)
   o=job.configs{c};o.EbNoDb=job.ebno(e);o.noiseEnabled=isfinite(o.EbNoDb);
   if ~isfield(o,'shaping'),o.shaping=true;end
+  if ~isfield(o,'streaming'),o.streaming=false;end
   if ~isfield(o,'searcherMode'),o.searcherMode='hw';end
   if strcmp(job.seedPolicy,'point'),o.noiseSeedOffset=numel(points)*100000;end
   assignin('base','cfg',struct());cfg=init_syncrake(o);

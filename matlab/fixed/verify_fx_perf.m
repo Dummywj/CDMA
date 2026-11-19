@@ -5,7 +5,7 @@ addpath('matlab/syncrake');root=fileparts(mfilename('fullpath'));
 legacy=fullfile(root,'legacy');dest='results/fixed/perf';
 threads=maxNumCompThreads(1);cleanup=onCleanup(@()maxNumCompThreads(threads));
 for narrow=[false true]
- assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'searcherMode','hw','EbNoDb',2));
+ assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw','EbNoDb',2));
  ns=fieldnames(c.fixed);for k=1:numel(ns),c.fixed.(ns{k})=true;end
  if narrow
   c.fx.signal=fx_fmt(8,6);c.fx.coef=fx_fmt(10,8);c.fx.acc=fx_fmt(30,6);c.fx.energy=fx_fmt(30,6);c.fx.soft=fx_fmt(8,6);

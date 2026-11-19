@@ -1,7 +1,7 @@
 function verify_quantization()
 % Full-product FIR must match tap-order arithmetic and complete overflow logs.
 addpath('matlab/syncrake');assignin('base','cfg',struct());
-c=init_syncrake(struct('shaping',true,'searcherMode','hw','EbNoDb',-4));a=fixed_batch(c,0);
+c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw','EbNoDb',-4));a=fixed_batch(c,0);
 for f=[2 4 6]
  for stage={'tx','mf'}
   o=fixed_quant_config(stage{1},f);d=c;d.fixed=o.fixed;d.fx=o.fx;d=fixed_config(d);

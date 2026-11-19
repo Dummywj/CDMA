@@ -2,7 +2,7 @@ function measure_validation_tx_power(out, batches, levels)
 % Measure float and candidate Tx FIR energy on the matched validation batches.
 addpath('matlab/syncrake');
 assignin('base','cfg',struct());
-reference=init_syncrake(struct('shaping',true,'searcherMode','hw'));
+reference=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw'));
 settings=fixed_quant_config('selected',levels);
 candidate=reference;
 candidate.fixed=settings.fixed;

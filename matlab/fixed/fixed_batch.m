@@ -1,6 +1,8 @@
 function nodes = fixed_batch(cfg,batch,decode)
 % Execute production stages and retain reproducible numeric interfaces.
 if nargin<3,decode=true;end
+% The s(38,22) baseline and its goldens use the legacy unscaled waveform (streaming=false).
+assert(cfg.txScale==1,'fixed_batch expects txScale=1; init_syncrake with streaming=false');
 assignin('base','cfg',cfg); t=batch*cfg.batchSeconds;
 nodes.bits=syncrake_step('TrafficSource',t);
 a=syncrake_step('TrafficWalsh',syncrake_step('Interleave',syncrake_step('ConvEncode',nodes.bits)));

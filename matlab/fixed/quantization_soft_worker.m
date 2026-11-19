@@ -3,7 +3,7 @@ function quantization_soft_worker(out,worker)
 addpath('matlab/syncrake');p=load(fullfile(out,'study.mat'));pool=load(fullfile(out,'dispatch.mat'));
 for id=worker:pool.n:numel(p.tasks)
  t=p.tasks{id};file=fullfile(out,sprintf('task_%03d.mat',id));if isfile(file),continue;end
- assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'searcherMode','hw', ...
+ assignin('base','cfg',struct());c=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw', ...
   'pathDelays',[2;t.delay],'EbNoDb',t.snr,'noiseSeedOffset',round((t.snr+4)*4)*100000));rows=[];
  for first=0:20:t.batches-1
   last=min(first+19,t.batches-1);n=last-first+1;s=zeros(384,4*n);bits=zeros(192,4*n);noise=zeros(n,1);

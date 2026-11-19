@@ -5,7 +5,7 @@ dest='results/fixed/golden'; if ~isfolder(dest), mkdir(dest); end
 for d=[7 7.5]
  for snr=[Inf 0 2]
   assignin('base','cfg',struct());
-  cfg=init_syncrake(struct('shaping',true,'searcherMode','hw','pathDelays',[2;d], ...
+  cfg=init_syncrake(struct('shaping',true,'streaming',false,'searcherMode','hw','pathDelays',[2;d], ...
    'noiseEnabled',isfinite(snr),'EbNoDb',snr,'seed',20261018));
   for b=0:2
    nodes=fixed_batch(cfg,b);
