@@ -1,5 +1,7 @@
 # 08 贴近真实系统的流式浮点链路
 
+> **历史文档**：本阶段按车速（3 / 30 / 100 km/h）得到的时变瑞利结果已被[阶段 9](09-link-power.md)（准静态瑞利、IS-98 功率比、加尾零）取代，这里作为历史保留。
+
 > 日期：2026-11-19 | 代码：`matlab/link/` | 详细报告：[ai_docs/design/link-realism.md](../../ai_docs/design/link-realism.md)
 
 ## 结论先行

@@ -4,7 +4,7 @@ function [hSamples, hSymbols, state] = link_fading_step(state, numSamples, sampl
 numPaths = state.numPaths;
 numSymbols = numSamples / samplesPerSymbol;
 
-if strcmp(state.mode, 'awgn') || state.dopplerHz == 0
+if strcmp(state.mode, 'awgn') || strcmp(state.mode, 'quasi_static') || state.dopplerHz == 0
     h0 = state.lastGridH(:).';
     hSamples = repmat(h0, numSamples, 1);
     hSymbols = repmat(h0, numSymbols, 1);

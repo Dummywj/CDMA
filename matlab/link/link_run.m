@@ -24,9 +24,11 @@ extraRxFrames = ceil((D + 1) / nSyms); % extra frame(s) so last measured frame f
 totalMeasureFrames = cfg.startupFrames + cfg.measureFrames;
 totalTxFrames = totalMeasureFrames + extraRxFrames + 1; % +1 for FIR groupDelay + maxDelay alignment
 
-% Noise variance per 4x complex sample: Eb = 128 * (trafficAmp * txScale)^2, sum(pathPowers) = 1.
-ebChipFactor = cfg.chipRate / (nBits / cfg.frameSeconds); % 128 chips / payload bit
-noiseVar = (cfg.trafficAmplitude * cfg.txScale)^2 * ebChipFactor / 10^(cfg.EbNoDb / 10);
+% Noise variance per 4x complex sample: Eb = (traffic energy per frame) / N_payload
+% = (trafficAmpEff * txScale)^2 * (chipsPerFrame / payloadPerFrame).
+ebChipFactor = cfg.chipRate / (nBits / cfg.frameSeconds); % chips per payload bit (24576 / N_payload)
+trafficAmpEff = cfg.trafficAmplitudeEff;
+noiseVar = (trafficAmpEff * cfg.txScale)^2 * ebChipFactor / 10^(cfg.EbNoDb / 10);
 
 % Independent RNG streams carried continuously across frames.
 bitStream = RandStream('mt19937ar', 'Seed', cfg.seed);
@@ -36,6 +38,7 @@ noiseStream = RandStream('mt19937ar', 'Seed', cfg.seed + 100000);
 txFirState = zeros(numel(taps) - 1, 1);
 txDelayBuf = complex(zeros(maxDelay, 1));
 fadingState = link_fading_init(cfg);
+hInit = fadingState.lastGridH(:).';
 agcState = struct('gainDb', 0);
 mfFirState = zeros(numel(taps) - 1, 1);
 mfQueue = complex(zeros(0, 1));
@@ -80,6 +83,8 @@ trackFrameErr = zeros(totalMeasureFrames, 1);
 genieFrameErr = zeros(totalMeasureFrames, 1);
 frozenFrameErr = zeros(totalMeasureFrames, 1);
 normMrcFrameErr = zeros(totalMeasureFrames, 1);
+trackBitPosErr = zeros(nBits, 1);
+genieBitPosErr = zeros(nBits, 1);
 powerProfileBlocks = zeros(nSamp / cfg.agcBlockSamples, totalTxFrames);
 fingerDelaysTrace = zeros(totalMeasureFrames, maxF);
 fingerActiveTrace = false(totalMeasureFrames, maxF);
@@ -92,14 +97,22 @@ for txIdx = 1:totalTxFrames
     bits = double(rand(bitStream, nBits, 1) >= 0.5);
     txBitsStore(:, txIdx) = bits;
 
-    enc = convenc(bits, cfg.trellis);                 % 384x1 (0-state per 20 ms frame)
+    if cfg.tailBits
+        encInput = [bits; zeros(cfg.tailBitCount, 1)];
+    else
+        encInput = bits;
+    end
+    enc = convenc(encInput, cfg.trellis);             % (384/R)x1 (0-state start; 0-state end if tailBits)
+    if cfg.rateRepetition > 1
+        enc = repelem(enc, cfg.rateRepetition);       % repeat each code symbol R times -> 384x1
+    end
     interleaved = enc(cfg.trafficPermutation);        % 384x1
     trafficChips = kron(1 - 2*interleaved, cfg.trafficWalsh); % 24576x1
 
     chipStartTx = (txIdx - 1) * nChips;
     syncIdx = mod(chipStartTx + (0:nChips-1).', syncLen) + 1;
     pnIdx = mod(chipStartTx + (0:nChips-1).', pnLen) + 1;
-    composite = cfg.pilotAmplitude + cfg.syncWave(syncIdx) + cfg.trafficAmplitude * trafficChips;
+    composite = cfg.pilotAmplitude + cfg.syncWave(syncIdx) + trafficAmpEff * trafficChips;
     txChips = cfg.txScale * composite .* cfg.shortPn(pnIdx);
 
     stuffed = complex(zeros(nSamp, 1));
@@ -188,7 +201,7 @@ for txIdx = 1:totalTxFrames
             seg = rxFrame(tau + 1 : osr : tau + nChips*osr);
             despread = reshape(seg .* pnConj, 64, nSyms);
             yPilot(:, f) = (sum(despread, 1).' ) / (64 * cfg.pilotAmplitude);
-            zTraffic(:, f) = ((cfg.trafficWalsh.' * despread).' ) / (64 * cfg.trafficAmplitude);
+            zTraffic(:, f) = ((cfg.trafficWalsh.' * despread).' ) / (64 * trafficAmpEff);
         end
 
         % Frozen-h ablation: accumulate pilot during last startup frame, then freeze
@@ -234,10 +247,12 @@ for txIdx = 1:totalTxFrames
                         hHat(n, f) = mean(yWin(lo - 1 + find(sameSeg), f));
                     end
                 end
-                % Save last D symbols of this frame as history for next frame
-                keepStart = max(1, nSyms - D + 1);
-                maBuf = yPilotQueue(keepStart:nSyms, :);
-                maSegBuf = segIdQueue(keepStart:nSyms, :);
+                % Save last D symbols up to end of this frame as history for next frame
+                fullHistY = [maBuf; yPilotQueue(1:nSyms, :)];
+                fullHistS = [maSegBuf; segIdQueue(1:nSyms, :)];
+                keepStart = max(1, size(fullHistY, 1) - D + 1);
+                maBuf = fullHistY(keepStart:end, :);
+                maSegBuf = fullHistS(keepStart:end, :);
             elseif strcmp(cfg.pilotFilterMode, 'ma')
                 L = cfg.pilotFilterLen;
                 histLen = size(maBuf, 1);
@@ -252,9 +267,11 @@ for txIdx = 1:totalTxFrames
                         hHat(n, f) = mean(yWin(lo - 1 + find(sameSeg), f));
                     end
                 end
-                keepStart = max(1, nSyms - (L - 1) + 1);
-                maBuf = yPilotQueue(keepStart:nSyms, :);
-                maSegBuf = segIdQueue(keepStart:nSyms, :);
+                fullHistY = [maBuf; yPilotQueue(1:nSyms, :)];
+                fullHistS = [maSegBuf; segIdQueue(1:nSyms, :)];
+                keepStart = max(1, size(fullHistY, 1) - (L - 1) + 1);
+                maBuf = fullHistY(keepStart:end, :);
+                maSegBuf = fullHistS(keepStart:end, :);
             else % causal one-pole IIR
                 a = cfg.pilotIirAlpha;
                 yF = yPilotQueue(1:nSyms, :);
@@ -291,7 +308,11 @@ for txIdx = 1:totalTxFrames
             else
                 decBits = zeros(nBits, 1);
             end
-            trackFrameErr(decodedFrameIdx) = nnz(decBits ~= txBitsStore(:, decodedFrameIdx));
+            errTrack = (decBits ~= txBitsStore(:, decodedFrameIdx));
+            trackFrameErr(decodedFrameIdx) = nnz(errTrack);
+            if decodedFrameIdx > cfg.startupFrames
+                trackBitPosErr = trackBitPosErr + errTrack;
+            end
 
             % Optional paired ablation: tracking hHat WITH per-symbol 1/sum(|hHat|^2) normalization
             if cfg.runNormMrc
@@ -316,12 +337,16 @@ for txIdx = 1:totalTxFrames
                 tau = cfg.pathDelaySamples(p);
                 seg = rxFrame(tau + 1 : osr : tau + nChips*osr);
                 despread = reshape(seg .* pnConj, 64, nSyms);
-                zGenie(:, p) = ((cfg.trafficWalsh.' * despread).' ) / (64 * cfg.trafficAmplitude);
+                zGenie(:, p) = ((cfg.trafficWalsh.' * despread).' ) / (64 * trafficAmpEff);
             end
             hTrueEff = (agcGainStore(:, rxFrameIdx) * cfg.txScale) .* genieHStore(:, :, rxFrameIdx);
             softGenie = real(sum(conj(hTrueEff) .* zGenie, 2));
             decGenie = decode_frame(softGenie, cfg);
-            genieFrameErr(rxFrameIdx) = nnz(decGenie ~= txBitsStore(:, rxFrameIdx));
+            errGenie = (decGenie ~= txBitsStore(:, rxFrameIdx));
+            genieFrameErr(rxFrameIdx) = nnz(errGenie);
+            if rxFrameIdx > cfg.startupFrames
+                genieBitPosErr = genieBitPosErr + errGenie;
+            end
         end
 
         % --- 6. Paired Frozen-h / Normalized MRC Ablation (same rxFrame) ---
@@ -333,7 +358,7 @@ for txIdx = 1:totalTxFrames
                     tau = frozenDelays(f);
                     seg = rxFrame(tau + 1 : osr : tau + nChips*osr);
                     despread = reshape(seg .* pnConj, 64, nSyms);
-                    zFroz(:, f) = ((cfg.trafficWalsh.' * despread).' ) / (64 * cfg.trafficAmplitude);
+                    zFroz(:, f) = ((cfg.trafficWalsh.' * despread).' ) / (64 * trafficAmpEff);
                 end
                 hF = frozenH .* frozenActive;
                 denom = sum(abs(hF).^2);
@@ -397,12 +422,14 @@ out.trackErrors = sum(trackFrameErr(measIdx));
 out.trackBer = out.trackErrors / totalBits;
 out.trackFer = mean(trackFrameErr(measIdx) > 0);
 out.trackFrameErrors = trackFrameErr(measIdx);
+out.trackBitPosErrors = trackBitPosErr;
 
 if cfg.runGenie
     out.genieErrors = sum(genieFrameErr(measIdx));
     out.genieBer = out.genieErrors / totalBits;
     out.genieFer = mean(genieFrameErr(measIdx) > 0);
     out.genieFrameErrors = genieFrameErr(measIdx);
+    out.genieBitPosErrors = genieBitPosErr;
 end
 if cfg.runFrozenH
     out.frozenErrors = sum(frozenFrameErr(measIdx));
@@ -420,6 +447,7 @@ if ~isempty(cfg.powerProfileFn)
     out.powerProfileBlocksDb = powerProfileBlocks(:);
 end
 
+out.hInit = hInit;
 out.fingerDelaysTrace = fingerDelaysTrace;
 out.fingerActiveTrace = fingerActiveTrace;
 out.fingerExactFrac = mean(exactMatch);
@@ -434,5 +462,15 @@ end
 function decoded = decode_frame(soft, cfg)
 restored = zeros(size(soft));
 restored(cfg.trafficPermutation) = soft;
-decoded = vitdec(restored, cfg.trellis, 40, 'trunc', 'unquant');
+if cfg.rateRepetition > 1
+    restored = sum(reshape(restored, cfg.rateRepetition, []), 1).';
+end
+if cfg.tailBits
+    % Full-frame terminated Viterbi traceback from state 0; strip trailing zero tail bits
+    nTotal = cfg.payloadPerFrame + cfg.tailBitCount;
+    decFull = vitdec(restored, cfg.trellis, nTotal, 'term', 'unquant');
+    decoded = decFull(1:cfg.payloadPerFrame);
+else
+    decoded = vitdec(restored, cfg.trellis, 40, 'trunc', 'unquant');
+end
 end

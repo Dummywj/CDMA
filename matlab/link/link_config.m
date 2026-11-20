@@ -19,12 +19,17 @@ cfg.samplesPerChip = base.samplesPerChip;     % 4 (IS-95 4x oversampling)
 cfg.frameSeconds = 0.02;                      % 20 ms traffic frame
 cfg.chipsPerFrame = 24576;                    % 1.2288e6 * 0.02
 cfg.symbolsPerFrame = 384;                    % 24576 / 64
-cfg.payloadPerFrame = base.payloadPerFrame;   % 192 bits / 20 ms
+cfg.trafficRate = 9600;                       % 9600, 4800, or 2400 bit/s (code-symbol repetition 1/2/4x)
+cfg.tailBits = true;                          % append 8 zero tail bits per 20 ms frame + terminated Viterbi
+cfg.tailBitCount = 8;                         % 8 if tailBits else 0 (recomputed after overrides)
+cfg.rateRepetition = 1;                       % 9600 / trafficRate (recomputed after overrides)
+cfg.payloadPerFrame = base.payloadPerFrame - cfg.tailBitCount; % 184/88/40 (tail on) or 192/96/48 (off)
 cfg.samplesPerFrame = cfg.chipsPerFrame * cfg.samplesPerChip; % 98304
 
-cfg.pilotAmplitude = base.pilotAmplitude;     % 0.5
-cfg.syncAmplitude = base.syncAmplitude;       % 0.25
-cfg.trafficAmplitude = base.trafficAmplitude; % 1.0
+% IS-98 relative channel amplitudes (pilot -7 dB, sync -16 dB, traffic -15.6 dB; single user, no paging/OCNS)
+cfg.pilotAmplitude = 10^(8.6 / 20);           % 2.6915 (+8.6 dB vs traffic)
+cfg.syncAmplitude = 10^(-0.4 / 20);           % 0.95499 (-0.4 dB vs traffic)
+cfg.trafficAmplitude = 1.0;                   % 0 dB reference
 cfg.txScale = 1 / sqrt(cfg.trafficAmplitude^2 + cfg.pilotAmplitude^2 + cfg.syncAmplitude^2);
 
 cfg.trellis = base.trellis;
@@ -36,19 +41,20 @@ cfg.syncPermutation = base.syncPermutation;   % 128x1
 cfg.matchFilterTaps = base.matchFilterTaps(:); % 48-tap unit-energy IS-95 FIR
 cfg.matchFilterGroupDelay = numel(cfg.matchFilterTaps) - 1; % 47 samples (Tx+Rx combined)
 
-% Precompute one 80 ms (98304-chip) sync waveform period (continuous repetition)
+% Precompute unit-amplitude 80 ms (98304-chip) sync waveform period (scaled by syncAmplitude after overrides)
 syncBits = double(mod((0:95)' + floor((0:95)'/7), 2));
 [~, st] = convenc(syncBits, cfg.trellis);
 syncEnc = convenc(syncBits, cfg.trellis, st);
 syncInt = reshape(repelem(syncEnc, 2), 128, 3);
 syncInt = syncInt(cfg.syncPermutation, :);
-cfg.syncWave = cfg.syncAmplitude * kron(repelem(1 - 2*syncInt(:), 4), cfg.syncWalsh); % 98304x1
+syncWaveUnit = kron(repelem(1 - 2*syncInt(:), 4), cfg.syncWalsh); % 98304x1
 
 % Channel configuration
-cfg.channelMode = 'rayleigh';                 % 'awgn' or 'rayleigh'
+cfg.channelMode = 'quasi_static';             % 'awgn', 'quasi_static', or 'rayleigh'
 cfg.pathDelays = [2; 7];                      % chips (default 2-path integer geometry)
 cfg.pathPowers = [1; 0.36];                   % normalized internally to sum to 1
-cfg.speedKmh = 30;                            % mobile speed (km/h) for Rayleigh
+cfg.staticH = [];                             % optional fixed complex gains for 'quasi_static'
+cfg.speedKmh = 30;                            % mobile speed (km/h) for time-varying 'rayleigh'
 cfg.carrierFreqHz = 800e6;                    % 800 MHz -> lambda = 0.375 m
 cfg.wavelengthM = 3e8 / cfg.carrierFreqHz;    % 0.375 m
 cfg.fadingSinusoids = 64;                     % stratified SoS sinusoids per path
@@ -101,17 +107,47 @@ for k = 1:numel(names)
     cfg.(names{k}) = overrides.(names{k});
 end
 
+% Recompute rate-dependent, tail-bit, and amplitude-dependent parameters after overrides
+assert(ismember(cfg.trafficRate, [9600, 4800, 2400]), ...
+    'trafficRate must be 9600, 4800, or 2400 bit/s.');
+assert(islogical(cfg.tailBits) && isscalar(cfg.tailBits), ...
+    'tailBits must be a logical scalar.');
+cfg.rateRepetition = round(9600 / cfg.trafficRate);
+totalBitsPerFrame = round(base.payloadPerFrame / cfg.rateRepetition); % 192, 96, or 48
+if cfg.tailBits
+    cfg.tailBitCount = 8;                     % K-1 = 8 zero tail bits to flush K=9 encoder to state 0
+else
+    cfg.tailBitCount = 0;
+end
+cfg.payloadPerFrame = totalBitsPerFrame - cfg.tailBitCount; % 184/88/40 (on) or 192/96/48 (off)
+
+assert(isscalar(cfg.pilotAmplitude) && cfg.pilotAmplitude > 0, 'pilotAmplitude must be positive.');
+assert(isscalar(cfg.syncAmplitude) && cfg.syncAmplitude >= 0, 'syncAmplitude must be non-negative.');
+assert(isscalar(cfg.trafficAmplitude) && cfg.trafficAmplitude > 0, 'trafficAmplitude must be positive.');
+cfg.trafficAmplitudeEff = cfg.trafficAmplitude / sqrt(cfg.rateRepetition);
+if ~isfield(overrides, 'txScale')
+    cfg.txScale = 1 / sqrt(cfg.trafficAmplitudeEff^2 + cfg.pilotAmplitude^2 + cfg.syncAmplitude^2);
+end
+if ~isfield(overrides, 'syncWave')
+    cfg.syncWave = cfg.syncAmplitude * syncWaveUnit;
+end
+
 % Mode-specific normalization and validation
 if strcmp(cfg.channelMode, 'awgn')
     if ~isfield(overrides, 'pathDelays'), cfg.pathDelays = 2; end
     if ~isfield(overrides, 'pathPowers'), cfg.pathPowers = 1; end
 end
-assert(ismember(cfg.channelMode, {'awgn', 'rayleigh'}), 'channelMode must be awgn or rayleigh.');
+assert(ismember(cfg.channelMode, {'awgn', 'quasi_static', 'rayleigh'}), ...
+    'channelMode must be awgn, quasi_static, or rayleigh.');
 cfg.pathDelays = cfg.pathDelays(:);
 cfg.pathPowers = cfg.pathPowers(:);
 assert(numel(cfg.pathDelays) == numel(cfg.pathPowers) && ~isempty(cfg.pathDelays));
 assert(all(cfg.pathPowers > 0));
 cfg.pathPowers = cfg.pathPowers / sum(cfg.pathPowers);
+if ~isempty(cfg.staticH)
+    assert(numel(cfg.staticH) == numel(cfg.pathDelays), ...
+        'staticH must have one entry per path.');
+end
 
 cfg.wavelengthM = 3e8 / cfg.carrierFreqHz;
 cfg.speedMs = cfg.speedKmh / 3.6;

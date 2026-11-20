@@ -12,11 +12,25 @@ state.sampleRate = cfg.chipRate * cfg.samplesPerChip;
 state.stepSamples = cfg.fadingUpdateChips * cfg.samplesPerChip;
 state.sampleIndex = 0;
 
+if strcmp(cfg.channelMode, 'quasi_static')
+    state.M = 0;
+    state.omega = zeros(numPaths, 0);
+    state.phi = zeros(numPaths, 0);
+    if isfield(cfg, 'staticH') && ~isempty(cfg.staticH)
+        state.lastGridH = reshape(cfg.staticH, 1, numPaths);
+    else
+        stream = RandStream('mt19937ar', 'Seed', cfg.seed + 500000);
+        z = complex(randn(stream, 1, numPaths), randn(stream, 1, numPaths));
+        state.lastGridH = sqrt(state.pathPowers(:).' / 2) .* z;
+    end
+    return
+end
+
 if strcmp(cfg.channelMode, 'awgn') || cfg.dopplerHz == 0
     state.M = 0;
     state.omega = zeros(numPaths, 0);
     state.phi = zeros(numPaths, 0);
-    state.lastGridH = sqrt(state.pathPowers);
+    state.lastGridH = sqrt(state.pathPowers(:).');
     return
 end
 

@@ -23,6 +23,7 @@
 | [refactor-plan.md](design/refactor-plan.md) | 阶段 7 审核发现与重构计划（闭环 AGC、流式接收、硬件友好 FIR、RTL 标定开销函数、整数位搜索） | Claude |
 | [r1-streaming-float.md](design/r1-streaming-float.md) | R1 流式浮点 AGC、Searcher、导频估计、Eb 标定与 C/D BER 参考 | Codex |
 | [link-realism.md](design/link-realism.md) | L1–L2 连续流式浮点链路设计、冒烟证据、导频/重搜调优（默认 `ma_sym L=127`）、AWGN/瑞利 BER&FER 曲线、MRC/Searcher 消融与 AGC 鲁棒性报告 | Gemini |
+| [link-power.md](design/link-power.md) | P1–P4 IS-98 相对功率比、准静态两径瑞利模式、分层抽样校验、`ma_sym L=127` 曲线、速率适配、消融、P3 Finger 偏移诊断及 P4 8 bit 尾比特重跑报告 | Gemini |
 
 ## Codex 任务说明书（`specs/`）
 
@@ -43,6 +44,7 @@ Claude 派给 Codex worker 的任务说明，记录当时的需求、约束和�
 | [spec-fxperf.md](specs/spec-fxperf.md) | 定点库性能优化第 1 步：整数表示与静态精确性检查 |
 | [spec-fxpar.md](specs/spec-fxpar.md) | 定点库性能优化第 2 步：多进程并行扫描（不含缓存与 MEX） |
 | [spec-link-realism.md](specs/spec-link-realism.md) | 删除 R2；连续发射、时变两径瑞利、持续跟踪接收机的流式浮点链路 |
+| [spec-link-power.md](specs/spec-link-power.md) | IS-98 相对功率比、准静态两径瑞利（取代按车速的时变衰落）、统计方法与导频滤波、曲线重跑与手指统计 |
 
 ## 随代码生成的报告（`reports/`）
 

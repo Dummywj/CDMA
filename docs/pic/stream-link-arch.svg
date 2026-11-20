@@ -19,7 +19,7 @@
   <rect x="40" y="158" width="150" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
   <text x="115" y="186" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">同步：固定模式</text>
   <rect x="40" y="212" width="150" height="38" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
-  <text x="115" y="237" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">业务比特</text>
+  <text x="115" y="237" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">业务位 + 8 尾零</text>
 
   <rect x="230" y="212" width="170" height="38" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
   <text x="315" y="237" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">卷积编码 + 交织</text>
@@ -52,7 +52,7 @@
   <!-- Channel -->
   <rect x="1090" y="120" width="270" height="120" rx="10" fill="#fdf1e8" stroke="#c0612b" stroke-width="1.8"/>
   <text x="1225" y="150" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#8a3f14">信道</text>
-  <text x="1225" y="178" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">两径：h₁(t)、h₂(t) 瑞利衰落</text>
+  <text x="1225" y="178" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">两径 h₁、h₂：准静态瑞利</text>
   <text x="1225" y="202" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">第二径晚 5 或 5.5 chip</text>
   <text x="1225" y="226" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">+ 高斯白噪声</text>
   <line x1="1040" y1="180" x2="1088" y2="180" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
@@ -116,10 +116,10 @@
   <text x="105" y="508" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">解交织</text>
   <line x1="105" y1="430" x2="105" y2="478" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
   <rect x="40" y="560" width="130" height="44" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
-  <text x="105" y="588" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">Viterbi 译码</text>
+  <text x="105" y="588" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">Viterbi 终止译码</text>
   <line x1="105" y1="524" x2="105" y2="558" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
   <line x1="170" y1="582" x2="228" y2="582" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
-  <text x="236" y="588" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">业务比特（每 20 ms 一帧）</text>
+  <text x="236" y="588" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">业务位（每 20 ms 一帧，去掉尾零）</text>
 
   <!-- Rate legend -->
   <text x="560" y="580" font-family="Noto Sans CJK SC, sans-serif" font-size="15" font-weight="bold" fill="#3d6b35">各段的处理节拍</text>

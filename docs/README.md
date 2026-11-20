@@ -16,7 +16,8 @@
 - [06 定点量化方案](results/06-quantization.md)：各阶段量化方法与单独损失（均 <0.04 dB），全链路累计损失 C/D 约 0.021 / 0.000 dB，定点与浮点 BER 曲线。
 - [07 按硬件开销优化位宽](results/07-quant-opt.md)：定点 RTL 基线逐比特验收；三种独立搜索得到同一最优格式 `[2,2,1,2,3,3,4]`，模型开销 −6.02%、sky130 面积 −28.63%、Vivado DSP 换 LUT；按实际 Tx 能量修正后 BER 损失 C/D −0.059 / 0.157 dB，通过 0.40 dB 验收。
 
-- [08 贴近真实系统的流式链路](results/08-link-realism.md)：连续发射、持续跟踪的接收机，单径 AWGN 与时变两径瑞利；AWGN 3.30 dB，瑞利跟踪损失 0.35～0.94 dB；MRC 归一化、Searcher 重搜、AGC 冻结的对照实验。
+- [08 贴近真实系统的流式链路](results/08-link-realism.md)：连续发射、持续跟踪的接收机，单径 AWGN 与时变两径瑞利；AWGN 3.30 dB，瑞利跟踪损失 0.35～0.94 dB；MRC 归一化、Searcher 重搜、AGC 冻结的对照实验。车速相关结果已被阶段 9 取代，作为历史保留。
+- [09 真实功率比、准静态瑞利与尾比特](results/09-link-power.md)：IS-98 功率比、准静态两径瑞利（分层抽样）、每帧 8 尾零、2.4/4.8 kbit/s 速率适配；AWGN 9600 bit/s 2.51 dB、准静态瑞利约 15.2 dB，跟踪损失 0～0.08 dB；帧尾误码集中现象与弱径 ¼ chip 偏移的解释。
 
 ## 阶段 7 重构（已改方向）
 
@@ -27,7 +28,7 @@
 - [CDMA 无线数据传输项目的时代背景](tutorial/background.md)：蜂窝通信的容量压力、模拟与数字通信和多址方式的区别。
 - [CDMA 无线数据传输项目的实现路线](tutorial/route.md)：从规范冻结、浮点链路到定点、RTL 和硬件验证的基本步骤。
 - [CDMA 链路定点化入门](tutorial/quant.md)：定点化的意义与 Q 格式、链路中哪些模块要定点化、逐层调试与验收方法。
-- [流式 CDMA 链路入门](tutorial/stream-link.md)：从零讲流式实现：三路信道连续发射、两径衰落信道，接收端 AGC、后台 Searcher、导频滤波、MRC、解交织译码的节拍与状态。
+- [流式 CDMA 链路入门](tutorial/stream-link.md)：从零讲流式实现：三路信道连续发射（IS-98 功率比、加尾零、速率适配）、准静态两径瑞利信道，接收端 AGC、后台 Searcher、导频滤波、MRC、解交织译码的节拍与状态。
 - [AGC 入门](tutorial/agc.md)：为什么需要 AGC、模拟 VGA → ADC → 数字功率检测的闭环做法、ADC 加载与削峰的折中、CDMA 下 AGC 控制的是总功率。
 - [瑞利衰落信道入门](tutorial/Rayleigh.md)：AWGN、多径与瑞利衰落的关系，多普勒扩展与深衰落，Rake 与交织的分集作用，接收机为什么要持续跟踪。
 
@@ -36,6 +37,9 @@
 - [帧长度选择](decisions/01-frame-length.md)：三个帧的长度信息。
 - [基线载荷定义](decisions/02-baseline-payload.md)：业务帧固定为 192 个业务位，无 CRC、无尾零。
 - [定点化范围与验收口径](decisions/03-fixed-point-scope.md)：只做 MATLAB 与 RTL 仿真，以成形模式为基线，相对浮点损失 < 0.4 dB，硬件 Searcher 与自写 Viterbi。
+- [前向链路各信道的功率比](decisions/04-channel-power.md)：导频 : 同步 : 业务按 IS-98 相对比例（+8.6 : −0.4 : 0 dB），单用户。
+- [瑞利信道的时变模型：准静态](decisions/05-quasi-static-channel.md)：用户不移动，两径增益每次通话随机抽取、通话内不变，不再按车速仿真。
+- [业务帧加卷积码尾比特](decisions/06-tail-bits.md)：新链路每帧加 8 个尾零并按归零状态译码，业务位 184 / 88 / 40（9600 / 4800 / 2400 bit/s），不加 CRC。
 
 ## 图示（`pic/`）
 
@@ -66,6 +70,9 @@
 | `link-pilot-filter.png` 导频滤波长度与跟踪损失（MATLAB 输出） | 08-link-realism |
 | `link-awgn-ber.png` 新链路单径 AWGN 的 BER/FER（MATLAB 输出） | 08-link-realism |
 | `link-rayleigh-ber.png` 新链路两径瑞利的 BER（MATLAB 输出） | 08-link-realism |
+| `link-power-awgn-ber.png` 加尾零后单径 AWGN 三速率 BER 与 FER（MATLAB 输出） | 09-link-power |
+| `link-power-qs-ber.png` 加尾零后准静态两径瑞利的 BER（MATLAB 输出） | 09-link-power |
+| `link-power-tail-profile.png` AWGN 3 dB 下逐比特位置误码率，有无尾零对照（MATLAB 输出） | 09-link-power |
 
 ## 参考材料
 

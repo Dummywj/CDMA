@@ -98,5 +98,56 @@ for g = 1:numel(geoms)
         mat2str(geoms{g}.'), r.measuredBits, r.measuredBits, r.frozenErrors, r.measuredBits, 100*r.fingerWithin1Frac);
 end
 
+%% 4. Quasi-static two-path Rayleigh alignment and per-call CN(0, P_k) statistics
+for g = 1:numel(geoms)
+    cfgQ = link_config(struct('channelMode', 'quasi_static', 'pathDelays', geoms{g}, ...
+        'pathPowers', [1; 0.36], 'staticH', [0.8 + 0.3j, -0.4 + 0.4j], ...
+        'pilotFilterMode', 'ma_sym', 'pilotFilterLen', 767, ...
+        'noiseEnabled', false, 'startupFrames', 5, 'measureFrames', 10, 'runGenie', true));
+    r = link_run(cfgQ);
+    assert(r.trackErrors == 0 && r.genieErrors == 0, ...
+        'Noiseless quasi-static %s failed: track=%d genie=%d', ...
+        mat2str(geoms{g}.'), r.trackErrors, r.genieErrors);
+    assert(r.fingerExactFrac == 1, 'Noiseless quasi-static %s did not lock exact delay', mat2str(geoms{g}.'));
+    fprintf('Noiseless quasi-static %s (L=767) PASS (0/%d errors, lock=100%%)\n', ...
+        mat2str(geoms{g}.'), r.measuredBits);
+end
+
+nDraw = 2000;
+hDraw = complex(zeros(nDraw, 2));
+cfgDraw = link_config(struct('channelMode', 'quasi_static', ...
+    'pathDelays', [2; 7], 'pathPowers', [1; 0.36], 'seed', 900001));
+for d = 1:nDraw
+    cfgDraw.seed = 900000 + d;
+    stQ = link_fading_init(cfgDraw);
+    hDraw(d, :) = stQ.lastGridH;
+end
+qPow = mean(abs(hDraw).^2, 1);
+qTarget = [1, 0.36] / 1.36;
+assert(all(abs(qPow - qTarget) ./ qTarget < 0.08), 'Quasi-static mean power mismatch: %s', mat2str(qPow));
+qCorr = abs(mean(hDraw(:,1) .* conj(hDraw(:,2)))) / sqrt(qPow(1)*qPow(2));
+assert(qCorr < 0.08, 'Quasi-static cross-path correlation too high: %.4f', qCorr);
+fprintf('Quasi-static CN(0, P_k) stats PASS (pow=[%.4f, %.4f] vs [%.4f, %.4f], crossCorr=%.4f)\n', ...
+    qPow(1), qPow(2), qTarget(1), qTarget(2), qCorr);
+
+%% 5. Rate adaptation (9600/4800/2400 bit/s) noiseless alignment (tailBits on & off)
+for tailFlag = [true, false]
+    for rate = [9600, 4800, 2400]
+        cfgRt = link_config(struct('channelMode', 'quasi_static', 'pathDelays', [2; 7], ...
+            'pathPowers', [1; 0.36], 'staticH', [0.8 + 0.3j, -0.4 + 0.4j], ...
+            'trafficRate', rate, 'tailBits', tailFlag, 'noiseEnabled', false, ...
+            'startupFrames', 5, 'measureFrames', 10, 'runGenie', true));
+        r = link_run(cfgRt);
+        assert(r.trackErrors == 0 && r.genieErrors == 0, ...
+            'Noiseless rate %d (tail=%d) failed: track=%d genie=%d', ...
+            rate, tailFlag, r.trackErrors, r.genieErrors);
+        expPay = (192 / (9600 / rate)) - 8 * double(tailFlag);
+        assert(cfgRt.payloadPerFrame == expPay && r.measuredBits == 10 * expPay, ...
+            'Unexpected payload bit count for rate %d (tail=%d)', rate, tailFlag);
+        fprintf('Noiseless rate %d bit/s (tail=%d, payload=%d) PASS (0/%d errors, R=%d)\n', ...
+            rate, tailFlag, expPay, r.measuredBits, cfgRt.rateRepetition);
+    end
+end
+
 fprintf('verify_link ALL PASS\n');
 end
