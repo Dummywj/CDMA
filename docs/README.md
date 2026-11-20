@@ -18,6 +18,7 @@
 
 - [08 贴近真实系统的流式链路](results/08-link-realism.md)：连续发射、持续跟踪的接收机，单径 AWGN 与时变两径瑞利；AWGN 3.30 dB，瑞利跟踪损失 0.35～0.94 dB；MRC 归一化、Searcher 重搜、AGC 冻结的对照实验。车速相关结果已被阶段 9 取代，作为历史保留。
 - [09 真实功率比、准静态瑞利与尾比特](results/09-link-power.md)：IS-98 功率比、准静态两径瑞利（分层抽样）、每帧 8 尾零、2.4/4.8 kbit/s 速率适配；AWGN 9600 bit/s 2.51 dB、准静态瑞利约 15.2 dB，跟踪损失 0～0.08 dB；帧尾误码集中现象与弱径 ¼ chip 偏移的解释。
+- [10 流式链路的宽位定点模型](results/10-link-fx.md)：模拟/数字边界与 9 个模块开关、8 项硬件化改写、同步信道 4 个预留接口；宽位定点与浮点交点差 ≤ 0.005 dB、0 溢出；Viterbi 回溯深度建议（整帧 6 KB，或深度 96 / 3 KB）。不做位宽压缩。
 
 ## 阶段 7 重构（已改方向）
 
@@ -73,6 +74,7 @@
 | `link-power-awgn-ber.png` 加尾零后单径 AWGN 三速率 BER 与 FER（MATLAB 输出） | 09-link-power |
 | `link-power-qs-ber.png` 加尾零后准静态两径瑞利的 BER（MATLAB 输出） | 09-link-power |
 | `link-power-tail-profile.png` AWGN 3 dB 下逐比特位置误码率，有无尾零对照（MATLAB 输出） | 09-link-power |
+| `link-fx-boundary` 宽位定点链路的模拟/数字边界与 9 个模块开关 | 10-link-fx |
 
 ## 参考材料
 

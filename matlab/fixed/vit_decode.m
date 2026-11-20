@@ -93,7 +93,11 @@ for k = 1:N
         end
     end
     if k>cfg.depth
-        state = best;
+        if cfg.terminated && k==N
+            state = ones(1,F);
+        else
+            state = best;
+        end
         for j = k:-1:k-cfg.depth+1
             ix = state+offsets;
             h = history(:,:,j);
@@ -102,7 +106,11 @@ for k = 1:N
         decoded(k-cfg.depth,:) = state>128;
     end
 end
-state=best;
+if cfg.terminated
+    state = ones(1,F);
+else
+    state = best;
+end
 for j=N:-1:N-cfg.depth+1
     decoded(j,:) = state>128;
     ix=state+offsets; h=history(:,:,j);
@@ -113,10 +121,12 @@ end
 
 function cfg = defaults(cfg)
 d = struct('mode','float','q',4,'scale',2,'shift',0,'input','soft', ...
-    'normalization','minimum','metricWidth',10,'branchWidth',[], 'depth',40);
+    'normalization','minimum','metricWidth',10,'branchWidth',[], 'depth',40, ...
+    'terminated',false);
 names = fieldnames(d);
 for k=1:numel(names)
     if ~isfield(cfg,names{k}), cfg.(names{k})=d.(names{k}); end
 end
+validateattributes(cfg.terminated,{'logical'},{'scalar'});
 if isempty(cfg.branchWidth), cfg.branchWidth=cfg.q+1; end
 end

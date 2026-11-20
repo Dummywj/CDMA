@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640">
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,1 L11,6 L0,11 Z" fill="#284b63"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1400" height="640" fill="#ffffff"/>
+  <text x="700" y="36" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="24" font-weight="bold" fill="#1d2d3a">阶段 10 宽位定点链路：模拟 / 数字边界与 9 个模块开关</text>
+
+  <!-- Band 1: digital Tx -->
+  <rect x="20" y="56" width="1360" height="130" rx="10" fill="#eef4fa" stroke="#284b63" stroke-width="1.5"/>
+  <text x="36" y="82" font-family="Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#284b63">数字域 · 发射机（定点）</text>
+
+  <rect x="60" y="100" width="200" height="66" rx="6" fill="#f2f2f2" stroke="#7a7a7a" stroke-width="1.5"/>
+  <text x="160" y="139" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">导频 / 同步 / 业务</text>
+
+  <rect x="330" y="100" width="300" height="66" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="480" y="128" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">Tx 基带：Walsh、PN、三路合并</text>
+  <text x="480" y="153" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#c0612b">开关 Tx</text>
+
+  <rect x="700" y="100" width="260" height="66" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="830" y="128" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">发射成形 FIR（48 抽头）</text>
+  <text x="830" y="153" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#c0612b">开关 TxFIR</text>
+
+  <line x1="260" y1="133" x2="328" y2="133" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="630" y1="133" x2="698" y2="133" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="1090" y="123" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" fill="#555555">发射波形（DAC 未建模）</text>
+
+  <!-- Band 2: analog -->
+  <rect x="20" y="206" width="1360" height="110" rx="10" fill="#fdf3ea" stroke="#c0612b" stroke-width="1.5"/>
+  <text x="36" y="232" font-family="Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#c0612b">模拟域（保持双精度浮点）</text>
+
+  <rect x="1100" y="236" width="240" height="60" rx="6" fill="#ffffff" stroke="#c0612b" stroke-width="1.5"/>
+  <text x="1220" y="271" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">多径 + 准静态瑞利衰落</text>
+  <rect x="850" y="236" width="160" height="60" rx="6" fill="#ffffff" stroke="#c0612b" stroke-width="1.5"/>
+  <text x="930" y="271" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">+ AWGN 噪声</text>
+  <rect x="560" y="236" width="200" height="60" rx="6" fill="#ffffff" stroke="#c0612b" stroke-width="1.5"/>
+  <text x="660" y="271" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">VGA 模拟增益</text>
+
+  <line x1="1100" y1="266" x2="1012" y2="266" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="850" y1="266" x2="762" y2="266" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Band 3: digital Rx -->
+  <rect x="20" y="336" width="1360" height="252" rx="10" fill="#eef4fa" stroke="#284b63" stroke-width="1.5"/>
+  <text x="1364" y="362" text-anchor="end" font-family="Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#284b63">数字域 · 接收机（定点）</text>
+
+  <!-- AGC -->
+  <rect x="300" y="352" width="180" height="50" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="390" y="373" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">AGC 功率检测</text>
+  <text x="390" y="394" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#c0612b">开关 AGC</text>
+  <path d="M215,416 V377 H298" fill="none" stroke="#284b63" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="680" y="331" font-family="Noto Sans CJK SC, sans-serif" font-size="13" fill="#c0612b">整数增益档位 gainIdx</text>
+
+  <!-- main row -->
+  <rect x="60" y="416" width="180" height="70" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="150" y="445" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">ADC 量化</text>
+  <text x="150" y="471" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#c0612b">开关 ADC</text>
+
+  <rect x="300" y="416" width="180" height="70" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="390" y="445" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">匹配 FIR</text>
+  <text x="390" y="471" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#c0612b">开关 MF</text>
+
+  <rect x="540" y="416" width="200" height="70" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="640" y="445" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">导频解扩 + 滑动平均</text>
+  <text x="640" y="471" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#c0612b">开关 Pilot</text>
+
+  <rect x="800" y="416" width="240" height="70" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="920" y="445" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">业务解扩 + MRC + 解交织</text>
+  <text x="920" y="471" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#c0612b">开关 Rake</text>
+
+  <rect x="1100" y="416" width="180" height="70" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="1190" y="445" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="16" fill="#1d2d3a">Viterbi 终止译码</text>
+  <text x="1190" y="471" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#c0612b">开关 Viterbi</text>
+
+  <line x1="240" y1="451" x2="298" y2="451" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="480" y1="451" x2="538" y2="451" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="740" y1="451" x2="798" y2="451" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="1040" y1="451" x2="1098" y2="451" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="1280" y1="451" x2="1358" y2="451" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="1320" y="440" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#1d2d3a">比特</text>
+
+  <!-- Searcher -->
+  <rect x="540" y="518" width="240" height="54" rx="6" fill="#ffffff" stroke="#284b63" stroke-width="1.5"/>
+  <text x="660" y="541" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="15" fill="#1d2d3a">Searcher 多径搜索</text>
+  <text x="660" y="563" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#c0612b">开关 Searcher</text>
+  <path d="M390,486 V545 H538" fill="none" stroke="#284b63" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="640" y1="518" x2="640" y2="488" stroke="#284b63" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M780,545 H920 V488" fill="none" stroke="#284b63" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="850" y="538" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" fill="#555555">Finger 时延</text>
+
+  <text x="700" y="620" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="14" fill="#555555">橙色字为模块开关 cfg.fixed.&lt;名称&gt;，9 个开关可单独切换浮点 / 定点</text>
+  <!-- cross-band connectors drawn last -->
+  <path d="M960,133 H1220 V234" fill="none" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M560,266 H150 V414" fill="none" stroke="#284b63" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M390,352 V326 H660 V298" fill="none" stroke="#c0612b" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+</svg>
