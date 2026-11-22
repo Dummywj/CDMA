@@ -33,6 +33,7 @@ VECTOR_FIELDS = ["frames", "bit_errors", "active_frames", "vit_rail_codes", "str
 SIM_FIELDS = ["mf_samples", "agc_blocks", "decisions", "energy_pairs", "assignments",
               "hhat_symbols", "mrc_symbols", "vit_codes", "decoded_bits", "done_frames",
               "max_decision_clocks"]
+CYCLE_FIELDS = ["max_pilot_cycles", "max_decoder_cycles", "max_decode_after_load"]
 
 
 def logged(command, log, env=None):
@@ -61,17 +62,19 @@ def generate(table, label, case_dir):
     return {} if result else record(log, "VECTOR", VECTOR_FIELDS)
 
 
-def build(directory, simulator):
+def build(directory, simulator, sram22):
     log = directory / (simulator + "-build.log")
+    definitions = ["-DLINK_SRAM22"] if sram22 else []
     if simulator == "verilator":
         executable = directory / "obj_dir/Vtb_rx_top"
         result = logged(["verilator", "--binary", "--timing", "--timescale", "1ns/1ns",
                          "-Wno-fatal", "-j", "2", "--top-module", "tb_rx_top",
-                         f"-I{directory}", f"-I{RTL}", "--Mdir", directory / "obj_dir", *SOURCES], log)
+                         *definitions, f"-I{directory}", f"-I{RTL}", "--Mdir", directory / "obj_dir",
+                         *SOURCES], log)
         return [executable] if result == 0 else []
     executable = directory / "top.vvp"
     result = logged(["iverilog", "-g2012", "-s", "tb_rx_top", f"-I{directory}", f"-I{RTL}",
-                     "-o", executable, *SOURCES], log)
+                     *definitions, "-o", executable, *SOURCES], log)
     return ["vvp", executable] if result == 0 else []
 
 
@@ -96,6 +99,7 @@ def compare(executable, directory, simulator, metadata, negative):
     else:
         counts = record(log, "PASS", SIM_FIELDS)
         row.update(counts)
+        row.update(record(log, "CYCLES", CYCLE_FIELDS))
         if result or not counts:
             row["status"] = "MISMATCH"
     return row
@@ -110,10 +114,14 @@ def main():
     parser.add_argument("--quick", action="store_true", help="Run the short wide Verilator case")
     parser.add_argument("--table", type=Path, action="append", help="Run selected random-width cases")
     parser.add_argument("--wide-only", action="store_true", help="Run the wide matrix and cross-checks")
+    parser.add_argument("--full-table", type=Path, help="Run the full receiver matrix with this width table")
+    parser.add_argument("--sram22", action="store_true", help="Enable SRAM22 on width tables that fit")
     parser.add_argument("--reuse-vectors", action="store_true", help="Reuse MATLAB vectors from this output directory")
     parser.add_argument("--reuse-build", action="store_true", help="Reuse simulators from this output directory")
     parser.add_argument("--vectors-only", action="store_true", help="Generate MATLAB vectors for replay on another host")
     args = parser.parse_args()
+    if args.full_table and (args.table or args.quick or args.wide_only):
+        parser.error("--full-table already selects a single table and the full case matrix")
     matlab_limit = 18 if args.vectors_only and HOST == "cherry-server" else 8
     if not 1 <= args.jobs <= matlab_limit:
         parser.error(f"--jobs must be between 1 and {matlab_limit}")
@@ -121,10 +129,11 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     random_dir = LINK / "widths/random"
     manifest = json.loads((random_dir / "manifest.json").read_text())
-    tables = [(WIDE, (SHORT,) if args.quick else WIDE_CASES)]
+    main_table = args.full_table.resolve() if args.full_table else WIDE
+    tables = [(main_table, (SHORT,) if args.quick else WIDE_CASES)]
     if args.table:
         tables = [(path.resolve(), NARROW_CASES) for path in args.table]
-    elif not args.quick and not args.wide_only:
+    elif not args.quick and not args.wide_only and not args.full_table:
         tables += [(random_dir / name, NARROW_CASES) for name in manifest["files"]]
     if args.vectors_only:
         with ThreadPoolExecutor(args.jobs) as vectors:
@@ -147,7 +156,8 @@ def main():
                 subprocess.run([sys.executable, LINK / "scripts/gen_width_pkg.py", table,
                                 "-o", directory / "link_width_pkg.svh"], check=True,
                                stdout=subprocess.DEVNULL)
-            build_results[(table, "verilator")] = builders.submit(simulator_build, directory, "verilator")
+            build_results[(table, "verilator")] = builders.submit(
+                simulator_build, directory, "verilator", args.sram22)
             for label in cases:
                 case_dir = directory / label
                 if args.reuse_vectors:
@@ -155,14 +165,14 @@ def main():
                 else:
                     vector_results[(table, label)] = vectors.submit(generate, table, label, case_dir)
         if full_wide:
-            build_results[(WIDE, "iverilog")] = builders.submit(
-                simulator_build, output / WIDE.stem, "iverilog")
+            build_results[(main_table, "iverilog")] = builders.submit(
+                simulator_build, output / main_table.stem, "iverilog", args.sram22)
         with ThreadPoolExecutor(4) as runners:
             cases_to_run = [(table, label, "verilator", False)
                             for table, cases in tables for label in cases]
             if full_wide:
-                cases_to_run.insert(0, (WIDE, SHORT, "iverilog", False))
-                cases_to_run.insert(0, (WIDE, SHORT, "verilator", True))
+                cases_to_run.insert(0, (main_table, SHORT, "iverilog", False))
+                cases_to_run.insert(0, (main_table, SHORT, "verilator", True))
 
             def run_one(item):
                 table, label, simulator, negative = item
@@ -176,7 +186,7 @@ def main():
             with (output / "summary.csv").open("w", newline="") as stream:
                 writer = csv.DictWriter(
                     stream, fieldnames=["table", "case", "host", "vector_host", "simulator", "status", "log",
-                                        *VECTOR_FIELDS, *SIM_FIELDS])
+                                        *VECTOR_FIELDS, *SIM_FIELDS, *CYCLE_FIELDS])
                 writer.writeheader()
                 failed = False
                 for row in runners.map(run_one, cases_to_run):
@@ -191,7 +201,7 @@ def reuse_vectors(directory):
     return record(log, "VECTOR", VECTOR_FIELDS) if log.is_file() else {}
 
 
-def reuse_build(directory, simulator):
+def reuse_build(directory, simulator, _sram22):
     if simulator == "verilator":
         executable = directory / "obj_dir/Vtb_rx_top"
         return [executable] if executable.is_file() else []

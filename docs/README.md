@@ -21,6 +21,7 @@
 - [10 流式链路的宽位定点模型](results/10-link-fx.md)：模拟/数字边界与 9 个模块开关、8 项硬件化改写、同步信道 4 个预留接口；宽位定点与浮点交点差 ≤ 0.005 dB、0 溢出；Viterbi 回溯深度建议（整帧 6 KB，或深度 96 / 3 KB）。不做位宽压缩。
 - [11 接收机 RTL、开销函数与量化噪声函数](results/11-link-rtl-cost-noise.md)：接收机 RTL 架构与逐比特回归（63 组用例 0 差异）；按 10 类器件拆分的 sky130 面积开销函数（留出逻辑误差 ≤ 4.98%）；量化噪声函数的模型、配对耦合实验（误差 ≤ 0.032 dB）与未通过的多节点验收（AWGN 最大低估 0.118 dB）。
 - [12 接收机位宽搜索与验证](results/12-link-width-search.md)：枚举 / 二分 / 贪心三种搜索，两轮余量（QS 预测 ≤ 0.15 dB）；最终表面积 −76%（1,542,967 μm²），BER 损失 AWGN 0.22、QS 0.31 / 0.26 dB，RTL 逐比特一致；完整逐节点位宽表与模块面积。
+- [13 存储阵列改用 SRAM 宏](results/13-link-sram.md)：`surv_ram`、导频、Viterbi 工作存储、解交织、业务符号环改用 5 个 SRAM22 宏，Searcher 等保留 DFF；Yosys 面积 1,650,782 → 1,007,438 μm²（−39%），RTL 逐比特一致，78.6 MHz 下 TT/SS/FF 宏接口时序通过（未含后端）。
 
 ## 阶段 7 重构（已改方向）
 
@@ -84,6 +85,7 @@
 | `link-noise-viterbi.png` Viterbi 输入量化与回溯深度损失（Python 输出） | 11-link-rtl-cost-noise |
 | `link-final-widths` 最终位宽表：接收机信号流、关键位宽与模块面积 | 12-link-width-search |
 | `link-search-ber` 第二轮三张表的模型预测与 BER 实测损失 | 12-link-width-search |
+| `link-sram-area` 接收机面积构成：全 DFF 与两步换宏 | 13-link-sram |
 
 ## 参考材料
 

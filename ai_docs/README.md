@@ -33,6 +33,8 @@
 | [link-rtl-top.md](design/link-rtl-top.md) | 接收机顶层接口、全链路逐位回归、覆盖统计与 sky130 面积分解 | Codex |
 | [link-noise.md](design/link-noise.md) | 接收机位宽表量化噪声与损失函数建模（理论增益、饱和模型、非线性项）与三场景实测验证（N0–N3） | Gemini、Codex |
 | [link-verify.md](design/link-verify.md) | 候选接收机位宽表配对 BER、逐位 RTL、sky130 综合和最终表复测 | Codex |
+| [link-sram-eval.md](design/link-sram-eval.md) | sky130 SRAM、SRAM22、DFFRAM 与 DFF 存储面积及端口访问评估 | Codex |
+| [link-sram-rtl.md](design/link-sram-rtl.md) | SRAM22 宏接口时序筛选与接收机 RTL 集成验证 | Codex |
 | [link-search-bisect.md](design/link-search-bisect.md) | 接收机位宽二分搜索、预算曲线及六张候选表的面积和损失 | Codex |
 | [link-search-enum.md](design/link-search-enum.md) | 接收机位宽枚举、面积下界、三个 AWGN 预算与候选表分解 | Codex |
 | [link-search-greedy.md](design/link-search-greedy.md) | 接收机边际贪心位宽搜索、单步与双步改进、六张候选表和三档 AWGN 预算结果 | Codex |

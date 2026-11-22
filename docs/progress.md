@@ -66,7 +66,7 @@
 
 | 优先级 | 事项 | 说明 |
 | --- | --- | --- |
-| 高 | `link-rtl` squash 合并到 `main` | 阶段 11、12 的 RTL、开销函数、噪声函数、搜索与验证 |
+| 完成 | 大存储阵列改用 SRAM 宏 | 分支 `link-sram`：`surv_ram`、`pilot_ram`、Viterbi 工作阵列、`deint_ram`、`traffic_ram` 改用 SRAM22 宏（共 5 个）；Searcher 阵列（每码片访问次数超出单端口宏）、`branch_metric`、`rx_delay_ram` 保留触发器。78.6 MHz 下 TT/SS/FF 时序通过，RTL 与定点模型 bit-exact，Yosys 面积 1.65 → 1.01 M µm²（−39%，未计宏间距和后端）。详见[阶段 13](results/13-link-sram.md)，明细 [`link-sram-rtl.md`](../ai_docs/design/link-sram-rtl.md) |
 | 可选 | 改进噪声模型 | 模型在搜索出的表上偏乐观（第二轮 QS 低估 0.03～0.16 dB），目前靠 0.25 dB 经验余量和 BER 兜底 |
 | 可选 | 枚举法继续定界 | 面积下界与可行解的差距上界仍有 26～29% |
 | 可选 | 时序评估 | 目前没有时钟约束下的时序数据 |

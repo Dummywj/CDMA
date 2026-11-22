@@ -42,6 +42,8 @@ module tb_rx_top;
     integer mf_count = 0, gain_count = 0, decisions = 0, energy_count = 0, assignments = 0;
     integer hhats = 0, mrcs = 0, codes = 0, bits = 0, done = 0, frame_starts = 0;
     integer search_chips = 0, max_decision_latency = 0;
+    integer symbol_start = 0, decoder_start = 0, last_soft = 0;
+    integer max_pilot_cycles = 0, max_decoder_cycles = 0, max_decode_after_load = 0;
     integer sample_index, next_gain, expected_energy;
     bit negative;
     logic [63:0] walsh_0, walsh_1;
@@ -114,7 +116,7 @@ module tb_rx_top;
 
         // The last sample has already entered the MF. Allow the last frame
         // to drain, then check that every reference record was consumed.
-        for (integer drain = 0; drain < 120000 && done < frames; drain++)
+        for (integer drain = 0; drain < 4096 * 384 && done < frames; drain++)
             @(negedge clk);
         repeat (16) @(negedge clk);
         if (mf_count != samples || gain_count != blocks || decisions != frames ||
@@ -127,6 +129,7 @@ module tb_rx_top;
                 done, frame_starts, search_chips);
         $display("PASS,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d", mf_count, gain_count, decisions,
             energy_count, assignments, hhats, mrcs, codes, bits, done, max_decision_latency);
+        $display("CYCLES,%0d,%0d,%0d", max_pilot_cycles, max_decoder_cycles, max_decode_after_load);
         $finish;
     end
 
@@ -135,6 +138,8 @@ module tb_rx_top;
         integer d0, d1, active, changed, peak0, peak1, floor_count, seg0, seg1, code, delay_index;
         if (!rst) begin
             cycle = cycle + 1;
+            if (dut.sym_valid)
+                symbol_start = cycle;
             if (window_error)
                 $fatal(1, "Searcher window error at sweep %0d", decisions);
             if (gain_valid) begin
@@ -200,6 +205,9 @@ module tb_rx_top;
                 assignments = assignments + 1;
             end
             if (dut.aligned_valid) begin
+                // These registered pulses are sampled one edge after assertion.
+                if (cycle - symbol_start - 1 > max_pilot_cycles)
+                    max_pilot_cycles = cycle - symbol_start - 1;
                 if ($fscanf(hhat_file, "%d %d %d %d", i0, q0, i1, q1) != 4)
                     $fatal(1, "Unexpected hHat symbol %0d", hhats);
                 if (longint'($signed(dut.hhat_i[0+:`W_PIL_HHAT])) !== i0 ||
@@ -218,11 +226,13 @@ module tb_rx_top;
                 mrcs = mrcs + 1;
             end
             if (dut.viterbi_start && dut.viterbi_ready) begin
+                decoder_start = cycle;
                 if ($fscanf(frame_active_file, "%d", active) != 1 || int'(dut.frame_any_active) !== active)
                     $fatal(1, "MRC active frame %0d actual=%0d expected=%0d", frame_starts, dut.frame_any_active, active);
                 frame_starts = frame_starts + 1;
             end
             if (dut.soft_code_valid) begin
+                last_soft = cycle;
                 if ($fscanf(vit_file, "%d %d", expected_soft, code) != 2 ||
                     longint'(dut.soft_out) !== expected_soft || int'(dut.soft_code) !== code)
                     $fatal(1, "Viterbi input %0d actual=(%0d,%0d) expected=(%0d,%0d)",
@@ -234,8 +244,13 @@ module tb_rx_top;
                     $fatal(1, "Decoded payload bit %0d actual=%0d expected=%0d", bits, bit_out, code);
                 bits = bits + 1;
             end
-            if (frame_done)
+            if (frame_done) begin
+                if (cycle - decoder_start - 1 > max_decoder_cycles)
+                    max_decoder_cycles = cycle - decoder_start - 1;
+                if (cycle - last_soft - 1 > max_decode_after_load)
+                    max_decode_after_load = cycle - last_soft - 1;
                 done = done + 1;
+            end
         end
     end
 endmodule

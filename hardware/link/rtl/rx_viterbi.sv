@@ -31,12 +31,22 @@ module rx_viterbi #(
     localparam int MAX_TOTAL = 192;
     localparam int SURV_ROWS = VIT_TB_DEPTH < MAX_TOTAL ? VIT_TB_DEPTH : MAX_TOTAL;
     localparam int ROW_W = SURV_ROWS > 1 ? $clog2(SURV_ROWS) : 1;
-    localparam int SURV_ADDR_W = $clog2(SURV_ROWS * 256);
     localparam int SOFT_FRAC = F_RK_SOFT - VIT_SHIFT;
     localparam int PATH_SUM_W = (VIT_BW > VIT_MW ? VIT_BW : VIT_MW) + 1;
     localparam logic [7:0] MAX_DEPTH = 8'(SURV_ROWS);
 
-    typedef enum logic [2:0] {IDLE, LOAD, BRANCH, ACS, NORMALIZE, TRACE, OUTPUT_BITS} phase_t;
+`ifdef LINK_SRAM22
+    localparam bit USE_SRAM22 = SURV_ROWS <= 64;
+    localparam bit USE_SMALL_SRAM = VIT_Q <= 8 && VIT_MW + 1 <= 8;
+`else
+    localparam bit USE_SRAM22 = 1'b0;
+    localparam bit USE_SMALL_SRAM = 1'b0;
+`endif
+
+    typedef enum logic [3:0] {
+        IDLE, LOAD, BRANCH, ACS, NORMALIZE, TRACE, OUTPUT_BITS, TRACE_READ, TRACE_CAPTURE,
+        SOFT_READ, SOFT_CAPTURE, OUTPUT_READ, OUTPUT_CAPTURE
+    } phase_t;
     phase_t phase;
     logic [7:0] n_total, n_payload, depth;
     logic terminated;
@@ -47,14 +57,9 @@ module rx_viterbi #(
     logic [7:0] trace_state, trace_idx, trace_left, best_state;
     logic [VIT_MW-1:0] min_metric;
 
-    logic [VIT_Q-1:0] vit_in_even [0:MAX_TOTAL-1];
-    logic [VIT_Q-1:0] vit_in_odd [0:MAX_TOTAL-1];
-    // The two path banks alternate writes between the ACS and normalization phases.
-    logic [VIT_MW:0] pm_raw [0:255];
-    logic [VIT_MW:0] pm_even [0:127];
-    logic [VIT_MW:0] pm_odd [0:127];
-    logic surv_ram [0:SURV_ROWS*256-1];
-    logic dec_buf [0:MAX_TOTAL-1];
+    logic [7:0] calc_idx;
+    logic do_acs, metric_done, work_write_pending;
+    logic write_decision;
     logic [VIT_BW-1:0] branch_metric [0:3];
 
     logic signed [W_RK_SOFT:0] neg_soft;
@@ -109,20 +114,18 @@ module rx_viterbi #(
     assign soft_ready = rst_n && phase == LOAD;
     assign soft_code_valid = soft_ready && soft_valid;
     assign bit_valid = rst_n && phase == OUTPUT_BITS;
-    assign bit_out = dec_buf[out_idx];
+
 
     logic [VIT_Q-1:0] symbol_a, symbol_b, cost_a, cost_b;
     logic [VIT_BW-1:0] bm_next;
     // Complement is exact in an unsigned VIT_Q-bit word. VIT_BW >= VIT_Q+1.
-    assign symbol_a = vit_in_even[step_idx];
-    assign symbol_b = vit_in_odd[step_idx];
     assign cost_a = symbol_a ^ {VIT_Q{branch_idx[1]}};
     assign cost_b = symbol_b ^ {VIT_Q{branch_idx[0]}};
     assign bm_next = VIT_BW'(cost_a) + VIT_BW'(cost_b);
 
     logic [8:0] trellis_reg;
     logic [1:0] outputs_even;
-    logic [VIT_MW:0] prev_even, prev_odd;
+    logic [VIT_MW:0] prev_even, prev_odd, stored_even, stored_odd;
     logic [PATH_SUM_W-1:0] sum_even, sum_odd;
     logic [VIT_MW-1:0] metric_even, metric_odd, acs_metric;
     logic acs_valid, pick_odd;
@@ -131,11 +134,11 @@ module rx_viterbi #(
 
     // Predecessors of s are {s[6:0], 0} and {s[6:0], 1}.
     // Both octal polynomials have tap 0 set, so the odd output is the complement.
-    assign trellis_reg = {state_idx, 1'b0};
+    assign trellis_reg = {calc_idx, 1'b0};
     assign outputs_even = {^(trellis_reg & 9'o753), ^(trellis_reg & 9'o561)};
-    assign prev_even = step_idx == 0 ? {state_idx[6:0] == 0, {VIT_MW{1'b0}}}
-                                     : pm_even[state_idx[6:0]];
-    assign prev_odd = step_idx == 0 ? '0 : pm_odd[state_idx[6:0]];
+    assign prev_even = step_idx == 0 ? {calc_idx[6:0] == 0, {VIT_MW{1'b0}}}
+                                     : stored_even;
+    assign prev_odd = step_idx == 0 ? '0 : stored_odd;
     assign sum_even = PATH_SUM_W'(prev_even[VIT_MW-1:0])
                     + PATH_SUM_W'(branch_metric[outputs_even]);
     assign sum_odd = PATH_SUM_W'(prev_odd[VIT_MW-1:0])
@@ -145,37 +148,185 @@ module rx_viterbi #(
     assign pick_odd = prev_odd[VIT_MW] && (!prev_even[VIT_MW] || metric_odd < metric_even);
     assign acs_metric = pick_odd ? metric_odd : metric_even;
     assign acs_valid = prev_even[VIT_MW] || prev_odd[VIT_MW];
-    assign raw_metric = pm_raw[state_idx];
     assign normalized_metric = raw_metric[VIT_MW] ? raw_metric[VIT_MW-1:0] - min_metric : '0;
 
     logic [ROW_W-1:0] last_row;
     logic last_step, surv_pick;
     assign last_row = ROW_W'(depth - 1'b1);
     assign last_step = step_idx == n_total - 1'b1;
-    assign surv_pick = surv_ram[SURV_ADDR_W'({trace_row, trace_state})];
 
-    // Memories have no resets. Each live entry is written before its first read.
-    always_ff @(posedge clk) begin
-        if (soft_code_valid && !load_idx[0])
-            vit_in_even[load_idx[8:1]] <= soft_code;
-        if (soft_code_valid && load_idx[0])
-            vit_in_odd[load_idx[8:1]] <= soft_code;
-        if (rst_n && phase == BRANCH)
-            branch_metric[branch_idx] <= bm_next;
-        if (rst_n && phase == ACS) begin
-            pm_raw[state_idx] <= {acs_valid, acs_metric};
-            surv_ram[SURV_ADDR_W'({surv_row, state_idx})] <= pick_odd;
+    assign write_decision = rst_n && phase == TRACE &&
+        ((trace_left != 0 && last_step) || (trace_left == 0 && step_idx >= depth));
+
+    if (USE_SMALL_SRAM) begin : gen_work_sram
+        // Words 0..127 hold two normalized bytes and two raw bytes.
+        // Words 128..223 hold two soft pairs. Traceback replaces only bytes
+        // from steps already consumed, so the same space holds decoded bits.
+        logic [8:0] issue_idx;
+        logic capture_slot, metric_run, metric_compute;
+        logic [7:0] result_idx;
+        logic [31:0] macro_q, metric_word, write_data;
+        logic [7:0] write_addr, read_addr;
+        logic [3:0] write_mask;
+        logic read_enable, write_pending;
+        logic [VIT_Q-1:0] load_even;
+        logic [15:0] soft_pair;
+        logic [31:0] decoded_word;
+
+        assign metric_run = phase == ACS || phase == NORMALIZE;
+        assign metric_compute = metric_run && !capture_slot && issue_idx != 0;
+        assign work_write_pending = write_pending;
+        assign calc_idx = result_idx;
+        assign do_acs = rst_n && phase == ACS && metric_compute;
+        assign metric_done = capture_slot && issue_idx[8];
+        assign stored_even = (VIT_MW+1)'(metric_word[7:0]);
+        assign stored_odd = (VIT_MW+1)'(metric_word[15:8]);
+        assign raw_metric = (VIT_MW+1)'(calc_idx[0] ? metric_word[31:24] : metric_word[23:16]);
+        assign symbol_a = VIT_Q'(soft_pair[7:0]);
+        assign symbol_b = VIT_Q'(soft_pair[15:8]);
+        assign bit_out = decoded_word[{out_idx[1:0], 3'b000}];
+
+        always @* begin
+            read_enable = 1'b0;
+            read_addr = '0;
+            case (phase)
+                SOFT_READ: begin
+                    read_enable = 1'b1;
+                    read_addr = {1'b1, step_idx[7:1]};
+                end
+                ACS, NORMALIZE: begin
+                    read_enable = !capture_slot && !issue_idx[8];
+                    read_addr = phase == ACS ? {1'b0, issue_idx[6:0]} : {1'b0, issue_idx[7:1]};
+                end
+                OUTPUT_READ: begin
+                    read_enable = 1'b1;
+                    read_addr = {2'b10, out_idx[7:2]};
+                end
+                default: begin end
+            endcase
         end
-        if (rst_n && phase == NORMALIZE && !state_idx[0])
-            pm_even[state_idx[7:1]] <= {raw_metric[VIT_MW], normalized_metric};
-        if (rst_n && phase == NORMALIZE && state_idx[0])
-            pm_odd[state_idx[7:1]] <= {raw_metric[VIT_MW], normalized_metric};
-        if (rst_n && phase == TRACE) begin
-            // Final traceback emits each visited bit, including the window-edge
-            // bit when a final sliding decision is due.
-            if ((trace_left != 0 && last_step) || (trace_left == 0 && step_idx >= depth))
+
+        always_ff @(posedge clk) begin
+            if (!rst_n || !metric_run || metric_done) begin
+                issue_idx <= '0;
+                capture_slot <= 1'b0;
+            end else begin
+                capture_slot <= !capture_slot;
+                if (capture_slot) begin
+                    issue_idx <= issue_idx + 1'b1;
+                    result_idx <= issue_idx[7:0];
+                end
+            end
+            if (capture_slot && metric_run && !issue_idx[8])
+                metric_word <= macro_q;
+            if (phase == SOFT_CAPTURE)
+                soft_pair <= step_idx[0] ? macro_q[31:16] : macro_q[15:0];
+            if (phase == OUTPUT_CAPTURE)
+                decoded_word <= macro_q;
+
+            write_pending <= 1'b0;
+            if (soft_code_valid) begin
+                if (!load_idx[0])
+                    load_even <= soft_code;
+                else begin
+                    write_pending <= 1'b1;
+                    write_addr <= {1'b1, load_idx[8:2]};
+                    write_mask <= load_idx[1] ? 4'b1100 : 4'b0011;
+                    write_data <= {2{{8'(soft_code), 8'(load_even)}}};
+                end
+            end else if (rst_n && metric_compute) begin
+                write_pending <= 1'b1;
+                write_addr <= {1'b0, calc_idx[7:1]};
+                if (phase == ACS) begin
+                    write_mask <= calc_idx[0] ? 4'b1000 : 4'b0100;
+                    write_data <= {4{8'({acs_valid, acs_metric})}};
+                end else begin
+                    write_mask <= calc_idx[0] ? 4'b0010 : 4'b0001;
+                    write_data <= {4{8'({raw_metric[VIT_MW], normalized_metric})}};
+                end
+            end else if (write_decision) begin
+                write_pending <= 1'b1;
+                write_addr <= {2'b10, trace_idx[7:2]};
+                write_mask <= 4'b0001 << trace_idx[1:0];
+                write_data <= {4{{7'b0, trace_state[7]}}};
+            end
+        end
+
+        sram22_256x32m4w8 u_work_ram (
+            .clk(clk), .rstb(1'b1), .ce(rst_n && (read_enable || write_pending)),
+            .we(write_pending), .wmask(write_mask), .addr(write_pending ? write_addr : read_addr),
+            .din(write_data), .dout(macro_q)
+        );
+    end else begin : gen_work_array
+        logic [VIT_Q-1:0] vit_in_even [0:MAX_TOTAL-1], vit_in_odd [0:MAX_TOTAL-1];
+        logic [VIT_MW:0] pm_raw [0:255], pm_even [0:127], pm_odd [0:127];
+        logic dec_buf [0:MAX_TOTAL-1];
+
+        assign work_write_pending = 1'b0;
+        assign calc_idx = state_idx;
+        assign do_acs = rst_n && phase == ACS;
+        assign metric_done = &state_idx;
+        assign symbol_a = vit_in_even[step_idx];
+        assign symbol_b = vit_in_odd[step_idx];
+        assign stored_even = pm_even[state_idx[6:0]];
+        assign stored_odd = pm_odd[state_idx[6:0]];
+        assign raw_metric = pm_raw[state_idx];
+        assign bit_out = dec_buf[out_idx];
+        always_ff @(posedge clk) begin
+            if (soft_code_valid && !load_idx[0])
+                vit_in_even[load_idx[8:1]] <= soft_code;
+            if (soft_code_valid && load_idx[0])
+                vit_in_odd[load_idx[8:1]] <= soft_code;
+            if (do_acs)
+                pm_raw[state_idx] <= {acs_valid, acs_metric};
+            if (rst_n && phase == NORMALIZE && !state_idx[0])
+                pm_even[state_idx[7:1]] <= {raw_metric[VIT_MW], normalized_metric};
+            if (rst_n && phase == NORMALIZE && state_idx[0])
+                pm_odd[state_idx[7:1]] <= {raw_metric[VIT_MW], normalized_metric};
+            if (write_decision)
                 dec_buf[trace_idx] <= trace_state[7];
         end
+    end
+
+    if (USE_SRAM22) begin : gen_survivor_sram
+        logic [31:0] write_word, read_word, trace_word;
+        logic [8:0] write_addr, read_addr;
+        logic write_pending;
+
+        // ACS visits consecutive states. Commit a completed word while the
+        // next word starts, including the last word on the first normalize edge.
+        always_ff @(posedge clk) begin
+            write_pending <= do_acs && (&calc_idx[4:0]);
+            if (do_acs) begin
+                write_word <= {pick_odd, write_word[31:1]};
+                if (&calc_idx[4:0])
+                    write_addr <= {6'(surv_row), calc_idx[7:5]};
+            end
+            if (phase == TRACE_CAPTURE)
+                trace_word <= read_word;
+        end
+
+        assign read_addr = {6'(trace_row), trace_state[7:5]};
+        assign surv_pick = trace_word[trace_state[4:0]];
+        link_survivor_sram u_surv_ram (
+            .clk(clk), .enable(rst_n && (write_pending || phase == TRACE_READ)),
+            .write_enable(write_pending), .addr(write_pending ? write_addr : read_addr),
+            .write_data(write_word), .read_data(read_word)
+        );
+    end else begin : gen_survivor_array
+        localparam int SURV_ADDR_W = $clog2(SURV_ROWS * 256);
+        logic surv_ram [0:SURV_ROWS*256-1];
+        assign surv_pick = surv_ram[SURV_ADDR_W'({trace_row, trace_state})];
+        always_ff @(posedge clk) begin
+            if (do_acs)
+                surv_ram[SURV_ADDR_W'({surv_row, calc_idx})] <= pick_odd;
+        end
+    end
+
+    // A separate register bank provides both branch metrics every ACS cycle.
+    always_ff @(posedge clk) begin
+        if (rst_n && phase == BRANCH)
+            branch_metric[branch_idx] <= bm_next;
     end
 
     always_ff @(posedge clk) begin
@@ -199,8 +350,10 @@ module rx_viterbi #(
                 LOAD: if (soft_valid) begin
                     load_idx <= load_idx + 1'b1;
                     if (load_idx == {n_total, 1'b0} - 1'b1)
-                        phase <= BRANCH;
+                        phase <= USE_SMALL_SRAM ? SOFT_READ : BRANCH;
                 end
+                SOFT_READ: if (!work_write_pending) phase <= SOFT_CAPTURE;
+                SOFT_CAPTURE: phase <= BRANCH;
                 BRANCH: begin
                     branch_idx <= branch_idx + 1'b1;
                     if (&branch_idx) begin
@@ -211,54 +364,64 @@ module rx_viterbi #(
                 end
                 ACS: begin
                     // Visit states in ascending order, replacing the best on a tie.
-                    if (acs_valid && acs_metric <= min_metric) begin
+                    if (do_acs && acs_valid && acs_metric <= min_metric) begin
                         min_metric <= acs_metric;
-                        best_state <= state_idx;
+                        best_state <= calc_idx;
                     end
-                    state_idx <= state_idx + 1'b1;
-                    if (&state_idx)
+                    if (!USE_SMALL_SRAM)
+                        state_idx <= state_idx + 1'b1;
+                    if (metric_done)
                         phase <= NORMALIZE;
                 end
                 NORMALIZE: begin
-                    state_idx <= state_idx + 1'b1;
-                    if (&state_idx) begin
+                    if (!USE_SMALL_SRAM)
+                        state_idx <= state_idx + 1'b1;
+                    if (metric_done) begin
                         if (last_step || step_idx >= depth) begin
                             trace_row <= surv_row;
                             trace_state <= (last_step && terminated) ? '0 : best_state;
                             trace_idx <= step_idx;
                             trace_left <= depth;
-                            phase <= TRACE;
+                            phase <= USE_SRAM22 ? TRACE_READ : TRACE;
                         end else begin
                             step_idx <= step_idx + 1'b1;
                             surv_row <= (surv_row == last_row) ? '0 : surv_row + 1'b1;
-                            phase <= BRANCH;
+                            phase <= USE_SMALL_SRAM ? SOFT_READ : BRANCH;
                         end
                     end
                 end
+                TRACE_READ: phase <= TRACE_CAPTURE;
+                TRACE_CAPTURE: phase <= TRACE;
                 TRACE: begin
                     if (trace_left != 0) begin
                         trace_state <= {trace_state[6:0], surv_pick};
                         trace_row <= (trace_row == 0) ? last_row : trace_row - 1'b1;
                         trace_idx <= trace_idx - 1'b1;
                         trace_left <= trace_left - 1'b1;
+                        if (USE_SRAM22 && trace_left != 1)
+                            phase <= TRACE_READ;
                     end else if (!last_step) begin
                         step_idx <= step_idx + 1'b1;
                         surv_row <= (surv_row == last_row) ? '0 : surv_row + 1'b1;
-                        phase <= BRANCH;
+                        phase <= USE_SMALL_SRAM ? SOFT_READ : BRANCH;
                     end else if (n_payload == 0) begin
                         phase <= IDLE;
                         frame_done <= 1'b1;
                     end else begin
                         out_idx <= '0;
-                        phase <= OUTPUT_BITS;
+                        phase <= USE_SMALL_SRAM ? OUTPUT_READ : OUTPUT_BITS;
                     end
                 end
+                OUTPUT_READ: if (!work_write_pending) phase <= OUTPUT_CAPTURE;
+                OUTPUT_CAPTURE: phase <= OUTPUT_BITS;
                 OUTPUT_BITS: if (bit_ready) begin
                     if (out_idx == n_payload - 1'b1) begin
                         phase <= IDLE;
                         frame_done <= 1'b1;
                     end else begin
                         out_idx <= out_idx + 1'b1;
+                        if (USE_SMALL_SRAM)
+                            phase <= OUTPUT_READ;
                     end
                 end
                 default: phase <= IDLE;
@@ -266,3 +429,46 @@ module rx_viterbi #(
         end
     end
 endmodule
+
+`ifdef LINK_SRAM22
+`include "sram22_256x32m4w8.svh"
+module link_survivor_sram (
+    input  logic        clk, enable, write_enable,
+    input  logic [8:0]  addr,
+    input  logic [31:0] write_data,
+    output logic [31:0] read_data
+);
+    sram22_512x32m4w8 u_macro (
+        .clk(clk), .rstb(1'b1), .ce(enable), .we(write_enable),
+        .wmask(4'b1111), .addr(addr), .din(write_data), .dout(read_data)
+    );
+endmodule
+
+`ifndef LINK_SRAM22_EXTERNAL
+`ifdef SYNTHESIS
+(* blackbox *)
+`endif
+module sram22_512x32m4w8 (
+    input  logic        clk, rstb, ce, we,
+    input  logic [3:0]  wmask,
+    input  logic [8:0]  addr,
+    input  logic [31:0] din,
+    output logic [31:0] dout
+);
+`ifndef SYNTHESIS
+    // Port behavior from sram22_512x32m4w8/sram22_512x32m4w8.v at de0a9a7.
+    logic [31:0] words [0:511];
+    always_ff @(posedge clk) begin
+        if (ce && rstb) begin
+            if (we)
+                for (int byte_idx = 0; byte_idx < 4; byte_idx++)
+                    if (wmask[byte_idx])
+                        words[addr][8*byte_idx +: 8] <= din[8*byte_idx +: 8];
+            if (!we)
+                dout <= words[addr];
+        end
+    end
+`endif
+endmodule
+`endif
+`endif

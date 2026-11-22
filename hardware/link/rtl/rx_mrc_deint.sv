@@ -27,7 +27,14 @@ module rx_mrc_deint (
     localparam int ACC_A_W = max2(`W_RK_MRC + ACC_F-`F_RK_MRC, `W_RK_REP + ACC_F-`F_RK_REP);
     localparam int ACC_B_W = max2(`W_RK_WGT + ACC_F-`F_RK_WGT, `W_RK_SOFT + ACC_F-`F_RK_SOFT);
     localparam int ACC_W = max2(ACC_A_W, ACC_B_W) + 1;
-    typedef enum logic [2:0] {IDLE, REAL_PRODUCT, IMAG_PRODUCT, STORE, DRAIN_START, DRAIN} state_t;
+`ifdef LINK_SRAM22
+    localparam bit USE_DEINT_SRAM = `W_RK_SOFT <= 8;
+`else
+    localparam bit USE_DEINT_SRAM = 1'b0;
+`endif
+    typedef enum logic [2:0] {
+        IDLE, REAL_PRODUCT, IMAG_PRODUCT, STORE, DRAIN_START, DRAIN, DRAIN_READ, DRAIN_CAPTURE
+    } state_t;
     state_t state;
 
     logic [1:0] active;
@@ -45,7 +52,6 @@ module rx_mrc_deint (
     logic signed [`W_RK_REP-1:0] rep_acc, rep_next;
     logic signed [ACC_W-1:0] acc_a, acc_b, acc_sum;
     logic signed [`W_RK_SOFT-1:0] symbol_soft, combined_soft;
-    logic signed [`W_RK_SOFT-1:0] deint_ram [0:383];
     logic signed [`W_RK_SOFT-1:0] deint_read;
     logic [8:0] read_index, read_addr;
     logic read_enable, group_end;
@@ -95,11 +101,34 @@ module rx_mrc_deint (
                       || (state == DRAIN && (!group_end || soft_ready) && read_index != 9'd383);
     assign read_addr = frame_start ? 9'd0 : read_index + 1'b1;
 
-    always_ff @(posedge clk) begin
-        if (state == STORE)
-            deint_ram[write_addr] <= symbol_soft;
-        if (read_enable)
-            deint_read <= deint_ram[read_addr];
+    if (USE_DEINT_SRAM) begin : gen_deint_sram
+        logic write_pending;
+        logic [8:0] macro_write_addr;
+        logic [7:0] macro_write_data, macro_q;
+
+        always_ff @(posedge clk) begin
+            write_pending <= !rst && state == STORE;
+            if (state == STORE) begin
+                macro_write_addr <= write_addr;
+                macro_write_data <= 8'(symbol_soft);
+            end
+            if (state == DRAIN_CAPTURE)
+                deint_read <= `W_RK_SOFT'(macro_q);
+        end
+
+        sram22_512x8m8w1 u_deint_ram (
+            .clk(clk), .rstb(1'b1), .ce(!rst && (write_pending || state == DRAIN_READ)),
+            .we(write_pending), .wmask(8'hff), .addr(write_pending ? macro_write_addr : read_index),
+            .din(macro_write_data), .dout(macro_q)
+        );
+    end else begin : gen_deint_array
+        logic signed [`W_RK_SOFT-1:0] deint_ram [0:383];
+        always_ff @(posedge clk) begin
+            if (state == STORE)
+                deint_ram[write_addr] <= symbol_soft;
+            if (read_enable)
+                deint_read <= deint_ram[read_addr];
+        end
     end
 
     always_ff @(posedge clk) begin
@@ -153,16 +182,50 @@ module rx_mrc_deint (
                 DRAIN_START: if (frame_ready) begin
                     read_index <= '0;
                     rep_acc <= '0;
-                    state <= DRAIN;
+                    state <= USE_DEINT_SRAM ? DRAIN_READ : DRAIN;
                 end
+                DRAIN_READ: state <= DRAIN_CAPTURE;
+                DRAIN_CAPTURE: state <= DRAIN;
                 DRAIN: if (!group_end || soft_ready) begin
                     read_index <= read_index + 1'b1;
                     rep_acc <= group_end ? '0 : rep_next;
                     if (read_index == 9'd383)
                         state <= IDLE;
+                    else if (USE_DEINT_SRAM)
+                        state <= DRAIN_READ;
                 end
                 default: state <= IDLE;
             endcase
         end
     end
 endmodule
+
+`ifdef LINK_SRAM22
+`ifndef LINK_SRAM22_EXTERNAL
+`ifdef SYNTHESIS
+(* blackbox *)
+`endif
+module sram22_512x8m8w1 (
+    input  logic       clk, rstb, ce, we,
+    input  logic [7:0] wmask,
+    input  logic [8:0] addr,
+    input  logic [7:0] din,
+    output logic [7:0] dout
+);
+`ifndef SYNTHESIS
+    // Port behavior from sram22_512x8m8w1/sram22_512x8m8w1.v at de0a9a7.
+    logic [7:0] words [0:511];
+    always_ff @(posedge clk) begin
+        if (ce && rstb) begin
+            if (we)
+                for (int bit_idx = 0; bit_idx < 8; bit_idx++)
+                    if (wmask[bit_idx])
+                        words[addr][bit_idx] <= din[bit_idx];
+            if (!we)
+                dout <= words[addr];
+        end
+    end
+`endif
+endmodule
+`endif
+`endif

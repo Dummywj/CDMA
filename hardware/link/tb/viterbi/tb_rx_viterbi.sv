@@ -101,7 +101,7 @@ module tb_rx_viterbi;
                         received++;
                 end
                 cycles++;
-                if (cycles > 110000)
+                if (cycles > 4096 * 384)
                     $fatal(1, "%s: decoder timeout", label);
                 @(negedge clk);
             end

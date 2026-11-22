@@ -15,7 +15,14 @@ module rx_pilot_ma (
 );
     localparam int PIL_W = 2*`W_PIL_SYM + 17;
     localparam int TRAFFIC_W = 2*`W_RK_SYM + 1;
-    typedef enum logic [2:0] {IDLE, READ_CENTER, READ_OUTGOING, SUBTRACT, ADD_CURRENT} state_t;
+`ifdef LINK_SRAM22
+    localparam bit USE_SRAM22 = PIL_W <= 32;
+    localparam bit USE_TRAFFIC_SRAM = TRAFFIC_W <= 16;
+`else
+    localparam bit USE_SRAM22 = 1'b0;
+    localparam bit USE_TRAFFIC_SRAM = 1'b0;
+`endif
+    typedef enum logic [2:0] {IDLE, READ_CENTER, READ_OUTGOING, CAPTURE_OUTGOING, SUBTRACT, ADD_CURRENT} state_t;
     state_t state;
 
     logic finger;
@@ -26,10 +33,8 @@ module rx_pilot_ma (
     logic [2*`W_PIL_SYM-1:0] current_i, current_q;
     logic [2*`W_RK_SYM-1:0] current_traffic_i, current_traffic_q;
 
-    logic [PIL_W-1:0] pilot_ram [0:253];
-    logic [TRAFFIC_W-1:0] traffic_ram [0:125];
-    logic [7:0] pilot_read_addr;
-    logic [PIL_W-1:0] pilot_read;
+    logic [7:0] pilot_addr;
+    logic [PIL_W-1:0] pilot_write, pilot_read;
     logic [TRAFFIC_W-1:0] traffic_read;
     logic [16:0] center_tag, outgoing_tag, current_tag;
 
@@ -53,24 +58,97 @@ module rx_pilot_ma (
     assign add_to_active = current_tag[16] && current_tag == center_tag;
     assign same_next = !center_changed && current_tag == next_tag;
 
-    assign pilot_read_addr = {state == READ_CENTER ? center_ptr : pilot_ptr, finger};
+    assign pilot_addr = {state == READ_CENTER ? center_ptr : pilot_ptr, finger};
+    assign pilot_write = {
+        current_active[finger] ? current_tag : 17'b0,
+        current_q[finger*`W_PIL_SYM +: `W_PIL_SYM],
+        current_i[finger*`W_PIL_SYM +: `W_PIL_SYM]
+    };
 
-    always_ff @(posedge clk) begin
-        if (state == READ_CENTER || state == READ_OUTGOING)
-            pilot_read <= pilot_ram[pilot_read_addr];
-        if (state == READ_OUTGOING)
-            traffic_read <= traffic_ram[{traffic_ptr, finger}];
-        if (state == SUBTRACT) begin
-            pilot_ram[{pilot_ptr, finger}] <= {
-                current_active[finger] ? current_tag : 17'b0,
-                current_q[finger*`W_PIL_SYM +: `W_PIL_SYM],
-                current_i[finger*`W_PIL_SYM +: `W_PIL_SYM]
-            };
-            traffic_ram[{traffic_ptr, finger}] <= {
-                current_active[finger],
-                current_traffic_q[finger*`W_RK_SYM +: `W_RK_SYM],
-                current_traffic_i[finger*`W_RK_SYM +: `W_RK_SYM]
-            };
+    if (USE_SRAM22) begin : gen_pilot_sram
+        logic [31:0] read_word;
+        logic [PIL_W-1:0] write_word, next_write_word;
+        logic [7:0] macro_addr;
+
+        // Queue the two writes when accepting the symbol. SRAM address and
+        // data are driven by dedicated registers near the macro.
+        always_ff @(posedge clk) begin
+            if (state == IDLE && sym_valid) begin
+                macro_addr <= {center_ptr, 1'b0};
+                write_word <= {
+                    sym_active[0] ? {1'b1, sym_segment[15:0]} : 17'b0,
+                    pilot_q[0 +: `W_PIL_SYM], pilot_i[0 +: `W_PIL_SYM]
+                };
+                next_write_word <= {
+                    sym_active[1] ? {1'b1, sym_segment[31:16]} : 17'b0,
+                    pilot_q[`W_PIL_SYM +: `W_PIL_SYM], pilot_i[`W_PIL_SYM +: `W_PIL_SYM]
+                };
+            end else if (state == READ_CENTER) begin
+                macro_addr[7:1] <= pilot_ptr;
+            end else if (state == SUBTRACT) begin
+                macro_addr <= {center_ptr, 1'b1};
+                write_word <= next_write_word;
+            end
+        end
+        link_pilot_sram u_pilot_ram (
+            .clk(clk), .enable(!rst && (state == READ_CENTER || state == READ_OUTGOING || state == SUBTRACT)),
+            .write_enable(state == SUBTRACT), .addr(macro_addr),
+            .write_data(32'(write_word)), .read_data(read_word)
+        );
+        // Capture center and outgoing reads on successive edges. Arithmetic
+        // then uses the registered outgoing sample in SUBTRACT.
+        always_ff @(posedge clk)
+            pilot_read <= read_word[PIL_W-1:0];
+    end else begin : gen_pilot_array
+        logic [PIL_W-1:0] pilot_ram [0:253];
+        always_ff @(posedge clk) begin
+            if (state == READ_CENTER || state == READ_OUTGOING)
+                pilot_read <= pilot_ram[pilot_addr];
+            if (state == SUBTRACT)
+                pilot_ram[pilot_addr] <= pilot_write;
+        end
+    end
+
+    if (USE_TRAFFIC_SRAM) begin : gen_traffic_sram
+        logic [6:0] macro_addr;
+        logic [TRAFFIC_W-1:0] write_word, next_write_word;
+        logic [15:0] macro_q;
+
+        always_ff @(posedge clk) begin
+            if (state == IDLE && sym_valid) begin
+                macro_addr <= {traffic_ptr, 1'b0};
+                write_word <= {
+                    sym_active[0], traffic_q[0 +: `W_RK_SYM], traffic_i[0 +: `W_RK_SYM]
+                };
+                next_write_word <= {
+                    sym_active[1], traffic_q[`W_RK_SYM +: `W_RK_SYM],
+                    traffic_i[`W_RK_SYM +: `W_RK_SYM]
+                };
+            end else if (state == SUBTRACT) begin
+                macro_addr[0] <= 1'b1;
+                write_word <= next_write_word;
+            end
+            if (state == CAPTURE_OUTGOING)
+                traffic_read <= macro_q[TRAFFIC_W-1:0];
+        end
+
+        sram22_128x16m4w8 u_traffic_ram (
+            .clk(clk), .rstb(1'b1), .ce(!rst && (state == READ_OUTGOING || state == SUBTRACT)),
+            .we(state == SUBTRACT), .wmask(2'b11), .addr(macro_addr),
+            .din(16'(write_word)), .dout(macro_q)
+        );
+    end else begin : gen_traffic_array
+        logic [TRAFFIC_W-1:0] traffic_ram [0:125];
+        always_ff @(posedge clk) begin
+            if (state == READ_OUTGOING)
+                traffic_read <= traffic_ram[{traffic_ptr, finger}];
+            if (state == SUBTRACT) begin
+                traffic_ram[{traffic_ptr, finger}] <= {
+                    current_active[finger],
+                    current_traffic_q[finger*`W_RK_SYM +: `W_RK_SYM],
+                    current_traffic_i[finger*`W_RK_SYM +: `W_RK_SYM]
+                };
+            end
         end
     end
 
@@ -146,7 +224,13 @@ module rx_pilot_ma (
                 end
                 READ_CENTER: state <= READ_OUTGOING;
                 READ_OUTGOING: begin
-                    center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: 17] : '0;
+                    if (!USE_SRAM22)
+                        center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: 17] : '0;
+                    state <= (USE_SRAM22 || USE_TRAFFIC_SRAM) ? CAPTURE_OUTGOING : SUBTRACT;
+                end
+                CAPTURE_OUTGOING: begin
+                    if (USE_SRAM22)
+                        center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: 17] : '0;
                     state <= SUBTRACT;
                 end
                 SUBTRACT: begin
@@ -190,3 +274,47 @@ module rx_pilot_ma (
         end
     end
 endmodule
+
+`ifdef LINK_SRAM22
+module link_pilot_sram (
+    input  logic        clk, enable, write_enable,
+    input  logic [7:0]  addr,
+    input  logic [31:0] write_data,
+    output logic [31:0] read_data
+);
+    sram22_256x32m4w8 u_macro (
+        .clk(clk), .rstb(1'b1), .ce(enable), .we(write_enable),
+        .wmask(4'b1111), .addr(addr), .din(write_data), .dout(read_data)
+    );
+endmodule
+
+`include "sram22_256x32m4w8.svh"
+
+`ifndef LINK_SRAM22_EXTERNAL
+`ifdef SYNTHESIS
+(* blackbox *)
+`endif
+module sram22_128x16m4w8 (
+    input  logic        clk, rstb, ce, we,
+    input  logic [1:0]  wmask,
+    input  logic [6:0]  addr,
+    input  logic [15:0] din,
+    output logic [15:0] dout
+);
+`ifndef SYNTHESIS
+    // Port behavior from sram22_128x16m4w8/sram22_128x16m4w8.v at de0a9a7.
+    logic [15:0] words [0:127];
+    always_ff @(posedge clk) begin
+        if (ce && rstb) begin
+            if (we)
+                for (int byte_idx = 0; byte_idx < 2; byte_idx++)
+                    if (wmask[byte_idx])
+                        words[addr][8*byte_idx +: 8] <= din[8*byte_idx +: 8];
+            if (!we)
+                dout <= words[addr];
+        end
+    end
+`endif
+endmodule
+`endif
+`endif
