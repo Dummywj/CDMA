@@ -337,12 +337,12 @@ for txIdx = 1:totalTxFrames
 
             % Unnormalised MRC: soft = Re(sum_k conj(hHat_k) * z_k).
             if cfg.fixed.Rake
-                fSig = fixed_fmt(cfg, 'rake.sym', cfg.fx.signal);
+                fRkSym = fixed_fmt(cfg, 'rake.sym', cfg.fx.signal);
                 fWgt = fixed_fmt(cfg, 'rake.weighted', cfg.fx.signal);
                 fMrc = fixed_fmt(cfg, 'rake.mrc', cfg.fx.acc);
                 fSoft = fixed_fmt(cfg, 'rake.soft', cfg.fx.soft);
                 hFx = fx_node(hHat .* actFrame, fixed_fmt(cfg, 'pilot.hHat', cfg.fx.signal), 'pilot.hHat');
-                zFx = fx_node(zFrame .* actFrame, fSig, 'rake.sym');
+                zFx = fx_node(zFrame .* actFrame, fRkSym, 'rake.sym');
                 wFx = fx_cmul(conj(hFx), zFx, fWgt, 'rake.weighted');
                 wRe = fx_value(real(wFx.q), fWgt, wFx.bound);
                 mrcFx = fx_acc(wRe, fMrc, 'rake.mrc', 2, 'fast');

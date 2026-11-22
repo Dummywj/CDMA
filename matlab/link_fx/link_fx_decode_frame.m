@@ -40,6 +40,8 @@ if cfg.fixed.Viterbi
         else
             depth = 40;
         end
+    else
+        depth = min(depth, nTotal);
     end
     vCfg = struct( ...
         'mode',          'fixed', ...
@@ -57,7 +59,7 @@ if cfg.fixed.Viterbi
 else
     if cfg.tailBits
         depth = nTotal;
-        if ~isempty(cfg.vit.depth), depth = cfg.vit.depth; end
+        if ~isempty(cfg.vit.depth), depth = min(cfg.vit.depth, nTotal); end
         decFull = vitdec(softCombined, cfg.trellis, depth, 'term', 'unquant');
         decoded = decFull(1:nPayload);
     else

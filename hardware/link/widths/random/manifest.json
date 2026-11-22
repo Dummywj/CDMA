@@ -1,0 +1,33 @@
+{
+  "prefix": "rand",
+  "seed": 20261120,
+  "count": 25,
+  "tight_count": 6,
+  "files": [
+    "rand_01.json",
+    "rand_02.json",
+    "rand_03.json",
+    "rand_04.json",
+    "rand_05.json",
+    "rand_06.json",
+    "rand_07.json",
+    "rand_08.json",
+    "rand_09.json",
+    "rand_10.json",
+    "rand_11.json",
+    "rand_12.json",
+    "rand_13.json",
+    "rand_14.json",
+    "rand_15.json",
+    "rand_16.json",
+    "rand_17.json",
+    "rand_18.json",
+    "rand_19.json",
+    "rand_20.json",
+    "rand_21.json",
+    "rand_22.json",
+    "rand_23.json",
+    "rand_24.json",
+    "rand_25.json"
+  ]
+}

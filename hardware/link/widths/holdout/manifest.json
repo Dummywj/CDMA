@@ -1,0 +1,33 @@
+{
+  "prefix": "holdout",
+  "seed": 20269999,
+  "count": 25,
+  "tight_count": 5,
+  "files": [
+    "holdout_01.json",
+    "holdout_02.json",
+    "holdout_03.json",
+    "holdout_04.json",
+    "holdout_05.json",
+    "holdout_06.json",
+    "holdout_07.json",
+    "holdout_08.json",
+    "holdout_09.json",
+    "holdout_10.json",
+    "holdout_11.json",
+    "holdout_12.json",
+    "holdout_13.json",
+    "holdout_14.json",
+    "holdout_15.json",
+    "holdout_16.json",
+    "holdout_17.json",
+    "holdout_18.json",
+    "holdout_19.json",
+    "holdout_20.json",
+    "holdout_21.json",
+    "holdout_22.json",
+    "holdout_23.json",
+    "holdout_24.json",
+    "holdout_25.json"
+  ]
+}

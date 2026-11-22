@@ -1,0 +1,170 @@
+{
+  "name": "rand_05",
+  "description": "Random narrow width table (tight/saturating)",
+  "agc": {
+    "targetPower": 0.25,
+    "stepDb": 0.5,
+    "blockSamples": 1024,
+    "minGainDb": -24.0,
+    "maxGainDb": 24.0
+  },
+  "vit": {
+    "q": 5,
+    "scale": 1,
+    "shift": 5,
+    "branchWidth": 8,
+    "metricWidth": 14,
+    "depth": 32,
+    "normalization": "minimum"
+  },
+  "nodes": {
+    "adc.out": [
+      8,
+      5
+    ],
+    "agc.detector": [
+      7,
+      4
+    ],
+    "agc.sq": [
+      11,
+      5
+    ],
+    "agc.acc": [
+      16,
+      4
+    ],
+    "mf.input": [
+      9,
+      6
+    ],
+    "mf.coef": [
+      7,
+      6
+    ],
+    "mf.product": [
+      14,
+      11
+    ],
+    "mf.acc": [
+      13,
+      9
+    ],
+    "mf.out": [
+      10,
+      8
+    ],
+    "search.input": [
+      7,
+      4
+    ],
+    "search.despread": [
+      11,
+      8
+    ],
+    "search.cohAcc": [
+      13,
+      5
+    ],
+    "search.cohScaled": [
+      8,
+      5
+    ],
+    "search.sq": [
+      12,
+      6
+    ],
+    "search.instEnergy": [
+      11,
+      4
+    ],
+    "search.iirDiff": [
+      12,
+      5
+    ],
+    "search.iirStep": [
+      13,
+      6
+    ],
+    "search.avgEnergy": [
+      15,
+      8
+    ],
+    "search.floorSum": [
+      15,
+      5
+    ],
+    "finger.input": [
+      8,
+      5
+    ],
+    "finger.despread": [
+      11,
+      8
+    ],
+    "pilot.acc": [
+      12,
+      5
+    ],
+    "pilot.shift": [
+      7,
+      5
+    ],
+    "pilot.scaleCoef": [
+      8,
+      7
+    ],
+    "pilot.sym": [
+      7,
+      5
+    ],
+    "pilot.maAcc": [
+      11,
+      6
+    ],
+    "pilot.hHat": [
+      7,
+      4
+    ],
+    "rake.acc": [
+      11,
+      5
+    ],
+    "rake.shift": [
+      6,
+      4
+    ],
+    "rake.scaleCoef": [
+      8,
+      6
+    ],
+    "rake.sym": [
+      11,
+      8
+    ],
+    "rake.weighted": [
+      6,
+      4
+    ],
+    "rake.mrc": [
+      10,
+      6
+    ],
+    "rake.repAcc": [
+      8,
+      5
+    ],
+    "rake.soft": [
+      7,
+      5
+    ],
+    "agc.threshLo": [
+      16,
+      4
+    ],
+    "agc.threshHi": [
+      16,
+      4
+    ]
+  }
+}

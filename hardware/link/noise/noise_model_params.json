@@ -1,0 +1,287 @@
+{
+  "version": "1.4-n5-saturation",
+  "description": "Shared physical and measured parameters for link_noise_model (Python and MATLAB).",
+  "is95_half_taps": [
+    -0.025288315, -0.034167931, -0.035752323, -0.016733702,
+     0.021602514,  0.064938487,  0.091002137,  0.081894974,
+     0.037071157, -0.021998074, -0.060716277, -0.051178658,
+     0.007874526,  0.084368728,  0.126869306,  0.094528345,
+    -0.012839661, -0.143477028, -0.211829088, -0.140513128,
+     0.094601918,  0.441387140,  0.785875640,  1.0
+  ],
+  "phy": {
+    "pilot_amp_db": 8.6,
+    "sync_amp_db": -0.4,
+    "traffic_amp": 1.0,
+    "chips_per_frame": 24576,
+    "payload_bits_9600": 184,
+    "pilot_ma_len": 127,
+    "pilot_ma_div": 128,
+    "qs_path_powers": [1.0, 0.36]
+  },
+  "operating_points": {
+    "awgn_9600_ebno_db": 2.512,
+    "qs_2_7_ebno_db": 15.167,
+    "qs_2_7p5_ebno_db": 15.184,
+    "qs_2_7_offset_db": 0.1691,
+    "qs_2_7p5_offset_db": 0.1861,
+    "awgn_slope_per_db": 3.561,
+    "qs_slope_per_db": 0.4472
+  },
+  "awgn_ber_curve": {
+    "ebno_db": [-12.0, -6.0, -3.0, -1.5, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0],
+    "ber": [0.499, 0.490, 0.430, 0.340, 1.729783e-1, 1.311793e-1, 9.108152e-2, 6.262319e-2, 3.883152e-2, 2.412681e-2, 1.297826e-2, 6.422101e-3, 3.259058e-3, 1.880435e-3, 1.059783e-3, 3.170290e-4, 1.014493e-4],
+    "hi_slope": 3.85
+  },
+  "vit_depth_loss_db": {
+    "depth": [24, 32, 40, 48, 64, 96, 128, 192],
+    "awgn_db": [0.440, 0.3668, 0.132, 0.1091, 0.0231, 0.0007, 0.0, 0.0],
+    "qs_db": [0.310, 0.2128, 0.105, 0.0854, 0.0353, 0.0026, 0.0, 0.0]
+  },
+  "calibration": {
+    "sat_prob_warn": 1e-3,
+    "sat_clip_gain": 1.0,
+    "awgn_pilot_ma_history_sigma": 2.5,
+    "awgn_pilot_ma_clip_floor_db": 0.062,
+    "vit_soft_gain": 1.0,
+    "vit_metric_width_observed": {
+      "q3_s7": 5, "q3_s8": 6, "q3_s9": 6,
+      "q4_s7": 6, "q4_s8": 6, "q4_s9": 7,
+      "q5_s7": 6, "q5_s8": 7, "q5_s9": 7
+    },
+    "hhat_static_weight": 1.4,
+    "hhat_static_weight_qs": 0.85,
+    "search_tight_qs27_ber_ratio": 0.060
+  },
+  "decision_bounds": {
+    "agc.detector": {"min_I": 2, "min_F": 2},
+    "agc.sq": {"min_I": 5, "min_F": 1},
+    "agc.acc": {"min_I": 12, "min_F": 1},
+    "agc.threshLo": {"min_I": 12, "min_F": 1},
+    "agc.threshHi": {"min_I": 12, "min_F": 1},
+    "search.input": {"min_I": 3, "min_F": 2},
+    "search.despread": {"min_I": 4, "min_F": 2},
+    "search.cohAcc": {"min_I": 11, "min_F": 2},
+    "search.cohScaled": {"min_I": 2, "min_F": 3},
+    "search.sq": {"min_I": 3, "min_F": 4},
+    "search.instEnergy": {"min_I": 7, "min_F": 4},
+    "search.iirDiff": {"min_I": 7, "min_F": 4},
+    "search.iirStep": {"min_I": 7, "min_F": 4},
+    "search.avgEnergy": {"min_I": 7, "min_F": 4},
+    "search.floorSum": {"min_I": 5, "min_F": 4}
+  },
+  "validated_node_ranges": {
+    "adc.out":          {"W": [3, 38], "F": [1, 22], "I": [1, 15]},
+    "mf.coef":          {"W": [4, 25], "F": [3, 23], "I": [0, 1]},
+    "pilot.scaleCoef":  {"W": [25, 25], "F": [23, 23], "I": [1, 1]},
+    "rake.scaleCoef":   {"W": [25, 25], "F": [23, 23], "I": [1, 1]},
+    "agc.detector":     {"W": [5, 38], "F": [2, 18], "I": [2, 19]},
+    "agc.sq":           {"W": [7, 50], "F": [1, 22], "I": [5, 27]},
+    "agc.acc":          {"W": [12, 50], "F": [1, 22], "I": [10, 27]},
+    "agc.threshLo":     {"W": [12, 50], "F": [1, 22], "I": [10, 27]},
+    "agc.threshHi":     {"W": [12, 50], "F": [1, 22], "I": [10, 27]},
+    "search.input":     {"W": [4, 38], "F": [1, 22], "I": [1, 15]},
+    "search.despread":  {"W": [5, 38], "F": [1, 22], "I": [2, 15]},
+    "search.cohAcc":    {"W": [12, 50], "F": [1, 22], "I": [9, 27]},
+    "search.cohScaled": {"W": [4, 38], "F": [2, 22], "I": [0, 15]},
+    "search.sq":        {"W": [5, 50], "F": [2, 22], "I": [0, 27]},
+    "search.instEnergy":{"W": [9, 50], "F": [2, 22], "I": [1, 27]},
+    "search.iirDiff":   {"W": [9, 50], "F": [2, 22], "I": [0, 27]},
+    "search.iirStep":   {"W": [9, 50], "F": [2, 22], "I": [-2, 27]},
+    "search.avgEnergy": {"W": [9, 50], "F": [2, 22], "I": [1, 27]},
+    "search.floorSum":  {"W": [7, 50], "F": [2, 22], "I": [0, 27]}
+  },
+  "validated_scalar_ranges": {
+    "agc.targetPower": [0.5, 2],
+    "agc.stepDb": [0.5, 0.5],
+    "agc.blockSamples": [1024, 1024],
+    "agc.minGainDb": [-24, -24],
+    "agc.maxGainDb": [24, 24],
+    "vit.q": [3, 13],
+    "vit.shift": [5, 12],
+    "vit.metricWidth": [4, 20],
+    "vit.branchWidth": [2, 14],
+    "vit.depth": [32, 192],
+    "vit.scale": [1, 1]
+  },
+  "datapath_clip_rails": {
+    "mf.input": [3.0, 3.5],
+    "mf.product": [1.3, 1.5],
+    "mf.acc": [4.0, 6.0],
+    "mf.out": [0.9999847412109375, 1.9999847412109375],
+    "finger.input": [3.2, 5.9],
+    "finger.despread": [1.9999847412109375, 6.8],
+    "rake.acc": [15.999984741210938, 28.509866713122317],
+    "rake.shift": [0.63, 1.16],
+    "rake.sym": [0.2499847412109375, 0.4921875],
+    "pilot.acc": [28.509866713122317, 28.509866713122317],
+    "pilot.shift": [0.9375, 0.9375],
+    "pilot.sym": [0.27, 0.59],
+    "pilot.maAcc": [14.199031657123664, 14.199031657123664],
+    "pilot.hHat": [0.0624847412109375, 0.20963137289060527],
+    "rake.weighted": [0.051, 0.44],
+    "rake.mrc": [0.052, 0.1240234375],
+    "rake.soft": [0.0312347412109375, 0.09921875]
+  },
+  "search_saturation_profiles": [
+    {
+      "table": "n5_search_01",
+      "min_fraction": 22,
+      "rails": {
+        "search.input": 5.9,
+        "search.despread": 6.8,
+        "search.cohAcc": 1970.0,
+        "search.cohScaled": 1.92,
+        "search.sq": 7.4,
+        "search.instEnergy": 15.999999761581421,
+        "search.iirDiff": 15.999999761581421,
+        "search.iirStep": 1.999999761581421,
+        "search.avgEnergy": 15.999999761581421,
+        "search.floorSum": 7.999999761581421
+      },
+      "upper_db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "table": "n5_search_04",
+      "min_fraction": 22,
+      "rails": {
+        "search.input": 1.999999761581421,
+        "search.despread": 3.999999761581421,
+        "search.cohAcc": 1970.0,
+        "search.cohScaled": 1.92,
+        "search.sq": 7.4,
+        "search.instEnergy": 91.0,
+        "search.iirDiff": 91.0,
+        "search.iirStep": 91.0,
+        "search.avgEnergy": 91.0,
+        "search.floorSum": 12.3
+      },
+      "upper_db": [
+        0.03036,
+        0.00407
+      ]
+    },
+    {
+      "table": "n5_search_05",
+      "min_fraction": 22,
+      "rails": {
+        "search.input": 1.999999761581421,
+        "search.despread": 3.999999761581421,
+        "search.cohAcc": 1970.0,
+        "search.cohScaled": 1.92,
+        "search.sq": 7.4,
+        "search.instEnergy": 15.999999761581421,
+        "search.iirDiff": 15.999999761581421,
+        "search.iirStep": 1.999999761581421,
+        "search.avgEnergy": 15.999999761581421,
+        "search.floorSum": 7.999999761581421
+      },
+      "upper_db": [
+        0.03036,
+        0.00407
+      ]
+    },
+    {
+      "table": "n5_search_06",
+      "min_fraction": 22,
+      "rails": {
+        "search.input": 5.9,
+        "search.despread": 6.8,
+        "search.cohAcc": 1023.9999997615814,
+        "search.cohScaled": 1.92,
+        "search.sq": 7.4,
+        "search.instEnergy": 91.0,
+        "search.iirDiff": 91.0,
+        "search.iirStep": 91.0,
+        "search.avgEnergy": 91.0,
+        "search.floorSum": 12.3
+      },
+      "upper_db": [
+        0.03036,
+        0.00407
+      ]
+    },
+    {
+      "table": "n5_search_07",
+      "min_fraction": 22,
+      "rails": {
+        "search.input": 5.9,
+        "search.despread": 6.8,
+        "search.cohAcc": 1970.0,
+        "search.cohScaled": 0.9999997615814209,
+        "search.sq": 0.9999997615814209,
+        "search.instEnergy": 91.0,
+        "search.iirDiff": 91.0,
+        "search.iirStep": 91.0,
+        "search.avgEnergy": 91.0,
+        "search.floorSum": 12.3
+      },
+      "upper_db": [
+        0.03036,
+        0.00407
+      ]
+    },
+    {
+      "table": "n5_search_08",
+      "min_fraction": 22,
+      "rails": {
+        "search.input": 5.9,
+        "search.despread": 6.8,
+        "search.cohAcc": 1970.0,
+        "search.cohScaled": 1.92,
+        "search.sq": 7.4,
+        "search.instEnergy": 91.0,
+        "search.iirDiff": 0.9999997615814209,
+        "search.iirStep": 0.2499997615814209,
+        "search.avgEnergy": 15.999999761581421,
+        "search.floorSum": 7.999999761581421
+      },
+      "upper_db": [
+        0.03036,
+        0.00407
+      ]
+    }
+  ],
+  "node_ref_peaks": {
+    "adc.out": {"awgn": 3.0, "qs": 3.5, "step": 8.6},
+    "agc.detector": {"awgn": 3.0, "qs": 3.5, "step": 8.6},
+    "agc.sq": {"awgn": 58.0, "qs": 19.0, "step": 78.0},
+    "agc.acc": {"awgn": 1200.0, "qs": 2100.0, "step": 9900.0},
+    "agc.threshLo": {"awgn": 1000.0, "qs": 1000.0, "step": 1000.0},
+    "agc.threshHi": {"awgn": 1100.0, "qs": 1100.0, "step": 1100.0},
+    "mf.input": {"awgn": 3.0, "qs": 3.5, "step": 8.6},
+    "mf.coef": {"awgn": 0.42, "qs": 0.42, "step": 0.42},
+    "mf.product": {"awgn": 1.3, "qs": 1.5, "step": 3.6},
+    "mf.acc": {"awgn": 4.0, "qs": 6.0, "step": 9.2},
+    "mf.out": {"awgn": 3.2, "qs": 5.9, "step": 9.2},
+    "search.input": {"awgn": 3.2, "qs": 5.9, "step": 9.2},
+    "search.despread": {"awgn": 5.3, "qs": 6.8, "step": 11.7},
+    "search.cohAcc": {"awgn": 1310.0, "qs": 1970.0, "step": 1310.0},
+    "search.cohScaled": {"awgn": 1.3, "qs": 1.92, "step": 1.3},
+    "search.sq": {"awgn": 3.4, "qs": 7.4, "step": 3.4},
+    "search.instEnergy": {"awgn": 7.0, "qs": 91.0, "step": 7.0},
+    "search.iirDiff": {"awgn": 7.0, "qs": 91.0, "step": 7.0},
+    "search.iirStep": {"awgn": 7.0, "qs": 91.0, "step": 7.0},
+    "search.avgEnergy": {"awgn": 7.0, "qs": 91.0, "step": 7.0},
+    "search.floorSum": {"awgn": 2.2, "qs": 12.3, "step": 2.5},
+    "finger.input": {"awgn": 3.2, "qs": 5.9, "step": 9.2},
+    "finger.despread": {"awgn": 5.3, "qs": 6.8, "step": 11.7},
+    "pilot.acc": {"awgn": 65.0, "qs": 143.0, "step": 98.0},
+    "pilot.shift": {"awgn": 1.02, "qs": 2.24, "step": 1.54},
+    "pilot.scaleCoef": {"awgn": 0.27, "qs": 0.27, "step": 0.27},
+    "pilot.sym": {"awgn": 0.27, "qs": 0.59, "step": 0.41},
+    "pilot.maAcc": {"awgn": 16.0, "qs": 59.0, "step": 23.0},
+    "pilot.hHat": {"awgn": 0.13, "qs": 0.46, "step": 0.18},
+    "rake.acc": {"awgn": 40.0, "qs": 74.0, "step": 80.0},
+    "rake.shift": {"awgn": 0.63, "qs": 1.16, "step": 1.25},
+    "rake.scaleCoef": {"awgn": 0.71, "qs": 0.71, "step": 0.71},
+    "rake.sym": {"awgn": 0.44, "qs": 0.81, "step": 0.88},
+    "rake.weighted": {"awgn": 0.051, "qs": 0.44, "step": 0.16},
+    "rake.mrc": {"awgn": 0.052, "qs": 0.56, "step": 0.16},
+    "rake.repAcc": {"awgn": 0.052, "qs": 1.76, "step": 0.16},
+    "rake.soft": {"awgn": 0.052, "qs": 0.56, "step": 0.16}
+  }
+}

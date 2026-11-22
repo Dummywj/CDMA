@@ -1,0 +1,203 @@
+{
+  "liberty": "/usr/local/share/yosys/liberty/sky130_fd_sc_hd/sky130_fd_sc_hd__tt_025C_1v80.lib",
+  "unit_costs": {
+    "adder": {
+      "features": [
+        "const",
+        "W"
+      ],
+      "coeffs": [
+        4.918383,
+        42.641758
+      ],
+      "n_points": 11,
+      "mean_rel_err_pct": 2.973,
+      "max_rel_err_pct": 6.322,
+      "mae_um2": 33.24
+    },
+    "negator_to_adder_ratio": 0.4647,
+    "multiplier": {
+      "features": [
+        "const",
+        "Wa*Wb",
+        "Wa+Wb"
+      ],
+      "coeffs": [
+        0.0,
+        54.362747,
+        0.0
+      ],
+      "n_points": 30,
+      "mean_rel_err_pct": 5.807,
+      "max_rel_err_pct": 12.914,
+      "mae_um2": 974.37
+    },
+    "squarer": {
+      "features": [
+        "const",
+        "W^2",
+        "W"
+      ],
+      "coeffs": [
+        0.0,
+        52.892604,
+        40.681966
+      ],
+      "n_points": 8,
+      "mean_rel_err_pct": 6.245,
+      "max_rel_err_pct": 40.387,
+      "mae_um2": 299.76
+    },
+    "const_mul_single": {
+      "features": [
+        "const",
+        "Wa*(Nnz-1)",
+        "Wa"
+      ],
+      "coeffs": [
+        0.0,
+        57.252677,
+        25.65323
+      ],
+      "n_points": 24,
+      "mean_rel_err_pct": 7.053,
+      "max_rel_err_pct": 64.539,
+      "mae_um2": 338.18
+    },
+    "const_mul_mux16": {
+      "features": [
+        "const",
+        "Wa*Wc_eff",
+        "Wa",
+        "Wc_eff"
+      ],
+      "coeffs": [
+        0.0,
+        57.664568,
+        0.0,
+        28.391965
+      ],
+      "n_points": 25,
+      "mean_rel_err_pct": 3.187,
+      "max_rel_err_pct": 10.677,
+      "mae_um2": 583.06
+    },
+    "const_mul_mux4": {
+      "features": [
+        "const",
+        "Wa*Wc_eff",
+        "Wa",
+        "Wc_eff"
+      ],
+      "coeffs": [
+        0.0,
+        47.63501,
+        0.0,
+        0.0
+      ],
+      "n_points": 16,
+      "mean_rel_err_pct": 5.765,
+      "max_rel_err_pct": 15.675,
+      "mae_um2": 924.81
+    },
+    "comparator": {
+      "features": [
+        "const",
+        "W"
+      ],
+      "coeffs": [
+        7.733387,
+        27.581264
+      ],
+      "n_points": 7,
+      "mean_rel_err_pct": 2.462,
+      "max_rel_err_pct": 3.443,
+      "mae_um2": 20.38
+    },
+    "quantiser": {
+      "features": [
+        "W_rnd",
+        "W_out",
+        "sat*W_ex"
+      ],
+      "coeffs": [
+        25.506663,
+        13.999125,
+        25.784168
+      ],
+      "n_points": 20,
+      "mean_rel_err_pct": 13.522,
+      "max_rel_err_pct": 54.993,
+      "mae_um2": 123.32
+    },
+    "mux2": {
+      "features": [
+        "W"
+      ],
+      "coeffs": [
+        12.512
+      ],
+      "n_points": 5,
+      "mean_rel_err_pct": 0.0,
+      "max_rel_err_pct": 0.0,
+      "mae_um2": 0.0
+    },
+    "mux_wide": {
+      "features": [
+        "(K-1)*W"
+      ],
+      "coeffs": [
+        9.392609
+      ],
+      "n_points": 14,
+      "mean_rel_err_pct": 12.791,
+      "max_rel_err_pct": 22.676,
+      "mae_um2": 187.49
+    },
+    "ff_sdffe": {
+      "features": [
+        "W"
+      ],
+      "coeffs": [
+        37.536
+      ],
+      "n_points": 5,
+      "mean_rel_err_pct": 0.0,
+      "max_rel_err_pct": 0.0,
+      "mae_um2": 0.0
+    },
+    "ff_dffe": {
+      "features": [
+        "W"
+      ],
+      "coeffs": [
+        32.5312
+      ],
+      "n_points": 5,
+      "mean_rel_err_pct": 0.0,
+      "max_rel_err_pct": 0.0,
+      "mae_um2": 0.0
+    },
+    "ff_dff": {
+      "features": [
+        "W"
+      ],
+      "coeffs": [
+        20.0192
+      ],
+      "n_points": 5,
+      "mean_rel_err_pct": 0.0,
+      "max_rel_err_pct": 0.0,
+      "mae_um2": 0.0
+    },
+    "storage": {
+      "features": [
+        "bits"
+      ],
+      "coeffs": [
+        40.5346
+      ],
+      "source": "hardware/link/cost/storage_calibration.json"
+    }
+  }
+}

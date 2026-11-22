@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 760" width="1420" height="760" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker></defs>
+<rect x="0" y="0" width="1420" height="760" fill="#ffffff"/>
+<text x="710.0" y="36" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">最终位宽表：接收机信号流、关键节点格式 [W,F] 与模块面积</text>
+<rect x="20" y="70" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="145.0" y="100" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">ADC 码字</text>
+<text x="145.0" y="122" font-size="13" fill="#666666" text-anchor="middle">计入 rx_top</text>
+<text x="38" y="152" font-size="14" fill="#333333">adc.out  [7,5]</text>
+<text x="38" y="176" font-size="14" fill="#333333">量程 ±2，步长 2^-5</text>
+<text x="38" y="200" font-size="14" fill="#333333">AGC 目标功率 0.989</text>
+<text x="38" y="274" font-size="13" fill="#777777">7 bit = 符号 + 1 整数 + 5 小数</text>
+<rect x="302" y="70" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="427.0" y="100" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">数字 AGC</text>
+<text x="427.0" y="122" font-size="13" fill="#666666" text-anchor="middle">rx_agc</text>
+<text x="320" y="152" font-size="14" fill="#333333">detector  [9,2]</text>
+<text x="320" y="176" font-size="14" fill="#333333">sq / acc  [13,1]</text>
+<text x="320" y="200" font-size="14" fill="#333333">门限  [12,1] / [13,1]</text>
+<text x="320" y="224" font-size="14" fill="#333333">每 1024 样点调 0.5 dB</text>
+<text x="320" y="260" font-size="14" font-weight="bold" fill="#1f6a2c">7,576 μm²</text>
+<text x="534" y="260" font-size="12" fill="#777777" text-anchor="end">宽位 73,712</text>
+<rect x="322" y="274" width="210" height="12" rx="4" fill="#e3e8ee"/>
+<rect x="322" y="274" width="3.0" height="12" rx="4" fill="#2f8a3e"/>
+<text x="322" y="304" font-size="12" fill="#777777">−90% 相对宽位</text>
+<rect x="584" y="70" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="709.0" y="100" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">匹配 FIR（48 抽头）</text>
+<text x="709.0" y="122" font-size="13" fill="#666666" text-anchor="middle">rx_mf</text>
+<text x="602" y="152" font-size="14" fill="#333333">input / out  [8,5]</text>
+<text x="602" y="176" font-size="14" fill="#333333">coef  [7,6]</text>
+<text x="602" y="200" font-size="14" fill="#333333">product / acc  [13,9]</text>
+<text x="602" y="260" font-size="14" font-weight="bold" fill="#1f6a2c">57,473 μm²</text>
+<text x="816" y="260" font-size="12" fill="#777777" text-anchor="end">宽位 412,651</text>
+<rect x="604" y="274" width="210" height="12" rx="4" fill="#e3e8ee"/>
+<rect x="604" y="274" width="17.8" height="12" rx="4" fill="#2f8a3e"/>
+<text x="604" y="304" font-size="12" fill="#777777">−86% 相对宽位</text>
+<rect x="866" y="70" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="991.0" y="100" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">延迟缓冲</text>
+<text x="991.0" y="122" font-size="13" fill="#666666" text-anchor="middle">rx_delay_buf</text>
+<text x="884" y="152" font-size="14" fill="#333333">96 样点 × I/Q × 8 bit</text>
+<text x="884" y="176" font-size="14" fill="#333333">= 1,536 bit 存储</text>
+<text x="884" y="200" font-size="14" fill="#333333">供 Searcher 与 Finger</text>
+<text x="884" y="224" font-size="14" fill="#333333">按时延读取</text>
+<text x="884" y="260" font-size="14" font-weight="bold" fill="#1f6a2c">65,421 μm²</text>
+<text x="1098" y="260" font-size="12" fill="#777777" text-anchor="end">宽位 300,442</text>
+<rect x="886" y="274" width="210" height="12" rx="4" fill="#e3e8ee"/>
+<rect x="886" y="274" width="20.3" height="12" rx="4" fill="#2f8a3e"/>
+<text x="886" y="304" font-size="12" fill="#777777">−78% 相对宽位</text>
+<rect x="1148" y="70" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="1273.0" y="100" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">Searcher</text>
+<text x="1273.0" y="122" font-size="13" fill="#666666" text-anchor="middle">rx_searcher</text>
+<text x="1166" y="152" font-size="14" fill="#333333">input  [6,2]</text>
+<text x="1166" y="176" font-size="14" fill="#333333">cohAcc  [14,2]</text>
+<text x="1166" y="200" font-size="14" fill="#333333">sq  [8,4]</text>
+<text x="1166" y="224" font-size="14" fill="#333333">能量 / IIR  [12,4]</text>
+<text x="1166" y="260" font-size="14" font-weight="bold" fill="#1f6a2c">164,239 μm²</text>
+<text x="1380" y="260" font-size="12" fill="#777777" text-anchor="end">宽位 748,337</text>
+<rect x="1168" y="274" width="210" height="12" rx="4" fill="#e3e8ee"/>
+<rect x="1168" y="274" width="50.9" height="12" rx="4" fill="#2f8a3e"/>
+<text x="1168" y="304" font-size="12" fill="#777777">−78% 相对宽位</text>
+<rect x="1148" y="400" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="1273.0" y="430" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">2 个 Finger 解扩</text>
+<text x="1273.0" y="452" font-size="13" fill="#666666" text-anchor="middle">rx_fingers</text>
+<text x="1166" y="482" font-size="14" fill="#333333">input / despread  [9,5]</text>
+<text x="1166" y="530" font-size="14" fill="#333333">共用 1 套解扩通路</text>
+<text x="1166" y="590" font-size="14" font-weight="bold" fill="#1f6a2c">40,676 μm²</text>
+<text x="1380" y="590" font-size="12" fill="#777777" text-anchor="end">宽位 105,091</text>
+<rect x="1168" y="604" width="210" height="12" rx="4" fill="#e3e8ee"/>
+<rect x="1168" y="604" width="12.6" height="12" rx="4" fill="#2f8a3e"/>
+<text x="1168" y="634" font-size="12" fill="#777777">−61% 相对宽位</text>
+<rect x="866" y="400" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="991.0" y="430" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">导频滑动平均</text>
+<text x="991.0" y="452" font-size="13" fill="#666666" text-anchor="middle">rx_pilot_ma</text>
+<text x="884" y="482" font-size="14" fill="#333333">acc  [12,5]</text>
+<text x="884" y="506" font-size="14" fill="#333333">sym  [5,4]</text>
+<text x="884" y="530" font-size="14" fill="#333333">maAcc  [9,4]</text>
+<text x="884" y="554" font-size="14" fill="#333333">hHat  [9,10]（I = −2）</text>
+<text x="884" y="590" font-size="14" font-weight="bold" fill="#1f6a2c">378,974 μm²</text>
+<text x="1098" y="590" font-size="12" fill="#777777" text-anchor="end">宽位 1,421,631</text>
+<rect x="886" y="604" width="210" height="12" rx="4" fill="#e3e8ee"/>
+<rect x="886" y="604" width="117.5" height="12" rx="4" fill="#2f8a3e"/>
+<text x="886" y="634" font-size="12" fill="#777777">−73% 相对宽位</text>
+<rect x="584" y="400" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="709.0" y="430" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">MRC + 解交织 / 重复合并</text>
+<text x="709.0" y="452" font-size="13" fill="#666666" text-anchor="middle">rx_mrc_deint</text>
+<text x="602" y="482" font-size="14" fill="#333333">sym  [7,7]</text>
+<text x="602" y="506" font-size="14" fill="#333333">weighted  [11,11]</text>
+<text x="602" y="530" font-size="14" fill="#333333">mrc  [9,11]</text>
+<text x="602" y="554" font-size="14" fill="#333333">soft  [8,10]（I = −3）</text>
+<text x="602" y="590" font-size="14" font-weight="bold" fill="#1f6a2c">137,037 μm²</text>
+<text x="816" y="590" font-size="12" fill="#777777" text-anchor="end">宽位 709,237</text>
+<rect x="604" y="604" width="210" height="12" rx="4" fill="#e3e8ee"/>
+<rect x="604" y="604" width="42.5" height="12" rx="4" fill="#2f8a3e"/>
+<text x="604" y="634" font-size="12" fill="#777777">−81% 相对宽位</text>
+<rect x="302" y="400" width="250" height="250" rx="10" fill="#eef4fb" stroke="#2e6fb5" stroke-width="2"/>
+<text x="427.0" y="430" font-size="17" font-weight="bold" fill="#1d4f86" text-anchor="middle">Viterbi 译码</text>
+<text x="427.0" y="452" font-size="13" fill="#666666" text-anchor="middle">rx_viterbi</text>
+<text x="320" y="482" font-size="14" fill="#333333">q = 5，shift = 9</text>
+<text x="320" y="506" font-size="14" fill="#333333">branch 6 / metric 7 bit</text>
+<text x="320" y="530" font-size="14" fill="#333333">回溯深度 40（宽位 192）</text>
+<text x="320" y="590" font-size="14" font-weight="bold" fill="#1f6a2c">677,333 μm²</text>
+<text x="534" y="590" font-size="12" fill="#777777" text-anchor="end">宽位 2,654,942</text>
+<rect x="322" y="604" width="210" height="12" rx="4" fill="#e3e8ee"/>
+<rect x="322" y="604" width="210.0" height="12" rx="4" fill="#2f8a3e"/>
+<text x="322" y="634" font-size="12" fill="#777777">−74% 相对宽位</text>
+<line x1="270" y1="195.0" x2="300" y2="195.0" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="552" y1="195.0" x2="582" y2="195.0" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="834" y1="195.0" x2="864" y2="195.0" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="1116" y1="195.0" x2="1146" y2="195.0" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="991.0,320 991.0,360.0 1243.0,360.0 1243.0,398" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="1313.0" y1="320" x2="1313.0" y2="398" stroke="#555555" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<text x="1323.0" y="365.0" font-size="13" fill="#555555">径时延分配</text>
+<text x="1001.0" y="352.0" font-size="13" fill="#555555">MF 样点</text>
+<line x1="1148" y1="525.0" x2="1118" y2="525.0" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="866" y1="525.0" x2="836" y2="525.0" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="584" y1="525.0" x2="554" y2="525.0" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="20" y="400" width="250" height="250" rx="10" fill="#eef8ef" stroke="#2f8a3e" stroke-width="2"/>
+<line x1="302" y1="525.0" x2="272" y2="525.0" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<text x="145.0" y="430" font-size="17" font-weight="bold" fill="#1f6a2c" text-anchor="middle">译码比特 · 合计</text>
+<text x="38" y="466" font-size="14" fill="#333333">模型总面积</text>
+<text x="252" y="466" font-size="14" font-weight="bold" fill="#333333" text-anchor="end">1,542,967 μm²</text>
+<text x="38" y="491" font-size="14" fill="#333333">宽位表</text>
+<text x="252" y="491" font-size="14" font-weight="bold" fill="#333333" text-anchor="end">6,440,281 μm²</text>
+<text x="38" y="516" font-size="14" fill="#333333">减少</text>
+<text x="252" y="516" font-size="14" font-weight="bold" fill="#333333" text-anchor="end">76%</text>
+<text x="38" y="541" font-size="14" fill="#333333">其中存储</text>
+<text x="252" y="541" font-size="14" font-weight="bold" fill="#333333" text-anchor="end">33,156 bit</text>
+<text x="38" y="566" font-size="14" fill="#333333">Yosys 映射</text>
+<text x="252" y="566" font-size="14" font-weight="bold" fill="#333333" text-anchor="end">1,650,782 μm²</text>
+<text x="38" y="591" font-size="14" fill="#333333">PN 发生器</text>
+<text x="252" y="591" font-size="14" font-weight="bold" fill="#333333" text-anchor="end">10,649</text>
+<text x="38" y="616" font-size="14" fill="#333333">顶层控制</text>
+<text x="252" y="616" font-size="14" font-weight="bold" fill="#333333" text-anchor="end">3,590</text>
+<text x="20" y="710" font-size="14" fill="#444444">[W,F]：W 为总位数（含符号位），F 为小数位，整数位 I = W − F − 1；I 为负表示数值总小于 2^I，高位直接省略。</text>
+<text x="20" y="736" font-size="14" fill="#444444">绿色条为最终表模块面积（满格 = Viterbi 677,333 μm²），面积来自结构化开销模型（逻辑 + 存储，sky130）。</text>
+</svg>

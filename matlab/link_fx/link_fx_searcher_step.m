@@ -60,6 +60,8 @@ if useFx
     fScl = fixed_fmt(cfg, 'search.cohScaled',  cfg.fx.signal);
     fSq  = fixed_fmt(cfg, 'search.sq',         cfg.fx.energy);
     fEn  = fixed_fmt(cfg, 'search.instEnergy', cfg.fx.energy);
+    fDif = fixed_fmt(cfg, 'search.iirDiff',    cfg.fx.energy);
+    fStp = fixed_fmt(cfg, 'search.iirStep',    cfg.fx.energy);
     fAvg = fixed_fmt(cfg, 'search.avgEnergy',  cfg.fx.energy);
     fFlr = fixed_fmt(cfg, 'search.floorSum',   cfg.fx.energy);
 
@@ -100,8 +102,8 @@ if useFx
         avgFx = fx_quant(instFx, fAvg, 'search.avgEnergy');
     else
         prevFx = state.avgEnergyFx;
-        diffFx = fx_sub(instFx, prevFx, fAvg, 'search.iirDiff');
-        stepFx = fx_shift(diffFx, -sh, fAvg, 'search.iirStep');
+        diffFx = fx_sub(instFx, prevFx, fDif, 'search.iirDiff');
+        stepFx = fx_shift(diffFx, -sh, fStp, 'search.iirStep');
         avgFx = fx_add(prevFx, stepFx, fAvg, 'search.avgEnergy');
     end
     state.avgEnergyFx = avgFx;

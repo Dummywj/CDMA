@@ -19,6 +19,8 @@
 - [08 贴近真实系统的流式链路](results/08-link-realism.md)：连续发射、持续跟踪的接收机，单径 AWGN 与时变两径瑞利；AWGN 3.30 dB，瑞利跟踪损失 0.35～0.94 dB；MRC 归一化、Searcher 重搜、AGC 冻结的对照实验。车速相关结果已被阶段 9 取代，作为历史保留。
 - [09 真实功率比、准静态瑞利与尾比特](results/09-link-power.md)：IS-98 功率比、准静态两径瑞利（分层抽样）、每帧 8 尾零、2.4/4.8 kbit/s 速率适配；AWGN 9600 bit/s 2.51 dB、准静态瑞利约 15.2 dB，跟踪损失 0～0.08 dB；帧尾误码集中现象与弱径 ¼ chip 偏移的解释。
 - [10 流式链路的宽位定点模型](results/10-link-fx.md)：模拟/数字边界与 9 个模块开关、8 项硬件化改写、同步信道 4 个预留接口；宽位定点与浮点交点差 ≤ 0.005 dB、0 溢出；Viterbi 回溯深度建议（整帧 6 KB，或深度 96 / 3 KB）。不做位宽压缩。
+- [11 接收机 RTL、开销函数与量化噪声函数](results/11-link-rtl-cost-noise.md)：接收机 RTL 架构与逐比特回归（63 组用例 0 差异）；按 10 类器件拆分的 sky130 面积开销函数（留出逻辑误差 ≤ 4.98%）；量化噪声函数的模型、配对耦合实验（误差 ≤ 0.032 dB）与未通过的多节点验收（AWGN 最大低估 0.118 dB）。
+- [12 接收机位宽搜索与验证](results/12-link-width-search.md)：枚举 / 二分 / 贪心三种搜索，两轮余量（QS 预测 ≤ 0.15 dB）；最终表面积 −76%（1,542,967 μm²），BER 损失 AWGN 0.22、QS 0.31 / 0.26 dB，RTL 逐比特一致；完整逐节点位宽表与模块面积。
 
 ## 阶段 7 重构（已改方向）
 
@@ -41,6 +43,7 @@
 - [前向链路各信道的功率比](decisions/04-channel-power.md)：导频 : 同步 : 业务按 IS-98 相对比例（+8.6 : −0.4 : 0 dB），单用户。
 - [瑞利信道的时变模型：准静态](decisions/05-quasi-static-channel.md)：用户不移动，两径增益每次通话随机抽取、通话内不变，不再按车速仿真。
 - [业务帧加卷积码尾比特](decisions/06-tail-bits.md)：新链路每帧加 8 个尾零并按归零状态译码，业务位 184 / 88 / 40（9600 / 4800 / 2400 bit/s），不加 CRC。
+- [接收机 RTL 与位宽压缩的范围](decisions/07-rtl-quant-scope.md)：只做接收机 RTL，开销按 sky130 面积标定，AWGN 与两种准静态瑞利损失均 < 0.4 dB，ADC 与系数位宽也参与搜索。
 
 ## 图示（`pic/`）
 
@@ -75,6 +78,12 @@
 | `link-power-qs-ber.png` 加尾零后准静态两径瑞利的 BER（MATLAB 输出） | 09-link-power |
 | `link-power-tail-profile.png` AWGN 3 dB 下逐比特位置误码率，有无尾零对照（MATLAB 输出） | 09-link-power |
 | `link-fx-boundary` 宽位定点链路的模拟/数字边界与 9 个模块开关 | 10-link-fx |
+| `link-rtl-cost-noise` 位宽表、开销函数、噪声函数与位宽搜索的关系 | 11-link-rtl-cost-noise |
+| `link-noise-additivity.png` 12 张多节点表三场景预测与实测损失（Python 输出） | 11-link-rtl-cost-noise |
+| `link-noise-pairs.png` 11 组节点配对的模型误差与非加性（Python 输出） | 11-link-rtl-cost-noise |
+| `link-noise-viterbi.png` Viterbi 输入量化与回溯深度损失（Python 输出） | 11-link-rtl-cost-noise |
+| `link-final-widths` 最终位宽表：接收机信号流、关键位宽与模块面积 | 12-link-width-search |
+| `link-search-ber` 第二轮三张表的模型预测与 BER 实测损失 | 12-link-width-search |
 
 ## 参考材料
 

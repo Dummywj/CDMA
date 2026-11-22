@@ -1,0 +1,392 @@
+{
+  "liberty": "/home/yuweijie/projects/cdma/hardware/link/cost/storage_calibration.json",
+  "storage_um2_per_bit": 40.5346,
+  "modules": {
+    "rx_pn_gen": {
+      "module": "rx_pn_gen",
+      "feature_names": [
+        "const"
+      ],
+      "coeffs": [
+        10648.9632
+      ],
+      "n_samples": 1,
+      "r2": 1.0,
+      "max_rel_err_pct": 0.0,
+      "mean_rel_err_pct": 0.0
+    },
+    "rx_agc": {
+      "module": "rx_agc",
+      "feature_names": [
+        "const",
+        "W_adc",
+        "W_det",
+        "W_det_eff",
+        "W_det_eff^2",
+        "W_sq",
+        "W_acc",
+        "|F_sq-F_acc|"
+      ],
+      "coeffs": [
+        742.231731,
+        -22.787884,
+        951.378193,
+        -760.197724,
+        67.926065,
+        72.067391,
+        132.824971,
+        13.934122
+      ],
+      "n_samples": 29,
+      "r2": 0.998399,
+      "max_rel_err_pct": 8.8,
+      "mean_rel_err_pct": 3.236
+    },
+    "rx_mf": {
+      "module": "rx_mf",
+      "feature_names": [
+        "const",
+        "W_adc",
+        "W_in",
+        "W_in_eff",
+        "W_coef_eff",
+        "W_in_eff*W_coef_eff",
+        "W_prod",
+        "W_acc",
+        "W_out",
+        "|F_prod-F_acc|"
+      ],
+      "coeffs": [
+        3194.516563,
+        741.480338,
+        3807.127288,
+        -88.626576,
+        373.819142,
+        250.82346,
+        460.177389,
+        -279.533312,
+        268.12098,
+        -503.221472
+      ],
+      "n_samples": 29,
+      "r2": 0.99862,
+      "max_rel_err_pct": 8.734,
+      "mean_rel_err_pct": 2.428
+    },
+    "rx_delay_buf": {
+      "module": "rx_delay_buf",
+      "feature_names": [
+        "const",
+        "W_mf_out"
+      ],
+      "coeffs": [
+        2643.7856,
+        60.0576
+      ],
+      "n_samples": 29,
+      "r2": 1.0,
+      "max_rel_err_pct": 0.0,
+      "mean_rel_err_pct": 0.0
+    },
+    "rx_searcher": {
+      "module": "rx_searcher",
+      "feature_names": [
+        "const",
+        "W_mf",
+        "W_in_eff",
+        "W_des",
+        "W_coh",
+        "W_scl",
+        "W_scl^2",
+        "W_sq",
+        "W_inst",
+        "W_diff",
+        "W_step",
+        "W_avg",
+        "W_flr"
+      ],
+      "coeffs": [
+        12351.149173,
+        3.692995,
+        179.371946,
+        -97.163597,
+        239.157775,
+        86.916893,
+        71.67965,
+        51.029289,
+        74.165478,
+        72.674913,
+        76.387072,
+        701.93626,
+        320.260232
+      ],
+      "n_samples": 29,
+      "r2": 0.999356,
+      "max_rel_err_pct": 4.051,
+      "mean_rel_err_pct": 1.075
+    },
+    "rx_fingers": {
+      "module": "rx_fingers",
+      "feature_names": [
+        "const",
+        "W_mf",
+        "W_in_eff",
+        "W_des",
+        "W_pacc",
+        "W_psh",
+        "W_pc_eff",
+        "W_psym",
+        "W_racc",
+        "W_rsh",
+        "W_rc_eff",
+        "W_rsym",
+        "mul_eff"
+      ],
+      "coeffs": [
+        18542.026335,
+        -159.493637,
+        539.948743,
+        26.206267,
+        100.087095,
+        28.561598,
+        58.504666,
+        227.041438,
+        309.218741,
+        142.528685,
+        -397.877182,
+        421.721943,
+        57.174745
+      ],
+      "n_samples": 29,
+      "r2": 0.993184,
+      "max_rel_err_pct": 6.885,
+      "mean_rel_err_pct": 2.343
+    },
+    "rx_pilot_ma": {
+      "module": "rx_pilot_ma",
+      "feature_names": [
+        "const",
+        "W_psym",
+        "W_pma",
+        "W_hhat",
+        "W_rsym",
+        "|F_sym-F_ma|"
+      ],
+      "coeffs": [
+        7828.490189,
+        351.356494,
+        785.738512,
+        308.656989,
+        372.873452,
+        4.955932
+      ],
+      "n_samples": 29,
+      "r2": 0.994802,
+      "max_rel_err_pct": 6.792,
+      "mean_rel_err_pct": 1.966
+    },
+    "rx_mrc_deint": {
+      "module": "rx_mrc_deint",
+      "feature_names": [
+        "const",
+        "W_hhat",
+        "W_rsym",
+        "W_hhat*W_rsym",
+        "W_wgt",
+        "W_mrc",
+        "W_rep",
+        "W_soft",
+        "VIT_Q"
+      ],
+      "coeffs": [
+        -61.063419,
+        332.797777,
+        482.860058,
+        55.508716,
+        106.765589,
+        53.250651,
+        44.08784,
+        114.126647,
+        -32.464029
+      ],
+      "n_samples": 29,
+      "r2": 0.999381,
+      "max_rel_err_pct": 4.617,
+      "mean_rel_err_pct": 1.693
+    },
+    "rx_viterbi": {
+      "module": "rx_viterbi",
+      "feature_names": [
+        "const",
+        "VIT_Q",
+        "VIT_BW",
+        "VIT_MW",
+        "VIT_TB_DEPTH"
+      ],
+      "coeffs": [
+        7170.046474,
+        120.308826,
+        58.931972,
+        209.120351,
+        3.47735
+      ],
+      "n_samples": 29,
+      "r2": 0.984891,
+      "max_rel_err_pct": 2.939,
+      "mean_rel_err_pct": 1.16
+    }
+  },
+  "wide_baseline": {
+    "rx_pn_gen": {
+      "logic_area": 10648.96,
+      "inferred_mem_bits": 0,
+      "memories": []
+    },
+    "rx_agc": {
+      "logic_area": 98443.16,
+      "inferred_mem_bits": 0,
+      "memories": []
+    },
+    "rx_mf": {
+      "logic_area": 425403.0,
+      "inferred_mem_bits": 0,
+      "memories": []
+    },
+    "rx_delay_buf": {
+      "logic_area": 4925.97,
+      "inferred_mem_bits": 7296,
+      "memories": [
+        {
+          "name": "rx_delay_ram",
+          "depth": 96,
+          "width": 76,
+          "bits": 7296
+        }
+      ]
+    },
+    "rx_searcher": {
+      "logic_area": 199633.96,
+      "inferred_mem_bits": 12800,
+      "memories": [
+        {
+          "name": "avg_e_ram",
+          "depth": 64,
+          "width": 50,
+          "bits": 3200
+        },
+        {
+          "name": "coh_im_ram",
+          "depth": 64,
+          "width": 50,
+          "bits": 3200
+        },
+        {
+          "name": "coh_re_ram",
+          "depth": 64,
+          "width": 50,
+          "bits": 3200
+        },
+        {
+          "name": "inst_e_ram",
+          "depth": 64,
+          "width": 50,
+          "bits": 3200
+        }
+      ]
+    },
+    "rx_fingers": {
+      "logic_area": 133451.74,
+      "inferred_mem_bits": 0,
+      "memories": []
+    },
+    "rx_pilot_ma": {
+      "logic_area": 88076.97,
+      "inferred_mem_bits": 33324,
+      "memories": [
+        {
+          "name": "pilot_ram",
+          "depth": 254,
+          "width": 93,
+          "bits": 23622
+        },
+        {
+          "name": "traffic_ram",
+          "depth": 126,
+          "width": 77,
+          "bits": 9702
+        }
+      ]
+    },
+    "rx_mrc_deint": {
+      "logic_area": 122034.54,
+      "inferred_mem_bits": 14592,
+      "memories": [
+        {
+          "name": "deint_ram",
+          "depth": 384,
+          "width": 38,
+          "bits": 14592
+        }
+      ]
+    },
+    "rx_viterbi": {
+      "logic_area": 14814.21,
+      "inferred_mem_bits": 65144,
+      "memories": [
+        {
+          "name": "branch_metric",
+          "depth": 4,
+          "width": 14,
+          "bits": 56
+        },
+        {
+          "name": "dec_buf",
+          "depth": 192,
+          "width": 1,
+          "bits": 192
+        },
+        {
+          "name": "pm_even",
+          "depth": 128,
+          "width": 21,
+          "bits": 2688
+        },
+        {
+          "name": "pm_odd",
+          "depth": 128,
+          "width": 21,
+          "bits": 2688
+        },
+        {
+          "name": "pm_raw",
+          "depth": 256,
+          "width": 21,
+          "bits": 5376
+        },
+        {
+          "name": "surv_ram",
+          "depth": 49152,
+          "width": 1,
+          "bits": 49152
+        },
+        {
+          "name": "vit_in_even",
+          "depth": 192,
+          "width": 13,
+          "bits": 2496
+        },
+        {
+          "name": "vit_in_odd",
+          "depth": 192,
+          "width": 13,
+          "bits": 2496
+        }
+      ]
+    }
+  },
+  "holdout_summary": {
+    "count": 25,
+    "mean_logic_err_pct": 1.985,
+    "max_logic_err_pct": 3.744
+  }
+}

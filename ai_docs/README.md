@@ -25,6 +25,18 @@
 | [link-realism.md](design/link-realism.md) | L1–L2 连续流式浮点链路设计、冒烟证据、导频/重搜调优（默认 `ma_sym L=127`）、AWGN/瑞利 BER&FER 曲线、MRC/Searcher 消融与 AGC 鲁棒性报告 | Gemini |
 | [link-power.md](design/link-power.md) | P1–P4 IS-98 相对功率比、准静态两径瑞利模式、分层抽样校验、`ma_sym L=127` 曲线、速率适配、消融、P3 Finger 偏移诊断及 P4 8 bit 尾比特重跑报告 | Gemini |
 | [link-fx.md](design/link-fx.md) | 阶段 9 流式链路定点模型（F0–F2）：节点清单、硬件化改写、F1 宽位 s(38,22) 基线验证、Viterbi 回溯深度扫描与范围统计 | Gemini |
+| [link-rtl.md](design/link-rtl.md) | 接收机 RTL 架构规划、逐节点位宽表、逐比特对齐验证与 sky130 面积开销函数标定（H0–H2） | Gemini |
+| [link-rtl-frontend.md](design/link-rtl-frontend.md) | 接收机前端 RTL 接口、时序、逐位验证与 sky130 面积 | Codex |
+| [link-rtl-rake.md](design/link-rtl-rake.md) | 双径 RAKE RTL 接口、时序、MATLAB 逐位验证与 sky130 面积 | Codex |
+| [link-rtl-searcher.md](design/link-rtl-searcher.md) | Searcher 与两指分配接口、MATLAB 逐位验证与 sky130 面积 | Codex |
+| [link-rtl-viterbi.md](design/link-rtl-viterbi.md) | 串行 Viterbi RTL 接口、时序、MATLAB 逐位验证与 sky130 面积 | Codex |
+| [link-rtl-top.md](design/link-rtl-top.md) | 接收机顶层接口、全链路逐位回归、覆盖统计与 sky130 面积分解 | Codex |
+| [link-noise.md](design/link-noise.md) | 接收机位宽表量化噪声与损失函数建模（理论增益、饱和模型、非线性项）与三场景实测验证（N0–N3） | Gemini、Codex |
+| [link-verify.md](design/link-verify.md) | 候选接收机位宽表配对 BER、逐位 RTL、sky130 综合和最终表复测 | Codex |
+| [link-search-bisect.md](design/link-search-bisect.md) | 接收机位宽二分搜索、预算曲线及六张候选表的面积和损失 | Codex |
+| [link-search-enum.md](design/link-search-enum.md) | 接收机位宽枚举、面积下界、三个 AWGN 预算与候选表分解 | Codex |
+| [link-search-greedy.md](design/link-search-greedy.md) | 接收机边际贪心位宽搜索、单步与双步改进、六张候选表和三档 AWGN 预算结果 | Codex |
+| [cherry-tools.md](design/cherry-tools.md) | cherry 用户目录 EDA/Python 工具、sky130 库与双机验收 | Codex |
 
 ## Codex 任务说明书（`specs/`）
 
@@ -47,6 +59,9 @@ Claude 派给 Codex worker 的任务说明，记录当时的需求、约束和�
 | [spec-link-realism.md](specs/spec-link-realism.md) | 删除 R2；连续发射、时变两径瑞利、持续跟踪接收机的流式浮点链路 |
 | [spec-link-power.md](specs/spec-link-power.md) | IS-98 相对功率比、准静态两径瑞利（取代按车速的时变衰落）、统计方法与导频滤波、曲线重跑与手指统计 |
 | [spec-link-fx.md](specs/spec-link-fx.md) | 阶段 9 流式链路的定点模型：F0 计划、F1 宽位定点基线 s(38,22) 与硬件化改写、F2 量化已取消；含同步信道预留接口 |
+| [spec-link-rtl.md](specs/spec-link-rtl.md) | 接收机 RTL（逐比特对齐宽位定点模型）、逐节点位宽参数化、sky130 面积开销函数标定（H0–H2） |
+| [spec-link-noise.md](specs/spec-link-noise.md) | 接收机位宽表的量化噪声 / 损失函数：理论模型（Δ²/12 + 传播增益 + 饱和概率）与逐节点实测验证（N0–N3，含成对耦合测试） |
+| [spec-link-search.md](specs/spec-link-search.md) | 位宽搜索：枚举 / 二分 / 贪心三个隔离 worker（面积最小，AWGN ≤ 0.28 dB、QS < 0.4 dB），之后 BER、RTL 与综合验收 |
 
 ## 随代码生成的报告（`reports/`）
 

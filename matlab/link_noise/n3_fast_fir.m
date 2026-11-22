@@ -1,0 +1,13 @@
+function [y, state] = n3_fast_fir(x, state, taps, cfg, name)
+% Preserve the full-precision filter path and use the N3 kernel for narrow taps.
+formats = {fixed_fmt(cfg, [name '.input'], cfg.fx.signal), ...
+    fixed_fmt(cfg, [name '.coef'], cfg.fx.coef), ...
+    fixed_fmt(cfg, [name '.product'], cfg.fx.signal), ...
+    fixed_fmt(cfg, [name '.acc'], cfg.fx.acc), ...
+    fixed_fmt(cfg, [name '.out'], cfg.fx.signal)};
+if formats{3}.F == formats{1}.F + formats{2}.F && formats{4}.F == formats{3}.F
+    [y, state] = link_fx_fir(x, state, taps, cfg, name);
+    return;
+end
+[y, state] = n3_frontend_mex('fir', x, n3_format_matrix(formats), taps, state);
+end

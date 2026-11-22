@@ -1,0 +1,168 @@
+`include "link_width_pkg.svh"
+
+module rx_mrc_deint (
+    input  logic clk,
+    input  logic rst,
+    input  logic aligned_valid,
+    input  logic [1:0] aligned_active,
+    input  logic [2*`W_PIL_HHAT-1:0] hhat_i, hhat_q,
+    input  logic [2*`W_RK_SYM-1:0] aligned_i, aligned_q,
+    input  logic [2:0] cfg_rate_rep,
+    output logic mrc_valid,
+    output logic signed [`W_RK_SOFT-1:0] mrc_soft,
+    output logic frame_start,
+    input  logic frame_ready,
+    output logic frame_any_active,
+    output logic soft_valid,
+    input  logic soft_ready,
+    output logic signed [`W_RK_SOFT-1:0] soft_out
+);
+    function automatic integer max2(input integer a, b);
+        max2 = a > b ? a : b;
+    endfunction
+
+    localparam int PROD_W = `W_PIL_HHAT + `W_RK_SYM;
+    localparam int PROD_F = `F_PIL_HHAT + `F_RK_SYM;
+    localparam int ACC_F = max2(max2(`F_RK_MRC, `F_RK_WGT), max2(`F_RK_REP, `F_RK_SOFT));
+    localparam int ACC_A_W = max2(`W_RK_MRC + ACC_F-`F_RK_MRC, `W_RK_REP + ACC_F-`F_RK_REP);
+    localparam int ACC_B_W = max2(`W_RK_WGT + ACC_F-`F_RK_WGT, `W_RK_SOFT + ACC_F-`F_RK_SOFT);
+    localparam int ACC_W = max2(ACC_A_W, ACC_B_W) + 1;
+    typedef enum logic [2:0] {IDLE, REAL_PRODUCT, IMAG_PRODUCT, STORE, DRAIN_START, DRAIN} state_t;
+    state_t state;
+
+    logic [1:0] active;
+    logic [2*`W_PIL_HHAT-1:0] saved_hi, saved_hq;
+    logic [2*`W_RK_SYM-1:0] saved_zi, saved_zq;
+    logic finger;
+    logic [2:0] rate_rep;
+    logic signed [`W_PIL_HHAT-1:0] mul_h;
+    logic signed [`W_RK_SYM-1:0] mul_z;
+    logic signed [PROD_W-1:0] product, real_product;
+    logic signed [PROD_W:0] product_sum;
+    logic signed [`W_RK_WGT-1:0] weighted;
+
+    logic signed [`W_RK_MRC-1:0] mrc_acc, mrc_next;
+    logic signed [`W_RK_REP-1:0] rep_acc, rep_next;
+    logic signed [ACC_W-1:0] acc_a, acc_b, acc_sum;
+    logic signed [`W_RK_SOFT-1:0] symbol_soft, combined_soft;
+    logic signed [`W_RK_SOFT-1:0] deint_ram [0:383];
+    logic signed [`W_RK_SOFT-1:0] deint_read;
+    logic [8:0] read_index, read_addr;
+    logic read_enable, group_end;
+    logic [2:0] perm_row;
+    logic [5:0] perm_col;
+    logic [8:0] write_addr;
+
+    assign mul_h = state == REAL_PRODUCT ? $signed(saved_hi[finger*`W_PIL_HHAT +: `W_PIL_HHAT])
+                                         : $signed(saved_hq[finger*`W_PIL_HHAT +: `W_PIL_HHAT]);
+    assign mul_z = state == REAL_PRODUCT ? $signed(saved_zi[finger*`W_RK_SYM +: `W_RK_SYM])
+                                         : $signed(saved_zq[finger*`W_RK_SYM +: `W_RK_SYM]);
+    assign product = mul_h * mul_z;
+    assign product_sum = $signed(real_product) + $signed(product);
+    fx_quant_s #(PROD_W+1, PROD_F, `W_RK_WGT, `F_RK_WGT) u_weighted
+        (.in_val(product_sum), .out_val(weighted));
+
+    // Align the operands exactly before the shared accumulation and node-specific rounding.
+    assign acc_a = state == DRAIN ? (ACC_W'(rep_acc) <<< (ACC_F-`F_RK_REP))
+                                  : (ACC_W'(mrc_acc) <<< (ACC_F-`F_RK_MRC));
+    assign acc_b = state == DRAIN ? (ACC_W'(deint_read) <<< (ACC_F-`F_RK_SOFT))
+                                  : ((active[finger] ? ACC_W'(weighted) : '0) <<< (ACC_F-`F_RK_WGT));
+    assign acc_sum = acc_a + acc_b;
+    fx_quant_s #(ACC_W, ACC_F, `W_RK_MRC, `F_RK_MRC) u_mrc_acc
+        (.in_val(acc_sum), .out_val(mrc_next));
+    fx_quant_s #(ACC_W, ACC_F, `W_RK_REP, `F_RK_REP) u_rep_acc
+        (.in_val(acc_sum), .out_val(rep_next));
+    fx_quant_s #(`W_RK_MRC, `F_RK_MRC, `W_RK_SOFT, `F_RK_SOFT) u_mrc_soft
+        (.in_val(mrc_acc), .out_val(symbol_soft));
+    fx_quant_s #(`W_RK_REP, `F_RK_REP, `W_RK_SOFT, `F_RK_SOFT) u_rep_soft
+        (.in_val(rep_next), .out_val(combined_soft));
+
+    // MATLAB bro(384,6,6), converted to zero-based addresses.
+    assign write_addr = {perm_row, perm_col[0], perm_col[1], perm_col[2],
+                         perm_col[3], perm_col[4], perm_col[5]};
+    always @* begin
+        case (rate_rep)
+            3'd2: group_end = read_index[0];
+            3'd4: group_end = &read_index[1:0];
+            default: group_end = 1'b1;
+        endcase
+    end
+
+    assign frame_start = state == DRAIN_START;
+    assign soft_valid = state == DRAIN && group_end;
+    assign soft_out = rate_rep == 3'd1 ? deint_read : combined_soft;
+    assign read_enable = (frame_start && frame_ready)
+                      || (state == DRAIN && (!group_end || soft_ready) && read_index != 9'd383);
+    assign read_addr = frame_start ? 9'd0 : read_index + 1'b1;
+
+    always_ff @(posedge clk) begin
+        if (state == STORE)
+            deint_ram[write_addr] <= symbol_soft;
+        if (read_enable)
+            deint_read <= deint_ram[read_addr];
+    end
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            state <= IDLE;
+            perm_row <= '0;
+            perm_col <= '0;
+            mrc_valid <= 1'b0;
+            frame_any_active <= 1'b0;
+        end else begin
+            mrc_valid <= 1'b0;
+            case (state)
+                IDLE: if (aligned_valid) begin
+                    saved_hi <= hhat_i;
+                    saved_hq <= hhat_q;
+                    saved_zi <= aligned_i;
+                    saved_zq <= aligned_q;
+                    active <= aligned_active;
+                    finger <= 1'b0;
+                    mrc_acc <= '0;
+                    if (perm_row == 0 && perm_col == 0) begin
+                        rate_rep <= cfg_rate_rep;
+                        frame_any_active <= |aligned_active;
+                    end else begin
+                        frame_any_active <= frame_any_active || (|aligned_active);
+                    end
+                    state <= REAL_PRODUCT;
+                end
+                REAL_PRODUCT: begin
+                    real_product <= product;
+                    state <= IMAG_PRODUCT;
+                end
+                IMAG_PRODUCT: begin
+                    mrc_acc <= mrc_next;
+                    finger <= 1'b1;
+                    state <= finger ? STORE : REAL_PRODUCT;
+                end
+                STORE: begin
+                    mrc_valid <= 1'b1;
+                    mrc_soft <= symbol_soft;
+                    state <= IDLE;
+                    if (perm_row == 3'd5) begin
+                        perm_row <= '0;
+                        perm_col <= perm_col + 1'b1;
+                        if (perm_col == 6'd63)
+                            state <= DRAIN_START;
+                    end else begin
+                        perm_row <= perm_row + 1'b1;
+                    end
+                end
+                DRAIN_START: if (frame_ready) begin
+                    read_index <= '0;
+                    rep_acc <= '0;
+                    state <= DRAIN;
+                end
+                DRAIN: if (!group_end || soft_ready) begin
+                    read_index <= read_index + 1'b1;
+                    rep_acc <= group_end ? '0 : rep_next;
+                    if (read_index == 9'd383)
+                        state <= IDLE;
+                end
+                default: state <= IDLE;
+            endcase
+        end
+    end
+endmodule

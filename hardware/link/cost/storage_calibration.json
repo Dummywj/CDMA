@@ -1,0 +1,64 @@
+{
+  "liberty": "/usr/local/share/yosys/liberty/sky130_fd_sc_hd/sky130_fd_sc_hd__tt_025C_1v80.lib",
+  "points": [
+    {
+      "depth": 32,
+      "width": 8,
+      "bits": 256,
+      "area": 10911.7152,
+      "area_per_bit": 42.6238875
+    },
+    {
+      "depth": 32,
+      "width": 16,
+      "bits": 512,
+      "area": 21504.3744,
+      "area_per_bit": 42.00073125
+    },
+    {
+      "depth": 32,
+      "width": 32,
+      "bits": 1024,
+      "area": 42728.48,
+      "area_per_bit": 41.72703125
+    },
+    {
+      "depth": 64,
+      "width": 8,
+      "bits": 512,
+      "area": 21015.1552,
+      "area_per_bit": 41.045225
+    },
+    {
+      "depth": 64,
+      "width": 16,
+      "bits": 1024,
+      "area": 41522.3232,
+      "area_per_bit": 40.54914375
+    },
+    {
+      "depth": 64,
+      "width": 32,
+      "bits": 2048,
+      "area": 82514.1376,
+      "area_per_bit": 40.29010625
+    },
+    {
+      "depth": 128,
+      "width": 8,
+      "bits": 1024,
+      "area": 42762.2624,
+      "area_per_bit": 41.760021875
+    },
+    {
+      "depth": 128,
+      "width": 16,
+      "bits": 2048,
+      "area": 84582.3712,
+      "area_per_bit": 41.2999859375
+    }
+  ],
+  "slope_um2_per_bit": 40.5346,
+  "intercept_um2": 638.0384,
+  "mean_um2_per_bit": 41.412
+}

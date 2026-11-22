@@ -12,7 +12,7 @@ if nargin < 1 || isempty(overrides), overrides = struct(); end
 assert(isstruct(overrides) && isscalar(overrides), 'overrides must be a scalar struct.');
 
 % Separate link_fx-specific fields from base link_config overrides.
-fxOnlyFields = {'hwFriendly', 'fixed', 'allFixed', 'fx', 'vit', ...
+fxOnlyFields = {'hwFriendly', 'fixed', 'allFixed', 'fx', 'vit', 'widthTable', ...
     'timingInit', 'searchWindowStart', 'searchWindowLength', ...
     'fingerWalshCodes', 'fingerWalshNames', 'fingerWalshScales', ...
     'searchIirShifts', 'searchLockNum', 'searchLockDen', ...
@@ -60,12 +60,41 @@ if isfield(overrides, 'fixed')
     end
 end
 
-% Fixed-point formats (F1 wide s(38,22)-class defaults).
-% Full-precision MAC s(53,45) for FIR product/acc enables exactFIR fast path (bit-exact with strict).
+% Load single-source per-node width table (shared with RTL via gen_width_pkg.py).
+defaultWidthPath = fullfile(fxLinkDir, '..', '..', 'hardware', 'link', 'widths', 'wide_f1.json');
+if isfield(overrides, 'widthTable') && ~isempty(overrides.widthTable)
+    wtSrc = overrides.widthTable;
+else
+    wtSrc = defaultWidthPath;
+end
+if ischar(wtSrc) || isstring(wtSrc)
+    wt = jsondecode(fileread(char(wtSrc)));
+    cfg.widthTablePath = char(wtSrc);
+elseif isstruct(wtSrc)
+    wt = wtSrc;
+    cfg.widthTablePath = '';
+else
+    error('widthTable must be a JSON file path or struct.');
+end
+
+% Apply AGC targetPower from width table unless explicitly overridden in baseOv.
+if isfield(wt, 'agc') && isfield(wt.agc, 'targetPower') && ~isfield(baseOv, 'agcTargetPower')
+    cfg.agcTargetPower = double(wt.agc.targetPower);
+end
+
+% Fixed-point formats (F1 wide s(38,22)-class defaults + per-node width table).
+% Full-precision MAC s(53,45) for Tx FIR product/acc enables exactFIR fast path.
 fFirMac = fx_fmt(53, 45);
 defaultNodes = struct( ...
     'txfir_product', fFirMac, 'txfir_acc', fFirMac, ...
     'mf_product',    fFirMac, 'mf_acc',    fFirMac);
+if isfield(wt, 'nodes')
+    nFields = fieldnames(wt.nodes);
+    for k = 1:numel(nFields)
+        wf = wt.nodes.(nFields{k});
+        defaultNodes.(nFields{k}) = fx_fmt(double(wf(1)), double(wf(2)));
+    end
+end
 cfg.fx = struct( ...
     'signal',      fx_fmt(38, 22), ...
     'coef',        fx_fmt(25, 23), ...
@@ -78,13 +107,18 @@ cfg.fx = struct( ...
 if isfield(overrides, 'fx')
     xNames = fieldnames(overrides.fx);
     for k = 1:numel(xNames)
-        cfg.fx.(xNames{k}) = overrides.fx.(xNames{k});
+        if strcmp(xNames{k}, 'nodes') && isstruct(overrides.fx.nodes)
+            oNodes = fieldnames(overrides.fx.nodes);
+            for j = 1:numel(oNodes)
+                cfg.fx.nodes.(oNodes{j}) = overrides.fx.nodes.(oNodes{j});
+            end
+        else
+            cfg.fx.(xNames{k}) = overrides.fx.(xNames{k});
+        end
     end
 end
 
-% Fixed Viterbi configuration (Req 4).
-% Default depth=[] means full-frame nTotal (192/96/48).
-% F1 wide: q=13, shift=12 (FS +/-1.0, step 2^-12=2.44e-4 << AWGN soft RMS ~0.025).
+% Fixed Viterbi configuration (Req 4), populated from width table then overrides.vit.
 cfg.vit = struct( ...
     'q',             13, ...
     'scale',         1, ...
@@ -93,6 +127,14 @@ cfg.vit = struct( ...
     'metricWidth',   20, ...
     'normalization', 'minimum', ...
     'depth',         []);
+if isfield(wt, 'vit')
+    vWtNames = fieldnames(wt.vit);
+    for k = 1:numel(vWtNames)
+        val = wt.vit.(vWtNames{k});
+        if isnumeric(val), val = double(val); end
+        cfg.vit.(vWtNames{k}) = val;
+    end
+end
 if isfield(overrides, 'vit')
     vNames = fieldnames(overrides.vit);
     for k = 1:numel(vNames)
