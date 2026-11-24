@@ -1,0 +1,170 @@
+{
+  "name": "bisect_s12",
+  "description": "Bisection width search, all scenarios < 0.35 dB",
+  "agc": {
+    "targetPower": 1.0,
+    "stepDb": 0.5,
+    "blockSamples": 1024,
+    "minGainDb": -24.0,
+    "maxGainDb": 24.0
+  },
+  "vit": {
+    "q": 11,
+    "scale": 1,
+    "shift": 10,
+    "branchWidth": 12,
+    "metricWidth": 16,
+    "depth": 71,
+    "normalization": "minimum"
+  },
+  "nodes": {
+    "adc.out": [
+      8,
+      5
+    ],
+    "agc.detector": [
+      9,
+      2
+    ],
+    "agc.sq": [
+      13,
+      1
+    ],
+    "agc.acc": [
+      13,
+      1
+    ],
+    "agc.threshLo": [
+      12,
+      1
+    ],
+    "agc.threshHi": [
+      13,
+      1
+    ],
+    "mf.input": [
+      8,
+      5
+    ],
+    "mf.coef": [
+      8,
+      7
+    ],
+    "mf.product": [
+      7,
+      5
+    ],
+    "mf.acc": [
+      9,
+      5
+    ],
+    "mf.out": [
+      4,
+      1
+    ],
+    "search.input": [
+      6,
+      2
+    ],
+    "search.despread": [
+      6,
+      2
+    ],
+    "search.cohAcc": [
+      14,
+      2
+    ],
+    "search.cohScaled": [
+      6,
+      3
+    ],
+    "search.sq": [
+      8,
+      4
+    ],
+    "search.instEnergy": [
+      12,
+      4
+    ],
+    "search.iirDiff": [
+      12,
+      4
+    ],
+    "search.iirStep": [
+      12,
+      4
+    ],
+    "search.avgEnergy": [
+      12,
+      4
+    ],
+    "search.floorSum": [
+      9,
+      4
+    ],
+    "finger.input": [
+      5,
+      1
+    ],
+    "finger.despread": [
+      5,
+      1
+    ],
+    "pilot.acc": [
+      8,
+      1
+    ],
+    "pilot.shift": [
+      5,
+      4
+    ],
+    "pilot.scaleCoef": [
+      25,
+      23
+    ],
+    "pilot.sym": [
+      5,
+      4
+    ],
+    "pilot.maAcc": [
+      10,
+      4
+    ],
+    "pilot.hHat": [
+      10,
+      9
+    ],
+    "rake.acc": [
+      7,
+      1
+    ],
+    "rake.shift": [
+      9,
+      7
+    ],
+    "rake.scaleCoef": [
+      25,
+      23
+    ],
+    "rake.sym": [
+      7,
+      6
+    ],
+    "rake.weighted": [
+      11,
+      10
+    ],
+    "rake.mrc": [
+      11,
+      10
+    ],
+    "rake.repAcc": [
+      9,
+      8
+    ],
+    "rake.soft": [
+      9,
+      8
+    ]
+  }
+}

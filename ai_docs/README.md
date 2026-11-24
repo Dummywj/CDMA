@@ -36,8 +36,12 @@
 | [link-sram-eval.md](design/link-sram-eval.md) | sky130 SRAM、SRAM22、DFFRAM 与 DFF 存储面积及端口访问评估 | Codex |
 | [link-sram-rtl.md](design/link-sram-rtl.md) | SRAM22 宏接口时序筛选与接收机 RTL 集成验证 | Codex |
 | [link-search-bisect.md](design/link-search-bisect.md) | 接收机位宽二分搜索、预算曲线及六张候选表的面积和损失 | Codex |
+| [link-search-bisect-extreme.md](design/link-search-bisect-extreme.md) | 基于阶段 12 二分表的 8 小时逐比特极限压缩（`bisect_extreme`，1.321M 模型 / 955k SRAM22，最终选定表） | Codex |
 | [link-search-enum.md](design/link-search-enum.md) | 接收机位宽枚举、面积下界、三个 AWGN 预算与候选表分解 | Codex |
 | [link-search-greedy.md](design/link-search-greedy.md) | 接收机边际贪心位宽搜索、单步与双步改进、六张候选表和三档 AWGN 预算结果 | Codex |
+| [link-search-heuristic.md](design/link-search-heuristic.md) | 工程启发式位宽推导 R1/R2（`nosat` / `best` / `aggressive`）与配对 BER / RTL 验证 | Codex |
+| [link-search-heuristic-extreme.md](design/link-search-heuristic-extreme.md) | 工程启发式 8 小时逐比特极限压缩（`heuristic_extreme`，1.581M 模型 / 994k SRAM22） | Codex |
+| [link-search-agent-comparison.md](design/link-search-agent-comparison.md) | 多 Agent（Codex / Claude）与多方法位宽搜索的统一口径面积与 BER 对比总结 | Gemini |
 | [cherry-tools.md](design/cherry-tools.md) | cherry 用户目录 EDA/Python 工具、sky130 库与双机验收 | Codex |
 
 ## Codex 任务说明书（`specs/`）
