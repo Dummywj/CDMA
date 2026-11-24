@@ -35,6 +35,7 @@
 | [link-verify.md](design/link-verify.md) | 候选接收机位宽表配对 BER、逐位 RTL、sky130 综合和最终表复测 | Codex |
 | [link-sram-eval.md](design/link-sram-eval.md) | sky130 SRAM、SRAM22、DFFRAM 与 DFF 存储面积及端口访问评估 | Codex |
 | [link-sram-rtl.md](design/link-sram-rtl.md) | SRAM22 宏接口时序筛选与接收机 RTL 集成验证 | Codex |
+| [link-sram-2macro.md](design/link-sram-2macro.md) | 基于 `bisect_extreme` 的 2 宏 SRAM22 深度合宏（5 宏 582k → 2 宏 322k，整机 678.8k µm²）与全套逐比特回归验证 | Gemini |
 | [link-search-bisect.md](design/link-search-bisect.md) | 接收机位宽二分搜索、预算曲线及六张候选表的面积和损失 | Codex |
 | [link-search-bisect-extreme.md](design/link-search-bisect-extreme.md) | 基于阶段 12 二分表的 8 小时逐比特极限压缩（`bisect_extreme`，1.321M 模型 / 955k SRAM22，最终选定表） | Codex |
 | [link-search-enum.md](design/link-search-enum.md) | 接收机位宽枚举、面积下界、三个 AWGN 预算与候选表分解 | Codex |

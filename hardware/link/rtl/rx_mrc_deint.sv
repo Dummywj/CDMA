@@ -16,6 +16,16 @@ module rx_mrc_deint (
     output logic soft_valid,
     input  logic soft_ready,
     output logic signed [`W_RK_SOFT-1:0] soft_out
+`ifdef LINK_SRAM22
+    ,
+    output logic        sram_ce,
+    output logic        sram_we,
+    output logic [3:0]  sram_wmask,
+    output logic [7:0]  sram_addr,
+    output logic [31:0] sram_din,
+    input  logic        sram_grant,
+    input  logic [31:0] sram_dout
+`endif
 );
     function automatic integer max2(input integer a, b);
         max2 = a > b ? a : b;
@@ -28,12 +38,17 @@ module rx_mrc_deint (
     localparam int ACC_B_W = max2(`W_RK_WGT + ACC_F-`F_RK_WGT, `W_RK_SOFT + ACC_F-`F_RK_SOFT);
     localparam int ACC_W = max2(ACC_A_W, ACC_B_W) + 1;
 `ifdef LINK_SRAM22
-    localparam bit USE_DEINT_SRAM = `W_RK_SOFT <= 8;
+    localparam bit USE_SHARED_RAKE_SRAM =
+        (`W_PIL_SYM <= 6) && ((2 * `W_RK_SYM + 1) <= 16) && (`W_RK_SOFT <= 5);
+    localparam bit USE_DEINT_SRAM = !USE_SHARED_RAKE_SRAM && (`W_RK_SOFT <= 8);
 `else
+    localparam bit USE_SHARED_RAKE_SRAM = 1'b0;
     localparam bit USE_DEINT_SRAM = 1'b0;
 `endif
-    typedef enum logic [2:0] {
-        IDLE, REAL_PRODUCT, IMAG_PRODUCT, STORE, DRAIN_START, DRAIN, DRAIN_READ, DRAIN_CAPTURE
+    localparam bit USE_ANY_SRAM = USE_SHARED_RAKE_SRAM || USE_DEINT_SRAM;
+    typedef enum logic [3:0] {
+        IDLE, REAL_PRODUCT, IMAG_PRODUCT, STORE, STORE_READ, STORE_CAPTURE, STORE_WRITE,
+        DRAIN_START, DRAIN, DRAIN_READ, DRAIN_CAPTURE
     } state_t;
     state_t state;
 
@@ -101,7 +116,59 @@ module rx_mrc_deint (
                       || (state == DRAIN && (!group_end || soft_ready) && read_index != 9'd383);
     assign read_addr = frame_start ? 9'd0 : read_index + 1'b1;
 
-    if (USE_DEINT_SRAM) begin : gen_deint_sram
+    logic [5:0] store_word_addr;
+    logic [2:0] store_slot;
+    logic store_last;
+    logic signed [`W_RK_SOFT-1:0] store_val;
+
+    if (USE_SHARED_RAKE_SRAM) begin : gen_shared_deint_sram
+`ifdef LINK_SRAM22
+        // Words 192..255 of the shared 256x32 macro pack 6 soft symbols
+        // (<= 5 bits each) per 32-bit word: word = idx[5:0], slot = idx[8:6].
+        logic [31:0] rmw_word, rmw_next;
+        logic [`W_RK_SOFT-1:0] drain_slot_val;
+
+        always @* begin
+            rmw_next = sram_dout;
+            case (store_slot)
+                3'd0: rmw_next[ 0 +: `W_RK_SOFT] = store_val;
+                3'd1: rmw_next[ 5 +: `W_RK_SOFT] = store_val;
+                3'd2: rmw_next[10 +: `W_RK_SOFT] = store_val;
+                3'd3: rmw_next[15 +: `W_RK_SOFT] = store_val;
+                3'd4: rmw_next[20 +: `W_RK_SOFT] = store_val;
+                default: rmw_next[25 +: `W_RK_SOFT] = store_val;
+            endcase
+            case (read_index[8:6])
+                3'd0: drain_slot_val = sram_dout[ 0 +: `W_RK_SOFT];
+                3'd1: drain_slot_val = sram_dout[ 5 +: `W_RK_SOFT];
+                3'd2: drain_slot_val = sram_dout[10 +: `W_RK_SOFT];
+                3'd3: drain_slot_val = sram_dout[15 +: `W_RK_SOFT];
+                3'd4: drain_slot_val = sram_dout[20 +: `W_RK_SOFT];
+                default: drain_slot_val = sram_dout[25 +: `W_RK_SOFT];
+            endcase
+        end
+
+        assign sram_ce = !rst && (state == STORE_READ || state == STORE_WRITE || state == DRAIN_READ);
+        assign sram_we = state == STORE_WRITE;
+        assign sram_wmask = 4'b1111;
+        assign sram_addr = (state == DRAIN_READ) ? {2'b11, read_index[5:0]} : {2'b11, store_word_addr};
+        assign sram_din = rmw_word;
+
+        always_ff @(posedge clk) begin
+            if (state == STORE_CAPTURE)
+                rmw_word <= rmw_next;
+            if (state == DRAIN_CAPTURE)
+                deint_read <= $signed(drain_slot_val);
+        end
+`endif
+    end else if (USE_DEINT_SRAM) begin : gen_deint_sram
+`ifdef LINK_SRAM22
+        assign sram_ce = 1'b0;
+        assign sram_we = 1'b0;
+        assign sram_wmask = 4'b0000;
+        assign sram_addr = 8'd0;
+        assign sram_din = 32'd0;
+`endif
         logic write_pending;
         logic [8:0] macro_write_addr;
         logic [7:0] macro_write_data, macro_q;
@@ -122,6 +189,13 @@ module rx_mrc_deint (
             .din(macro_write_data), .dout(macro_q)
         );
     end else begin : gen_deint_array
+`ifdef LINK_SRAM22
+        assign sram_ce = 1'b0;
+        assign sram_we = 1'b0;
+        assign sram_wmask = 4'b0000;
+        assign sram_addr = 8'd0;
+        assign sram_din = 32'd0;
+`endif
         logic signed [`W_RK_SOFT-1:0] deint_ram [0:383];
         always_ff @(posedge clk) begin
             if (state == STORE)
@@ -169,29 +243,58 @@ module rx_mrc_deint (
                 STORE: begin
                     mrc_valid <= 1'b1;
                     mrc_soft <= symbol_soft;
-                    state <= IDLE;
+                    store_word_addr <= write_addr[5:0];
+                    store_slot <= write_addr[8:6];
+                    store_val <= symbol_soft;
+                    store_last <= (perm_row == 3'd5 && perm_col == 6'd63);
+                    if (USE_SHARED_RAKE_SRAM)
+                        state <= STORE_READ;
+                    else
+                        state <= (perm_row == 3'd5 && perm_col == 6'd63) ? DRAIN_START : IDLE;
                     if (perm_row == 3'd5) begin
                         perm_row <= '0;
                         perm_col <= perm_col + 1'b1;
-                        if (perm_col == 6'd63)
-                            state <= DRAIN_START;
                     end else begin
                         perm_row <= perm_row + 1'b1;
                     end
                 end
+                STORE_READ: begin
+`ifdef LINK_SRAM22
+                    if (sram_grant)
+                        state <= STORE_CAPTURE;
+`else
+                    state <= STORE_CAPTURE;
+`endif
+                end
+                STORE_CAPTURE: state <= STORE_WRITE;
+                STORE_WRITE: begin
+`ifdef LINK_SRAM22
+                    if (sram_grant)
+                        state <= store_last ? DRAIN_START : IDLE;
+`else
+                    state <= store_last ? DRAIN_START : IDLE;
+`endif
+                end
                 DRAIN_START: if (frame_ready) begin
                     read_index <= '0;
                     rep_acc <= '0;
-                    state <= USE_DEINT_SRAM ? DRAIN_READ : DRAIN;
+                    state <= USE_ANY_SRAM ? DRAIN_READ : DRAIN;
                 end
-                DRAIN_READ: state <= DRAIN_CAPTURE;
+                DRAIN_READ: begin
+`ifdef LINK_SRAM22
+                    if (!USE_SHARED_RAKE_SRAM || sram_grant)
+                        state <= DRAIN_CAPTURE;
+`else
+                    state <= DRAIN_CAPTURE;
+`endif
+                end
                 DRAIN_CAPTURE: state <= DRAIN;
                 DRAIN: if (!group_end || soft_ready) begin
                     read_index <= read_index + 1'b1;
                     rep_acc <= group_end ? '0 : rep_next;
                     if (read_index == 9'd383)
                         state <= IDLE;
-                    else if (USE_DEINT_SRAM)
+                    else if (USE_ANY_SRAM)
                         state <= DRAIN_READ;
                 end
                 default: state <= IDLE;

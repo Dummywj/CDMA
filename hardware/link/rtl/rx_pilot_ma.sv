@@ -12,17 +12,36 @@ module rx_pilot_ma (
     output logic [1:0] aligned_active,
     output logic [2*`W_PIL_HHAT-1:0] hhat_i, hhat_q,
     output logic [2*`W_RK_SYM-1:0] aligned_i, aligned_q
+`ifdef LINK_SRAM22
+    ,
+    output logic        sram_ce,
+    output logic        sram_we,
+    output logic [3:0]  sram_wmask,
+    output logic [7:0]  sram_addr,
+    output logic [31:0] sram_din,
+    input  logic [31:0] sram_dout
+`endif
 );
-    localparam int PIL_W = 2*`W_PIL_SYM + 17;
+`ifdef LINK_SRAM22
+    localparam bit USE_SHARED_RAKE_SRAM =
+        (`W_PIL_SYM <= 6) && ((2 * `W_RK_SYM + 1) <= 16) && (`W_RK_SOFT <= 5);
+`else
+    localparam bit USE_SHARED_RAKE_SRAM = 1'b0;
+`endif
+    localparam int TAG_W = USE_SHARED_RAKE_SRAM ? (16 - 2 * `W_PIL_SYM) : 17;
+    localparam int SEG_W = TAG_W - 1;
+    localparam int PIL_W = 2*`W_PIL_SYM + TAG_W;
     localparam int TRAFFIC_W = 2*`W_RK_SYM + 1;
 `ifdef LINK_SRAM22
-    localparam bit USE_SRAM22 = PIL_W <= 32;
-    localparam bit USE_TRAFFIC_SRAM = TRAFFIC_W <= 16;
+    localparam bit USE_SRAM22 = !USE_SHARED_RAKE_SRAM && (PIL_W <= 32);
+    localparam bit USE_TRAFFIC_SRAM = !USE_SHARED_RAKE_SRAM && (TRAFFIC_W <= 16);
 `else
     localparam bit USE_SRAM22 = 1'b0;
     localparam bit USE_TRAFFIC_SRAM = 1'b0;
 `endif
-    typedef enum logic [2:0] {IDLE, READ_CENTER, READ_OUTGOING, CAPTURE_OUTGOING, SUBTRACT, ADD_CURRENT} state_t;
+    typedef enum logic [2:0] {
+        IDLE, READ_CENTER, READ_OUTGOING, READ_TRAFFIC, CAPTURE_OUTGOING, SUBTRACT, ADD_CURRENT
+    } state_t;
     state_t state;
 
     logic finger;
@@ -35,36 +54,80 @@ module rx_pilot_ma (
 
     logic [7:0] pilot_addr;
     logic [PIL_W-1:0] pilot_write, pilot_read;
-    logic [TRAFFIC_W-1:0] traffic_read;
-    logic [16:0] center_tag, outgoing_tag, current_tag;
+    logic [TRAFFIC_W-1:0] traffic_write, traffic_read;
+    logic [TAG_W-1:0] center_tag, outgoing_tag, current_tag, shared_center_tag;
 
-    logic [33:0] active_tags, next_tags;
+    logic [2*TAG_W-1:0] active_tags, next_tags;
     logic [2*`W_PIL_MA-1:0] active_i, active_q, next_i, next_q;
-    logic [16:0] active_tag, next_tag;
+    logic [TAG_W-1:0] active_tag, next_tag;
     logic center_changed, promote_next, subtract_old, add_to_active, same_next;
     logic signed [`W_PIL_MA-1:0] staged_i, staged_q;
     logic signed [`W_PIL_MA-1:0] add_a_i, add_a_q, sum_i, sum_q, output_i, output_q;
     logic signed [`W_PIL_SYM:0] add_b_i, add_b_q;
     logic signed [`W_PIL_HHAT-1:0] scaled_i, scaled_q;
 
-    // Tags encode MATLAB's inactive sentinel separately from all 16-bit segment IDs.
-    assign current_tag = {current_active[finger], current_segment[finger*16 +: 16]};
-    assign outgoing_tag = pilot_read[2*`W_PIL_SYM +: 17];
-    assign active_tag = active_tags[finger*17 +: 17];
-    assign next_tag = next_tags[finger*17 +: 17];
+    // Tags encode MATLAB's inactive sentinel separately from active segment IDs.
+    // In shared-SRAM mode, SEG_W >= 3 bits (9 bits for W_PIL_SYM=3) covers far
+    // more frames than the 127-symbol (< 1 frame) moving-average window.
+    assign current_tag = {current_active[finger], current_segment[finger*16 +: SEG_W]};
+    assign outgoing_tag = pilot_read[2*`W_PIL_SYM +: TAG_W];
+    assign active_tag = active_tags[finger*TAG_W +: TAG_W];
+    assign next_tag = next_tags[finger*TAG_W +: TAG_W];
     assign center_changed = center_tag != active_tag;
-    assign promote_next = center_tag[16] && center_tag == next_tag;
-    assign subtract_old = filled == 7'd127 && center_tag[16] && outgoing_tag == center_tag;
-    assign add_to_active = current_tag[16] && current_tag == center_tag;
+    assign promote_next = center_tag[TAG_W-1] && center_tag == next_tag;
+    assign subtract_old = filled == 7'd127 && center_tag[TAG_W-1] && outgoing_tag == center_tag;
+    assign add_to_active = current_tag[TAG_W-1] && current_tag == center_tag;
     assign same_next = !center_changed && current_tag == next_tag;
 
     assign pilot_addr = {state == READ_CENTER ? center_ptr : pilot_ptr, finger};
     assign pilot_write = {
-        current_active[finger] ? current_tag : 17'b0,
+        current_active[finger] ? current_tag : {TAG_W{1'b0}},
         current_q[finger*`W_PIL_SYM +: `W_PIL_SYM],
         current_i[finger*`W_PIL_SYM +: `W_PIL_SYM]
     };
+    assign traffic_write = {
+        current_active[finger],
+        current_traffic_q[finger*`W_RK_SYM +: `W_RK_SYM],
+        current_traffic_i[finger*`W_RK_SYM +: `W_RK_SYM]
+    };
 
+    if (USE_SHARED_RAKE_SRAM) begin : gen_shared_sram
+`ifdef LINK_SRAM22
+        logic [15:0] shared_half;
+        assign shared_half = finger ? sram_dout[31:16] : sram_dout[15:0];
+        assign shared_center_tag = shared_half[2*`W_PIL_SYM +: TAG_W];
+        assign sram_ce = !rst && (state == READ_CENTER || state == READ_OUTGOING ||
+                                  state == READ_TRAFFIC || state == SUBTRACT || state == ADD_CURRENT);
+        assign sram_we = state == SUBTRACT || state == ADD_CURRENT;
+        assign sram_wmask = finger ? 4'b1100 : 4'b0011;
+        always @* begin
+            case (state)
+                READ_CENTER:  sram_addr = {1'b0, center_ptr};
+                READ_OUTGOING,
+                SUBTRACT:     sram_addr = {1'b0, pilot_ptr};
+                default:      sram_addr = {2'b10, traffic_ptr};
+            endcase
+        end
+        assign sram_din = state == SUBTRACT ? {2{16'(pilot_write)}} : {2{16'(traffic_write)}};
+
+        always_ff @(posedge clk) begin
+            if (state == READ_TRAFFIC)
+                pilot_read <= shared_half[PIL_W-1:0];
+            if (state == CAPTURE_OUTGOING)
+                traffic_read <= shared_half[TRAFFIC_W-1:0];
+        end
+`else
+        assign shared_center_tag = '0;
+`endif
+    end else begin : gen_local_storage
+        assign shared_center_tag = '0;
+`ifdef LINK_SRAM22
+        assign sram_ce = 1'b0;
+        assign sram_we = 1'b0;
+        assign sram_wmask = 4'b0000;
+        assign sram_addr = 8'd0;
+        assign sram_din = 32'd0;
+`endif
     if (USE_SRAM22) begin : gen_pilot_sram
         logic [31:0] read_word;
         logic [PIL_W-1:0] write_word, next_write_word;
@@ -143,13 +206,10 @@ module rx_pilot_ma (
             if (state == READ_OUTGOING)
                 traffic_read <= traffic_ram[{traffic_ptr, finger}];
             if (state == SUBTRACT) begin
-                traffic_ram[{traffic_ptr, finger}] <= {
-                    current_active[finger],
-                    current_traffic_q[finger*`W_RK_SYM +: `W_RK_SYM],
-                    current_traffic_i[finger*`W_RK_SYM +: `W_RK_SYM]
-                };
+                traffic_ram[{traffic_ptr, finger}] <= traffic_write;
             end
         end
+    end
     end
 
     // The same two adders handle the outgoing subtraction and incoming addition.
@@ -224,13 +284,19 @@ module rx_pilot_ma (
                 end
                 READ_CENTER: state <= READ_OUTGOING;
                 READ_OUTGOING: begin
-                    if (!USE_SRAM22)
-                        center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: 17] : '0;
-                    state <= (USE_SRAM22 || USE_TRAFFIC_SRAM) ? CAPTURE_OUTGOING : SUBTRACT;
+                    if (USE_SHARED_RAKE_SRAM) begin
+                        center_tag <= filled >= 7'd63 ? shared_center_tag : '0;
+                        state <= READ_TRAFFIC;
+                    end else begin
+                        if (!USE_SRAM22)
+                            center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: TAG_W] : '0;
+                        state <= (USE_SRAM22 || USE_TRAFFIC_SRAM) ? CAPTURE_OUTGOING : SUBTRACT;
+                    end
                 end
+                READ_TRAFFIC: state <= CAPTURE_OUTGOING;
                 CAPTURE_OUTGOING: begin
                     if (USE_SRAM22)
-                        center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: 17] : '0;
+                        center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: TAG_W] : '0;
                     state <= SUBTRACT;
                 end
                 SUBTRACT: begin
@@ -239,20 +305,20 @@ module rx_pilot_ma (
                     state <= ADD_CURRENT;
                 end
                 ADD_CURRENT: begin
-                    active_tags[finger*17 +: 17] <= center_tag;
+                    active_tags[finger*TAG_W +: TAG_W] <= center_tag;
                     active_i[finger*`W_PIL_MA +: `W_PIL_MA] <= output_i;
                     active_q[finger*`W_PIL_MA +: `W_PIL_MA] <= output_q;
-                    if (current_tag[16] && !add_to_active) begin
-                        next_tags[finger*17 +: 17] <= current_tag;
+                    if (current_tag[TAG_W-1] && !add_to_active) begin
+                        next_tags[finger*TAG_W +: TAG_W] <= current_tag;
                         next_i[finger*`W_PIL_MA +: `W_PIL_MA] <= sum_i;
                         next_q[finger*`W_PIL_MA +: `W_PIL_MA] <= sum_q;
                     end else if (center_changed) begin
-                        next_tags[finger*17 +: 17] <= '0;
+                        next_tags[finger*TAG_W +: TAG_W] <= '0;
                     end
 
                     if (filled >= 7'd63) begin
-                        hhat_i[finger*`W_PIL_HHAT +: `W_PIL_HHAT] <= center_tag[16] ? scaled_i : '0;
-                        hhat_q[finger*`W_PIL_HHAT +: `W_PIL_HHAT] <= center_tag[16] ? scaled_q : '0;
+                        hhat_i[finger*`W_PIL_HHAT +: `W_PIL_HHAT] <= center_tag[TAG_W-1] ? scaled_i : '0;
+                        hhat_q[finger*`W_PIL_HHAT +: `W_PIL_HHAT] <= center_tag[TAG_W-1] ? scaled_q : '0;
                         aligned_active[finger] <= traffic_read[2*`W_RK_SYM];
                         aligned_i[finger*`W_RK_SYM +: `W_RK_SYM] <= traffic_read[`W_RK_SYM-1:0];
                         aligned_q[finger*`W_RK_SYM +: `W_RK_SYM] <= traffic_read[2*`W_RK_SYM-1:`W_RK_SYM];

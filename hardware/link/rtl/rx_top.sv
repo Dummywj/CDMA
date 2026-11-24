@@ -202,12 +202,45 @@ module rx_top #(
         .traffic_i(traffic_i), .traffic_q(traffic_q)
     );
 
+`ifdef LINK_SRAM22
+    localparam bit USE_SHARED_RAKE_SRAM =
+        (`W_PIL_SYM <= 6) && ((2 * `W_RK_SYM + 1) <= 16) && (`W_RK_SOFT <= 5);
+    logic ma_sram_ce, ma_sram_we;
+    logic [3:0] ma_sram_wmask;
+    logic [7:0] ma_sram_addr;
+    logic [31:0] ma_sram_din;
+    logic mrc_sram_ce, mrc_sram_we;
+    logic [3:0] mrc_sram_wmask;
+    logic [7:0] mrc_sram_addr;
+    logic [31:0] mrc_sram_din;
+    logic [31:0] rake_sram_dout;
+
+    if (USE_SHARED_RAKE_SRAM) begin : gen_shared_rake_sram
+        sram22_256x32m4w8 u_rake_sram (
+            .clk(clk), .rstb(1'b1),
+            .ce(!rst && (ma_sram_ce || mrc_sram_ce)),
+            .we(ma_sram_ce ? ma_sram_we : mrc_sram_we),
+            .wmask(ma_sram_ce ? ma_sram_wmask : mrc_sram_wmask),
+            .addr(ma_sram_ce ? ma_sram_addr : mrc_sram_addr),
+            .din(ma_sram_ce ? ma_sram_din : mrc_sram_din),
+            .dout(rake_sram_dout)
+        );
+    end else begin : gen_no_shared_rake_sram
+        assign rake_sram_dout = 32'd0;
+    end
+`endif
+
     rx_pilot_ma u_ma (
         .clk(clk), .rst(rst), .sym_valid(sym_valid), .sym_active(sym_active),
         .sym_segment(sym_segment), .pilot_i(pilot_i), .pilot_q(pilot_q),
         .traffic_i(traffic_i), .traffic_q(traffic_q), .aligned_valid(aligned_valid),
         .aligned_active(aligned_active), .hhat_i(hhat_i), .hhat_q(hhat_q),
         .aligned_i(aligned_i), .aligned_q(aligned_q)
+`ifdef LINK_SRAM22
+        ,
+        .sram_ce(ma_sram_ce), .sram_we(ma_sram_we), .sram_wmask(ma_sram_wmask),
+        .sram_addr(ma_sram_addr), .sram_din(ma_sram_din), .sram_dout(rake_sram_dout)
+`endif
     );
 
     rx_mrc_deint u_mrc (
@@ -216,6 +249,12 @@ module rx_top #(
         .cfg_rate_rep(aligned_rate), .mrc_valid(mrc_valid), .mrc_soft(mrc_soft),
         .frame_start(viterbi_start), .frame_ready(viterbi_ready), .frame_any_active(frame_any_active),
         .soft_valid(soft_valid), .soft_ready(soft_ready), .soft_out(soft_out)
+`ifdef LINK_SRAM22
+        ,
+        .sram_ce(mrc_sram_ce), .sram_we(mrc_sram_we), .sram_wmask(mrc_sram_wmask),
+        .sram_addr(mrc_sram_addr), .sram_din(mrc_sram_din),
+        .sram_grant(!ma_sram_ce), .sram_dout(rake_sram_dout)
+`endif
     );
 
     rx_viterbi u_viterbi (
