@@ -170,14 +170,14 @@ module rx_top #(
         .sample_ready(mf_ready), .mf_valid(mf_valid), .mf_i(mf_i), .mf_q(mf_q)
     );
 
-    rx_delay_buf u_delay (
+    rx_delay_buf #(.PIPE_FINGER(1), .PIPE_SEARCH(1)) u_delay (
         .clk(clk), .rst(rst), .mf_valid(mf_valid), .mf_i(mf_i), .mf_q(mf_q),
         .aligned_strobe(aligned_strobe), .search_age(search_age), .search_valid(),
         .search_i(search_i), .search_q(search_q), .finger_age(finger_age),
         .finger_valid(), .finger_i(finger_i), .finger_q(finger_q)
     );
 
-    rx_searcher #(.SEARCH_PERIOD_FRAMES(SEARCH_PERIOD_FRAMES)) u_search (
+    rx_searcher #(.PIPE_SEARCH(1), .SEARCH_PERIOD_FRAMES(SEARCH_PERIOD_FRAMES)) u_search (
         .clk(clk), .rst(rst), .search_enable(search_enable),
         .cfg_search_win_start(cfg_search_win_start), .cfg_search_win_len(cfg_search_win_len),
         .cfg_max_delay(SEARCH_LOOKAHEAD), .srch_chip_valid(chip_strobe), .srch_chip_idx(chip_index),

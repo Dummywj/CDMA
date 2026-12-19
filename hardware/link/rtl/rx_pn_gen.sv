@@ -48,7 +48,30 @@ module rx_pn_gen (
 
     logic [14:0] phase_to_load, effective_phase, steps_left;
     logic [3:0] finger_valid, finger_i, finger_q;
-    assign phase_to_load = cfg_init_pn_phase + cfg_init_frame_offset;
+    logic load_pending;
+    logic [8:0] phase_lo;
+    logic [6:0] phase_hi;
+    assign phase_to_load = {phase_hi + {6'd0, phase_lo[8]}, phase_lo[7:0]};
+    logic [47:0] sys_next;
+    // Precompute carry into each byte for the next accepted chip.
+    assign sys_next[7:0] = sys_chip_count[7:0] + 1'b1;
+    for (genvar k = 8; k < 48; k = k + 8) begin : g_byte
+        logic carry;
+        always_ff @(posedge clk) begin
+            if (rst)
+                carry <= 1'b0;
+            else if (cfg_load)
+                carry <= &cfg_init_sys_chip[k-1:0];
+            else if (ready && chip_strobe)
+                carry <= (&sys_chip_count[k-1:1]) && !sys_chip_count[0];
+        end
+        assign sys_next[k +: 8] = sys_chip_count[k +: 8] + {7'd0, carry};
+    end
+    always_ff @(posedge clk) begin
+        load_pending <= !rst && cfg_load;
+        phase_lo <= {1'b0, cfg_init_pn_phase[7:0]} + {1'b0, cfg_init_frame_offset[7:0]};
+        phase_hi <= cfg_init_pn_phase[14:8] + cfg_init_frame_offset[14:8];
+    end
 
     // MATLAB rotates both sequences to the one following the inserted zero.
     // At phase 32767 emit that zero while holding the last raw LFSR state.
@@ -75,14 +98,16 @@ module rx_pn_gen (
             sys_chip_count    <= cfg_init_sys_chip;
             pn_phase          <= cfg_init_pn_phase;
             frame_offset_chips <= cfg_init_frame_offset;
-            effective_phase   <= phase_to_load;
-            steps_left        <= (phase_to_load == 15'd32767) ? 15'd32766 : phase_to_load;
             lfsr_i            <= 15'd1;
             lfsr_q            <= 15'd1;
-            ready             <= (phase_to_load == 0);
+            ready             <= 1'b0;
             finger_valid      <= '0;
             finger_i          <= '0;
             finger_q          <= '0;
+        end else if (load_pending) begin
+            effective_phase <= phase_to_load;
+            steps_left <= (phase_to_load == 15'd32767) ? 15'd32766 : phase_to_load;
+            ready <= phase_to_load == 0;
         end else if (!ready) begin
             if (steps_left[14:8] != 0) begin
                 steps_left <= steps_left - 15'd256;
@@ -98,7 +123,7 @@ module rx_pn_gen (
             finger_valid <= {finger_valid[2:0], 1'b1};
             finger_i <= {finger_i[2:0], pn_i_neg};
             finger_q <= {finger_q[2:0], pn_q_neg};
-            sys_chip_count <= sys_chip_count + 1'b1;
+            sys_chip_count <= sys_next;
             pn_phase <= pn_phase + 1'b1;
             effective_phase <= effective_phase + 1'b1;
             if (effective_phase != 15'd32766) begin

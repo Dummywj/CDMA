@@ -33,8 +33,9 @@ module rx_mf (
     logic signed [`W_MF_IN-1:0] delay_i [0:TAPS-2];
     logic signed [`W_MF_IN-1:0] delay_q [0:TAPS-2];
     logic signed [`W_MF_ACC-1:0] acc_i, acc_q;
-    wire signed [`W_MF_ACC-1:0] running_i [0:LANES];
-    wire signed [`W_MF_ACC-1:0] running_q [0:LANES];
+    logic signed [`W_MF_PROD-1:0] products_i [0:LANES-1], products_q [0:LANES-1];
+    logic [6:0] last_pipe;
+    logic [4:0] first_pipe;
     logic signed [`W_MF_OUT-1:0] result_i, result_q;
 
     fx_quant_s #(`W_ADC_OUT, `F_ADC_OUT, `W_MF_IN, `F_MF_IN) input_quant_i (
@@ -44,8 +45,6 @@ module rx_mf (
         .in_val(adc_q), .out_val(input_q)
     );
     assign sample_ready = !busy || (tap_group == LAST_GROUP);
-    assign running_i[0] = acc_i;
-    assign running_q[0] = acc_q;
 
     for (genvar lane = 0; lane < LANES; lane = lane + 1) begin : g_lane
         wire signed [`W_MF_IN-1:0] samples_i [0:GROUPS-1];
@@ -63,30 +62,38 @@ module rx_mf (
                 assign samples_q[group_idx] = delay_q[TAP-1];
             end
         end
-        fx_mul_s #(`W_MF_IN, `F_MF_IN, `W_MF_COEF, `F_MF_COEF, `W_MF_PROD, `F_MF_PROD)
-        mul_i (.a(samples_i[tap_group]), .b(coefficients[tap_group]), .y(product_i));
-        fx_mul_s #(`W_MF_IN, `F_MF_IN, `W_MF_COEF, `F_MF_COEF, `W_MF_PROD, `F_MF_PROD)
-        mul_q (.a(samples_q[tap_group]), .b(coefficients[tap_group]), .y(product_q));
-
-        // Each addition requantizes in the same tap order as link_fx_fir.
-        fx_add_s #(`W_MF_ACC, `F_MF_ACC, `W_MF_PROD, `F_MF_PROD, `W_MF_ACC, `F_MF_ACC)
-        add_i (.a(running_i[lane]), .b(product_i), .y(running_i[lane+1]));
-        fx_add_s #(`W_MF_ACC, `F_MF_ACC, `W_MF_PROD, `F_MF_PROD, `W_MF_ACC, `F_MF_ACC)
-        add_q (.a(running_q[lane]), .b(product_q), .y(running_q[lane+1]));
+        logic signed [`W_MF_IN-1:0] x_i, x_q;
+        logic signed [`W_MF_COEF-1:0] coef;
+        localparam int PW = `W_MF_IN + `W_MF_COEF;
+        logic signed [PW-1:0] raw_i, raw_q;
+        always_ff @(posedge clk) begin
+            x_i <= samples_i[tap_group];
+            x_q <= samples_q[tap_group];
+            coef <= coefficients[tap_group];
+            raw_i <= x_i * coef;
+            raw_q <= x_q * coef;
+            products_i[lane] <= product_i;
+            products_q[lane] <= product_q;
+        end
+        fx_quant_s #(PW, `F_MF_IN+`F_MF_COEF, `W_MF_PROD, `F_MF_PROD)
+            quant_i (raw_i, product_i), quant_q (raw_q, product_q);
     end
+
+    rx_mf_accum sum_i (clk, first_pipe[4], products_i[0], products_i[1], products_i[2], acc_i);
+    rx_mf_accum sum_q (clk, first_pipe[4], products_q[0], products_q[1], products_q[2], acc_q);
     fx_quant_s #(`W_MF_ACC, `F_MF_ACC, `W_MF_OUT, `F_MF_OUT) out_quant_i (
-        .in_val(running_i[LANES]), .out_val(result_i)
+        .in_val(acc_i), .out_val(result_i)
     );
     fx_quant_s #(`W_MF_ACC, `F_MF_ACC, `W_MF_OUT, `F_MF_OUT) out_quant_q (
-        .in_val(running_q[LANES]), .out_val(result_q)
+        .in_val(acc_q), .out_val(result_q)
     );
 
     always_ff @(posedge clk) begin
         if (rst) begin
             busy      <= 1'b0;
             tap_group <= '0;
-            acc_i     <= '0;
-            acc_q     <= '0;
+            first_pipe <= '0;
+            last_pipe <= '0;
             mf_valid  <= 1'b0;
             mf_i      <= '0;
             mf_q      <= '0;
@@ -95,14 +102,15 @@ module rx_mf (
                 delay_q[tap] <= '0;
             end
         end else begin
-            mf_valid <= 1'b0;
+            first_pipe <= {first_pipe[3:0], busy && tap_group == 0};
+            last_pipe <= {last_pipe[5:0], busy && tap_group == LAST_GROUP};
+            mf_valid <= last_pipe[6];
+            if (last_pipe[6]) begin
+                mf_i <= result_i;
+                mf_q <= result_q;
+            end
             if (busy) begin
                 if (tap_group == LAST_GROUP) begin
-                    mf_valid <= 1'b1;
-                    mf_i <= result_i;
-                    mf_q <= result_q;
-                    acc_i <= '0;
-                    acc_q <= '0;
                     busy <= 1'b0;
                     delay_i[0] <= current_i;
                     delay_q[0] <= current_q;
@@ -111,8 +119,6 @@ module rx_mf (
                         delay_q[tap] <= delay_q[tap-1];
                     end
                 end else begin
-                    acc_i <= running_i[LANES];
-                    acc_q <= running_q[LANES];
                     tap_group <= tap_group + 1'b1;
                 end
             end
@@ -123,5 +129,52 @@ module rx_mf (
                 busy <= 1'b1;
             end
         end
+    end
+endmodule
+
+// Compose three saturated additions as a translation and a clamp. After
+// saturating the first tap, translate both rails through taps B and C.
+// The accumulator is integral in its own LSBs, so rounding each increment
+// before translation preserves round-half-to-positive-infinity exactly.
+module rx_mf_accum (
+    input logic clk, clear_next,
+    input logic signed [`W_MF_PROD-1:0] a, b, c,
+    output logic signed [`W_MF_ACC-1:0] acc
+);
+    localparam int W = `W_MF_ACC;
+    localparam int P = `W_MF_PROD + ((`F_MF_ACC > `F_MF_PROD) ? `F_MF_ACC-`F_MF_PROD : 0);
+    localparam int S = (P > W ? P : W) + 2;
+    localparam logic signed [W-1:0] LO = {1'b1, {(W-1){1'b0}}};
+    localparam logic signed [W-1:0] HI = {1'b0, {(W-1){1'b1}}};
+    logic signed [P-1:0] da, db, dc, dc_q;
+    logic signed [S-1:0] ab, delta, total, addend, base, lower, upper;
+    logic signed [W-1:0] low_b, high_b, low_q, high_q, low_c, high_c, low, high, low_d, high_d;
+
+    fx_quant_s #(`W_MF_PROD, `F_MF_PROD, P, `F_MF_ACC)
+        qa (a, da), qb (b, db), qc (c, dc);
+    fx_add_s #(W, 0, P, 0, W, 0)
+        lb (LO, db, low_b), hb (HI, db, high_b),
+        lc (low_q, dc_q, low_c), hc (high_q, dc_q, high_c);
+
+    logic signed [W-1:0] feedback, result;
+    assign base = S'(feedback);
+    assign result = base > upper ? high_d : base < lower ? low_d : total[W-1:0];
+    assign total = base + addend;
+    always_ff @(posedge clk) begin
+        ab <= S'(da) + S'(db);
+        low_q <= low_b;
+        high_q <= high_b;
+        dc_q <= dc;
+        delta <= ab + S'(dc_q);
+        low <= low_c;
+        high <= high_c;
+        // Compare against translated rails in parallel with the feedback add.
+        lower <= S'(low) - delta;
+        upper <= S'(high) - delta;
+        low_d <= low;
+        high_d <= high;
+        addend <= delta;
+        feedback <= clear_next ? '0 : result;
+        acc <= result;
     end
 endmodule

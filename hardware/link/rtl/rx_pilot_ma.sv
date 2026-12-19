@@ -39,8 +39,9 @@ module rx_pilot_ma (
     localparam bit USE_SRAM22 = 1'b0;
     localparam bit USE_TRAFFIC_SRAM = 1'b0;
 `endif
-    typedef enum logic [2:0] {
-        IDLE, READ_CENTER, READ_OUTGOING, READ_TRAFFIC, CAPTURE_OUTGOING, SUBTRACT, ADD_CURRENT
+    typedef enum logic [3:0] {
+        IDLE, READ_CENTER, READ_OUTGOING, READ_TRAFFIC, CAPTURE_OUTGOING,
+        PRE_SUB, SUBTRACT, PRE_ADD, ADD_CURRENT
     } state_t;
     state_t state;
 
@@ -213,34 +214,34 @@ module rx_pilot_ma (
     end
 
     // The same two adders handle the outgoing subtraction and incoming addition.
-    always @* begin
-        add_a_i = '0;
-        add_a_q = '0;
-        add_b_i = '0;
-        add_b_q = '0;
+    always_ff @(posedge clk) begin
+        add_a_i <= '0;
+        add_a_q <= '0;
+        add_b_i <= '0;
+        add_b_q <= '0;
 
-        if (state == SUBTRACT) begin
+        if (state == PRE_SUB) begin
             if (!center_changed) begin
-                add_a_i = $signed(active_i[finger*`W_PIL_MA +: `W_PIL_MA]);
-                add_a_q = $signed(active_q[finger*`W_PIL_MA +: `W_PIL_MA]);
+                add_a_i <= $signed(active_i[finger*`W_PIL_MA +: `W_PIL_MA]);
+                add_a_q <= $signed(active_q[finger*`W_PIL_MA +: `W_PIL_MA]);
             end else if (promote_next) begin
-                add_a_i = $signed(next_i[finger*`W_PIL_MA +: `W_PIL_MA]);
-                add_a_q = $signed(next_q[finger*`W_PIL_MA +: `W_PIL_MA]);
+                add_a_i <= $signed(next_i[finger*`W_PIL_MA +: `W_PIL_MA]);
+                add_a_q <= $signed(next_q[finger*`W_PIL_MA +: `W_PIL_MA]);
             end
             if (subtract_old) begin
-                add_b_i = -$signed({pilot_read[`W_PIL_SYM-1], pilot_read[`W_PIL_SYM-1:0]});
-                add_b_q = -$signed({pilot_read[2*`W_PIL_SYM-1], pilot_read[2*`W_PIL_SYM-1:`W_PIL_SYM]});
+                add_b_i <= -$signed({pilot_read[`W_PIL_SYM-1], pilot_read[`W_PIL_SYM-1:0]});
+                add_b_q <= -$signed({pilot_read[2*`W_PIL_SYM-1], pilot_read[2*`W_PIL_SYM-1:`W_PIL_SYM]});
             end
-        end else if (state == ADD_CURRENT) begin
+        end else if (state == PRE_ADD) begin
             if (add_to_active) begin
-                add_a_i = staged_i;
-                add_a_q = staged_q;
+                add_a_i <= staged_i;
+                add_a_q <= staged_q;
             end else if (same_next) begin
-                add_a_i = $signed(next_i[finger*`W_PIL_MA +: `W_PIL_MA]);
-                add_a_q = $signed(next_q[finger*`W_PIL_MA +: `W_PIL_MA]);
+                add_a_i <= $signed(next_i[finger*`W_PIL_MA +: `W_PIL_MA]);
+                add_a_q <= $signed(next_q[finger*`W_PIL_MA +: `W_PIL_MA]);
             end
-            add_b_i = (`W_PIL_SYM+1)'($signed(current_i[finger*`W_PIL_SYM +: `W_PIL_SYM]));
-            add_b_q = (`W_PIL_SYM+1)'($signed(current_q[finger*`W_PIL_SYM +: `W_PIL_SYM]));
+            add_b_i <= (`W_PIL_SYM+1)'($signed(current_i[finger*`W_PIL_SYM +: `W_PIL_SYM]));
+            add_b_q <= (`W_PIL_SYM+1)'($signed(current_q[finger*`W_PIL_SYM +: `W_PIL_SYM]));
         end
     end
 
@@ -290,20 +291,22 @@ module rx_pilot_ma (
                     end else begin
                         if (!USE_SRAM22)
                             center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: TAG_W] : '0;
-                        state <= (USE_SRAM22 || USE_TRAFFIC_SRAM) ? CAPTURE_OUTGOING : SUBTRACT;
+                        state <= (USE_SRAM22 || USE_TRAFFIC_SRAM) ? CAPTURE_OUTGOING : PRE_SUB;
                     end
                 end
                 READ_TRAFFIC: state <= CAPTURE_OUTGOING;
                 CAPTURE_OUTGOING: begin
                     if (USE_SRAM22)
                         center_tag <= filled >= 7'd63 ? pilot_read[2*`W_PIL_SYM +: TAG_W] : '0;
-                    state <= SUBTRACT;
+                    state <= PRE_SUB;
                 end
+                PRE_SUB: state <= SUBTRACT;
                 SUBTRACT: begin
                     staged_i <= sum_i;
                     staged_q <= sum_q;
-                    state <= ADD_CURRENT;
+                    state <= PRE_ADD;
                 end
+                PRE_ADD: state <= ADD_CURRENT;
                 ADD_CURRENT: begin
                     active_tags[finger*TAG_W +: TAG_W] <= center_tag;
                     active_i[finger*`W_PIL_MA +: `W_PIL_MA] <= output_i;

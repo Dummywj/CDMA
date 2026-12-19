@@ -187,8 +187,8 @@ module tb_rx_top;
                         decisions, dut.finger_delay_0, dut.finger_delay_1, dut.finger_active, dut.finger_changed,
                         dut.u_search.peak_delay_0, dut.u_search.peak_delay_1, dut.u_search.floor_sum, dut.u_search.floor_count,
                         d0, d1, active, changed, peak0, peak1, expected_floor, floor_count);
-                if (scan_end == 0 || cycle-scan_end-1 > 200)
-                    $fatal(1, "Searcher decision %0d exceeded 200 clocks", decisions);
+                if (scan_end == 0 || cycle-scan_end-1 > 256)
+                    $fatal(1, "Searcher decision %0d exceeded 256 clocks", decisions);
                 if (cycle-scan_end-1 > max_decision_latency)
                     max_decision_latency = cycle-scan_end-1;
                 decisions = decisions + 1;

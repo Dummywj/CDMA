@@ -47,7 +47,7 @@ module rx_mrc_deint (
 `endif
     localparam bit USE_ANY_SRAM = USE_SHARED_RAKE_SRAM || USE_DEINT_SRAM;
     typedef enum logic [3:0] {
-        IDLE, REAL_PRODUCT, IMAG_PRODUCT, STORE, STORE_READ, STORE_CAPTURE, STORE_WRITE,
+        IDLE, REAL_PRODUCT, IMAG_PRODUCT, SAVE_REAL, SAVE_IMAG, WEIGHT, ACCUMULATE, STORE, STORE_READ, STORE_CAPTURE, STORE_WRITE,
         DRAIN_START, DRAIN, DRAIN_READ, DRAIN_CAPTURE
     } state_t;
     state_t state;
@@ -59,9 +59,9 @@ module rx_mrc_deint (
     logic [2:0] rate_rep;
     logic signed [`W_PIL_HHAT-1:0] mul_h;
     logic signed [`W_RK_SYM-1:0] mul_z;
-    logic signed [PROD_W-1:0] product, real_product;
+    logic signed [PROD_W-1:0] product, real_product, imag_product;
     logic signed [PROD_W:0] product_sum;
-    logic signed [`W_RK_WGT-1:0] weighted;
+    logic signed [`W_RK_WGT-1:0] weighted, weighted_q;
 
     logic signed [`W_RK_MRC-1:0] mrc_acc, mrc_next;
     logic signed [`W_RK_REP-1:0] rep_acc, rep_next;
@@ -78,8 +78,15 @@ module rx_mrc_deint (
                                          : $signed(saved_hq[finger*`W_PIL_HHAT +: `W_PIL_HHAT]);
     assign mul_z = state == REAL_PRODUCT ? $signed(saved_zi[finger*`W_RK_SYM +: `W_RK_SYM])
                                          : $signed(saved_zq[finger*`W_RK_SYM +: `W_RK_SYM]);
-    assign product = mul_h * mul_z;
-    assign product_sum = $signed(real_product) + $signed(product);
+    logic signed [`W_PIL_HHAT-1:0] h_q;
+    logic signed [`W_RK_SYM-1:0] z_q;
+    always_ff @(posedge clk) begin
+        h_q <= mul_h;
+        z_q <= mul_z;
+        product <= h_q * z_q;
+        weighted_q <= active[finger] ? weighted : '0;
+    end
+    assign product_sum = $signed(real_product) + $signed(imag_product);
     fx_quant_s #(PROD_W+1, PROD_F, `W_RK_WGT, `F_RK_WGT) u_weighted
         (.in_val(product_sum), .out_val(weighted));
 
@@ -87,7 +94,7 @@ module rx_mrc_deint (
     assign acc_a = state == DRAIN ? (ACC_W'(rep_acc) <<< (ACC_F-`F_RK_REP))
                                   : (ACC_W'(mrc_acc) <<< (ACC_F-`F_RK_MRC));
     assign acc_b = state == DRAIN ? (ACC_W'(deint_read) <<< (ACC_F-`F_RK_SOFT))
-                                  : ((active[finger] ? ACC_W'(weighted) : '0) <<< (ACC_F-`F_RK_WGT));
+                                  : (ACC_W'(weighted_q) <<< (ACC_F-`F_RK_WGT));
     assign acc_sum = acc_a + acc_b;
     fx_quant_s #(ACC_W, ACC_F, `W_RK_MRC, `F_RK_MRC) u_mrc_acc
         (.in_val(acc_sum), .out_val(mrc_next));
@@ -110,10 +117,19 @@ module rx_mrc_deint (
     end
 
     assign frame_start = state == DRAIN_START;
-    assign soft_valid = state == DRAIN && group_end;
-    assign soft_out = rate_rep == 3'd1 ? deint_read : combined_soft;
+    // Hold a completed group until the decoder accepts it.
+    logic advance;
+    assign advance = !group_end || !soft_valid || soft_ready;
+    always_ff @(posedge clk) begin
+        if (rst)
+            soft_valid <= 1'b0;
+        else if (!soft_valid || soft_ready) begin
+            soft_valid <= state == DRAIN && group_end;
+            soft_out <= rate_rep == 3'd1 ? deint_read : combined_soft;
+        end
+    end
     assign read_enable = (frame_start && frame_ready)
-                      || (state == DRAIN && (!group_end || soft_ready) && read_index != 9'd383);
+                      || (state == DRAIN && advance && read_index != 9'd383);
     assign read_addr = frame_start ? 9'd0 : read_index + 1'b1;
 
     logic [5:0] store_word_addr;
@@ -231,11 +247,18 @@ module rx_mrc_deint (
                     end
                     state <= REAL_PRODUCT;
                 end
-                REAL_PRODUCT: begin
+                REAL_PRODUCT: state <= IMAG_PRODUCT;
+                IMAG_PRODUCT: state <= SAVE_REAL;
+                SAVE_REAL: begin
                     real_product <= product;
-                    state <= IMAG_PRODUCT;
+                    state <= SAVE_IMAG;
                 end
-                IMAG_PRODUCT: begin
+                SAVE_IMAG: begin
+                    imag_product <= product;
+                    state <= WEIGHT;
+                end
+                WEIGHT: state <= ACCUMULATE;
+                ACCUMULATE: begin
                     mrc_acc <= mrc_next;
                     finger <= 1'b1;
                     state <= finger ? STORE : REAL_PRODUCT;
@@ -289,7 +312,7 @@ module rx_mrc_deint (
 `endif
                 end
                 DRAIN_CAPTURE: state <= DRAIN;
-                DRAIN: if (!group_end || soft_ready) begin
+                DRAIN: if (advance) begin
                     read_index <= read_index + 1'b1;
                     rep_acc <= group_end ? '0 : rep_next;
                     if (read_index == 9'd383)

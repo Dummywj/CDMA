@@ -20,7 +20,8 @@ module rx_fingers (
     localparam int MUL_A = `W_PIL_SH > `W_RK_SH ? `W_PIL_SH : `W_RK_SH;
     localparam int MUL_B = `W_PIL_COEF > `W_RK_COEF ? `W_PIL_COEF : `W_RK_COEF;
     localparam int PROD_W = MUL_A + MUL_B;
-    typedef enum logic [1:0] {IDLE, DESPREAD, SCALE} state_t;
+    typedef enum logic [3:0] {IDLE, ADDRESS, SAMPLE, DESPREAD, WALSH, ACCUMULATE,
+                              SHIFT, MULTIPLY, SCALE} state_t;
     state_t state;
 
     logic [5:0] chip_index;
@@ -32,11 +33,11 @@ module rx_fingers (
     logic [127:0] pilot_walsh, traffic_walsh;
     logic sign_i, sign_q;
 
-    logic signed [`W_FNG_IN-1:0] in_i, in_q;
+    logic signed [`W_FNG_IN-1:0] in_i, in_q, sample_i, sample_q;
     logic signed [`W_FNG_IN:0] ext_i, ext_q;
     logic signed [`W_FNG_IN:0] ii, qq, qi, iq;
     logic signed [`W_FNG_IN+1:0] pn_i, pn_q;
-    logic signed [`W_FNG_DES-1:0] des_i, des_q;
+    logic signed [`W_FNG_DES-1:0] des_i, des_q, corr_i, corr_q;
     logic signed [`W_FNG_DES:0] pilot_chip_i, pilot_chip_q, traffic_chip_i, traffic_chip_q;
     logic pilot_neg, traffic_neg;
 
@@ -50,6 +51,8 @@ module rx_fingers (
     logic signed [MUL_A-1:0] mul_signal;
     logic signed [MUL_B-1:0] mul_coef;
     logic signed [PROD_W-1:0] product;
+    logic signed [MUL_A-1:0] signal_q;
+    logic signed [MUL_B-1:0] coef_q;
     logic signed [`W_PIL_SYM-1:0] pil_scaled;
     logic signed [`W_RK_SYM-1:0] rk_scaled;
 
@@ -61,8 +64,8 @@ module rx_fingers (
         (.in_val(mf_q), .out_val(in_q));
 
     // Widen before negating so that the most negative signed code can flip exactly.
-    assign ext_i = {in_i[`W_FNG_IN-1], in_i};
-    assign ext_q = {in_q[`W_FNG_IN-1], in_q};
+    assign ext_i = {sample_i[`W_FNG_IN-1], sample_i};
+    assign ext_q = {sample_q[`W_FNG_IN-1], sample_q};
     assign ii = sign_i ? -ext_i : ext_i;
     assign qq = sign_q ? -ext_q : ext_q;
     assign qi = sign_i ? -ext_q : ext_q;
@@ -74,17 +77,26 @@ module rx_fingers (
     fx_quant_s #(`W_FNG_IN+2, `F_FNG_IN, `W_FNG_DES, `F_FNG_DES) u_despread_q
         (.in_val(pn_q), .out_val(des_q));
 
-    assign pilot_neg = pilot_walsh[{finger, chip_index}];
-    assign traffic_neg = traffic_walsh[{finger, chip_index}];
-    assign pilot_chip_i = pilot_neg ? -$signed({des_i[`W_FNG_DES-1], des_i}) : $signed({des_i[`W_FNG_DES-1], des_i});
-    assign pilot_chip_q = pilot_neg ? -$signed({des_q[`W_FNG_DES-1], des_q}) : $signed({des_q[`W_FNG_DES-1], des_q});
-    assign traffic_chip_i = traffic_neg ? -$signed({des_i[`W_FNG_DES-1], des_i}) : $signed({des_i[`W_FNG_DES-1], des_i});
-    assign traffic_chip_q = traffic_neg ? -$signed({des_q[`W_FNG_DES-1], des_q}) : $signed({des_q[`W_FNG_DES-1], des_q});
+    always_ff @(posedge clk) begin
+        sample_i <= in_i;
+        sample_q <= in_q;
+        corr_i <= des_i;
+        corr_q <= des_q;
+        pilot_neg <= pilot_walsh[{finger, chip_index}];
+        traffic_neg <= traffic_walsh[{finger, chip_index}];
+        pilot_chip_i <= pilot_neg ? -$signed({corr_i[`W_FNG_DES-1], corr_i}) : $signed({corr_i[`W_FNG_DES-1], corr_i});
+        pilot_chip_q <= pilot_neg ? -$signed({corr_q[`W_FNG_DES-1], corr_q}) : $signed({corr_q[`W_FNG_DES-1], corr_q});
+        traffic_chip_i <= traffic_neg ? -$signed({corr_i[`W_FNG_DES-1], corr_i}) : $signed({corr_i[`W_FNG_DES-1], corr_i});
+        traffic_chip_q <= traffic_neg ? -$signed({corr_q[`W_FNG_DES-1], corr_q}) : $signed({corr_q[`W_FNG_DES-1], corr_q});
+    end
 
-    assign pil_in_i = chip_index == 0 ? '0 : pil_acc_i[finger*`W_PIL_ACC +: `W_PIL_ACC];
-    assign pil_in_q = chip_index == 0 ? '0 : pil_acc_q[finger*`W_PIL_ACC +: `W_PIL_ACC];
-    assign rk_in_i = chip_index == 0 ? '0 : rk_acc_i[finger*`W_RK_ACC +: `W_RK_ACC];
-    assign rk_in_q = chip_index == 0 ? '0 : rk_acc_q[finger*`W_RK_ACC +: `W_RK_ACC];
+    always_ff @(posedge clk) begin
+        pil_in_i <= chip_index == 0 ? '0 : pil_acc_i[finger*`W_PIL_ACC +: `W_PIL_ACC];
+        pil_in_q <= chip_index == 0 ? '0 : pil_acc_q[finger*`W_PIL_ACC +: `W_PIL_ACC];
+        rk_in_i <= chip_index == 0 ? '0 : rk_acc_i[finger*`W_RK_ACC +: `W_RK_ACC];
+        rk_in_q <= chip_index == 0 ? '0 : rk_acc_q[finger*`W_RK_ACC +: `W_RK_ACC];
+
+    end
 
     fx_add_s #(`W_PIL_ACC, `F_PIL_ACC, `W_FNG_DES+1, `F_FNG_DES, `W_PIL_ACC, `F_PIL_ACC)
         u_pil_acc_i (.a(pil_in_i), .b(pilot_chip_i), .y(pil_sum_i)),
@@ -112,7 +124,11 @@ module rx_fingers (
 
     assign mul_signal = scale_index[1] ? MUL_A'(rk_shift) : MUL_A'(pil_shift);
     assign mul_coef = scale_index[1] ? MUL_B'(rk_coef) : MUL_B'(`PILOT_SCALE_Q);
-    assign product = mul_signal * mul_coef;
+    always_ff @(posedge clk) begin
+        signal_q <= mul_signal;
+        coef_q <= mul_coef;
+        product <= signal_q * coef_q;
+    end
     fx_quant_s #(PROD_W, `F_PIL_SH+`F_PIL_COEF, `W_PIL_SYM, `F_PIL_SYM) u_pil_scale
         (.in_val(product), .out_val(pil_scaled));
     fx_quant_s #(PROD_W, `F_RK_SH+`F_RK_COEF, `W_RK_SYM, `F_RK_SYM) u_rk_scale
@@ -138,24 +154,32 @@ module rx_fingers (
                         traffic_walsh <= cfg_traffic_walsh;
                     end
                     finger <= 1'b0;
-                    state <= DESPREAD;
+                    state <= ADDRESS;
                 end
-                DESPREAD: begin
+                ADDRESS: state <= SAMPLE;
+                SAMPLE: state <= DESPREAD;
+                DESPREAD: state <= WALSH;
+                WALSH: state <= ACCUMULATE;
+                ACCUMULATE: begin
                     pil_acc_i[finger*`W_PIL_ACC +: `W_PIL_ACC] <= active[finger] ? pil_sum_i : '0;
                     pil_acc_q[finger*`W_PIL_ACC +: `W_PIL_ACC] <= active[finger] ? pil_sum_q : '0;
                     rk_acc_i[finger*`W_RK_ACC +: `W_RK_ACC] <= active[finger] ? rk_sum_i : '0;
                     rk_acc_q[finger*`W_RK_ACC +: `W_RK_ACC] <= active[finger] ? rk_sum_q : '0;
                     finger <= 1'b1;
+                    state <= ADDRESS;
                     if (finger) begin
                         chip_index <= chip_index + 1'b1;
                         state <= IDLE;
                         if (chip_index == 6'd63) begin
                             scale_index <= '0;
-                            state <= SCALE;
+                            state <= SHIFT;
                         end
                     end
                 end
+                SHIFT: state <= MULTIPLY;
+                MULTIPLY: state <= SCALE;
                 SCALE: begin
+                    state <= SHIFT;
                     case (scale_index[1:0])
                         2'd0: pilot_i[scale_index[2]*`W_PIL_SYM +: `W_PIL_SYM] <= pil_scaled;
                         2'd1: pilot_q[scale_index[2]*`W_PIL_SYM +: `W_PIL_SYM] <= pil_scaled;

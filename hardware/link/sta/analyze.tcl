@@ -1,4 +1,4 @@
-# Run one PVT corner on the original TT-mapped netlist.
+# Run one PVT corner on the common mapped netlist.
 set corner $::env(RX_STA_CORNER)
 set stdlib $::env(RX_STA_STDLIB)
 set results $::env(RX_STA_REPORTS)
@@ -9,10 +9,28 @@ foreach macro {sram22_512x32m4w8 sram22_256x32m4w8} {
 }
 read_verilog mapped.v
 if {![link_design -no_black_boxes rx_top]} { error "Could not link rx_top" }
-# Zero wire capacitance, retain library pin capacitances and output load.
+# Retain library pin capacitances and output load.
 # No SPEF, SDF, or propagated clock is used.
 set_load 0 [get_nets *]
 read_sdc $here/rx_top.sdc
+if {[info exists ::env(RX_STA_DRIVE_RST)]} {
+    set_driving_cell -lib_cell sky130_fd_sc_hd__buf_4 -pin X -from_pin A \
+        -input_transition_rise 0.138 -input_transition_fall 0.138 [get_ports rst]
+}
+if {[string match *_wire $results]} {
+    set unit [expr {$::env(RX_STA_WIRE_FF) / 1000.0}]
+    foreach net [get_nets *] {
+        if {[get_full_name $net] eq "clk"} { continue }
+        set iter [$net connected_pin_iterator]
+        set count -1
+        while {[$iter has_next]} {
+            $iter next
+            incr count
+        }
+        $iter finish
+        if {$count > 0} { set_load [expr {$unit * $count}] $net }
+    }
+}
 report_units
 puts "input bits [llength $data_inputs], output bits [llength [all_outputs]]"
 puts "register/macro cells [llength [all_registers -cells]], clock pins [llength [all_registers -clock_pins]], data pins [llength [all_registers -data_pins]]"

@@ -117,7 +117,10 @@ def main():
             expected_endpoints.update(indexed(name, port['bits'], i) for i in range(len(port['bits'])))
     for name, cell in cells.items():
         if cell['type'] == 'sky130_fd_sc_hd__dfxtp_1':
-            expected_endpoints.add(name + '/D')
+            # OpenSTA has no data arrival at a literal constant. Keep every
+            # such tie in constant_cell_pins and check all other D pins.
+            if cell['connections']['D'][0] not in ('0', '1'):
+                expected_endpoints.add(name + '/D')
         elif name in macros:
             for pin, bits in cell['connections'].items():
                 if cell['port_directions'][pin] == 'input' and pin != 'clk':
@@ -130,7 +133,10 @@ def main():
     macro_output_rows = []
     path_rows = []
     group_rows = []
-    for label in ('tt', 'ss', 'ff', 'tt_archive'):
+    labels = ['tt', 'ss', 'ff', 'tt_archive']
+    if (root / 'ss_wire').exists():
+        labels.extend(['tt_wire', 'ss_wire', 'ff_wire'])
+    for label in labels:
         directory = root / label
         log = (directory / 'sta.log').read_text()
         # The representative arcs and macro checks must exist in the actual timing graph.

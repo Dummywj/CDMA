@@ -2,6 +2,7 @@
 `include "link_width_pkg.svh"
 
 module rx_searcher #(
+    parameter bit PIPE_SEARCH = 0,
     parameter int SEARCH_PERIOD_FRAMES = 1,
     parameter int COH_LOG2 = 10,
     parameter int SEGMENTS = 24,
@@ -75,7 +76,6 @@ module rx_searcher #(
     logic coh_first, coh_last, inst_first, inst_last;
     logic start_frame, start_sweep, valid_window, scan_last;
     logic [6:0] delay_from_base;
-    logic [2:0] samples_since_chip;
     logic accept_chip;
 
     assign start_frame = srch_chip_valid && srch_chip_idx == 0;
@@ -89,7 +89,7 @@ module rx_searcher #(
         (!start_frame && sweep_enabled && srch_chip_idx < 15'(SWEEP_CHIPS)));
     // The buffer advances while the search scans a chip. Account for a sample
     // already visible on the current strobe, including the next chip boundary.
-    assign search_age = delay_from_base + {4'd0, samples_since_chip} + {6'd0, aligned_strobe};
+    assign search_age = delay_from_base + {6'd0, aligned_strobe};
 
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -101,7 +101,6 @@ module rx_searcher #(
             scan_valid <= 1'b0;
             scan_idx <= '0;
             delay_from_base <= '0;
-            samples_since_chip <= '0;
             pn_i <= 1'b0;
             pn_q <= 1'b0;
             coh_first <= 1'b0;
@@ -127,10 +126,8 @@ module rx_searcher #(
             if (scan_valid) begin
                 scan_valid <= !scan_last;
                 scan_idx <= scan_idx + 1'b1;
-                if (!scan_last)
+                if (!scan_last && !aligned_strobe)
                     delay_from_base <= delay_from_base - 1'b1;
-                if (aligned_strobe)
-                    samples_since_chip <= samples_since_chip + 1'b1;
             end
             // A 64-entry scan consumes its last sample on the next chip strobe.
             if (accept_chip) begin
@@ -138,7 +135,6 @@ module rx_searcher #(
                 scan_idx <= '0;
                 delay_from_base <= {1'b0, cfg_max_delay} -
                     {1'b0, (start_frame ? cfg_search_win_start : win_start)};
-                samples_since_chip <= '0;
                 pn_i <= pn_i_bit;
                 pn_q <= pn_q_bit;
                 coh_first <= srch_chip_idx[COH_LOG2-1:0] == 0;
@@ -149,38 +145,6 @@ module rx_searcher #(
         end
     end
 
-    logic signed [W_SRCH_IN-1:0] input_re, input_im;
-    logic signed [W_SRCH_IN:0] input_re_ext, input_im_ext;
-    logic signed [W_SRCH_IN:0] des_a_re, des_b_re, des_a_im, des_b_im;
-    logic signed [W_SRCH_DES-1:0] des_re, des_im;
-    logic signed [W_SRCH_COH-1:0] coh_prev_re, coh_prev_im, coh_next_re, coh_next_im;
-    logic signed [W_SRCH_SCL-1:0] scl_next_re, scl_next_im, scl_re, scl_im;
-
-    fx_quant_s #(W_MF_OUT, F_MF_OUT, W_SRCH_IN, F_SRCH_IN) u_input_re (search_i, input_re);
-    fx_quant_s #(W_MF_OUT, F_MF_OUT, W_SRCH_IN, F_SRCH_IN) u_input_im (search_q, input_im);
-    // Sign extension before negation preserves -MIN as an exact operand.
-    assign input_re_ext = {input_re[W_SRCH_IN-1], input_re};
-    assign input_im_ext = {input_im[W_SRCH_IN-1], input_im};
-    assign des_a_re = pn_i ? -input_re_ext : input_re_ext;
-    assign des_b_re = pn_q ? -input_im_ext : input_im_ext;
-    assign des_a_im = pn_i ? -input_im_ext : input_im_ext;
-    assign des_b_im = pn_q ? -input_re_ext : input_re_ext;
-    fx_add_s #(W_SRCH_IN+1, F_SRCH_IN, W_SRCH_IN+1, F_SRCH_IN, W_SRCH_DES, F_SRCH_DES)
-        u_despread_re (des_a_re, des_b_re, des_re);
-    fx_sub_s #(W_SRCH_IN+1, F_SRCH_IN, W_SRCH_IN+1, F_SRCH_IN, W_SRCH_DES, F_SRCH_DES)
-        u_despread_im (des_a_im, des_b_im, des_im);
-
-    assign coh_prev_re = coh_first ? '0 : coh_re_ram[scan_idx];
-    assign coh_prev_im = coh_first ? '0 : coh_im_ram[scan_idx];
-    fx_add_s #(W_SRCH_COH, F_SRCH_COH, W_SRCH_DES, F_SRCH_DES, W_SRCH_COH, F_SRCH_COH)
-        u_coh_re (coh_prev_re, des_re, coh_next_re);
-    fx_add_s #(W_SRCH_COH, F_SRCH_COH, W_SRCH_DES, F_SRCH_DES, W_SRCH_COH, F_SRCH_COH)
-        u_coh_im (coh_prev_im, des_im, coh_next_im);
-    fx_shift_s #(W_SRCH_COH, F_SRCH_COH, -COH_LOG2, W_SRCH_SCL, F_SRCH_SCL)
-        u_scale_re (coh_next_re, scl_next_re);
-    fx_shift_s #(W_SRCH_COH, F_SRCH_COH, -COH_LOG2, W_SRCH_SCL, F_SRCH_SCL)
-        u_scale_im (coh_next_im, scl_next_im);
-
     typedef struct packed {
         logic [5:0] idx;
         logic first_segment;
@@ -188,7 +152,92 @@ module rx_searcher #(
         logic last_hypothesis;
     } energy_tag_t;
 
-    energy_tag_t scl_tag, sq_tag;
+    typedef struct packed {
+        energy_tag_t energy;
+        logic first_chip, last_chip;
+        logic neg_i, neg_q;
+        logic valid;
+    } scan_tag_t;
+    scan_tag_t addr_tag, sample_tag, input_tag, des_tag, write_tag;
+    logic signed [W_MF_OUT-1:0] read_i, read_q, sample_i, sample_q;
+    logic signed [W_SRCH_IN-1:0] quant_re, quant_im;
+    logic signed [W_SRCH_DES-1:0] corr_re, corr_im;
+    logic signed [W_SRCH_COH-1:0] sum_re, sum_im;
+
+    if (PIPE_SEARCH) begin : g_registered_addr
+        assign read_i = search_i;
+        assign read_q = search_q;
+    end else begin : g_async_read
+        always_ff @(posedge clk) begin
+            read_i <= search_i;
+            read_q <= search_q;
+        end
+    end
+
+    logic signed [W_SRCH_IN-1:0] input_re, input_im;
+    logic signed [W_SRCH_IN:0] input_re_ext, input_im_ext;
+    logic signed [W_SRCH_IN:0] des_a_re, des_b_re, des_a_im, des_b_im;
+    logic signed [W_SRCH_DES-1:0] des_re, des_im;
+    logic signed [W_SRCH_COH-1:0] coh_prev_re, coh_prev_im, coh_next_re, coh_next_im;
+    logic signed [W_SRCH_SCL-1:0] scl_next_re, scl_next_im, scl_re, scl_im;
+
+    fx_quant_s #(W_MF_OUT, F_MF_OUT, W_SRCH_IN, F_SRCH_IN) u_input_re (sample_i, quant_re);
+    fx_quant_s #(W_MF_OUT, F_MF_OUT, W_SRCH_IN, F_SRCH_IN) u_input_im (sample_q, quant_im);
+    // Sign extension before negation preserves -MIN as an exact operand.
+    assign input_re_ext = {input_re[W_SRCH_IN-1], input_re};
+    assign input_im_ext = {input_im[W_SRCH_IN-1], input_im};
+    assign des_a_re = input_tag.neg_i ? -input_re_ext : input_re_ext;
+    assign des_b_re = input_tag.neg_q ? -input_im_ext : input_im_ext;
+    assign des_a_im = input_tag.neg_i ? -input_im_ext : input_im_ext;
+    assign des_b_im = input_tag.neg_q ? -input_re_ext : input_re_ext;
+    fx_add_s #(W_SRCH_IN+1, F_SRCH_IN, W_SRCH_IN+1, F_SRCH_IN, W_SRCH_DES, F_SRCH_DES)
+        u_despread_re (des_a_re, des_b_re, des_re);
+    fx_sub_s #(W_SRCH_IN+1, F_SRCH_IN, W_SRCH_IN+1, F_SRCH_IN, W_SRCH_DES, F_SRCH_DES)
+        u_despread_im (des_a_im, des_b_im, des_im);
+
+    // Snapshot the outgoing scan even when the next chip starts on this edge.
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            addr_tag <= '0;
+            sample_tag <= '0;
+            input_tag <= '0;
+            des_tag <= '0;
+            write_tag <= '0;
+        end else begin
+            addr_tag <= {scan_idx, inst_first, inst_last, scan_last, coh_first, coh_last, pn_i, pn_q, scan_valid};
+            sample_tag <= addr_tag;
+            input_tag <= sample_tag;
+            des_tag <= input_tag;
+            write_tag <= des_tag;
+        end
+        sample_i <= read_i;
+        sample_q <= read_q;
+        input_re <= quant_re;
+        input_im <= quant_im;
+        corr_re <= des_re;
+        corr_im <= des_im;
+        coh_prev_re <= input_tag.first_chip ? '0 : coh_re_ram[input_tag.energy.idx];
+        coh_prev_im <= input_tag.first_chip ? '0 : coh_im_ram[input_tag.energy.idx];
+        sum_re <= coh_next_re;
+        sum_im <= coh_next_im;
+    end
+
+    fx_add_s #(W_SRCH_COH, F_SRCH_COH, W_SRCH_DES, F_SRCH_DES, W_SRCH_COH, F_SRCH_COH)
+        u_coh_re (coh_prev_re, corr_re, coh_next_re);
+    fx_add_s #(W_SRCH_COH, F_SRCH_COH, W_SRCH_DES, F_SRCH_DES, W_SRCH_COH, F_SRCH_COH)
+        u_coh_im (coh_prev_im, corr_im, coh_next_im);
+    fx_shift_s #(W_SRCH_COH, F_SRCH_COH, -COH_LOG2, W_SRCH_SCL, F_SRCH_SCL)
+        u_scale_re (sum_re, scl_next_re);
+    fx_shift_s #(W_SRCH_COH, F_SRCH_COH, -COH_LOG2, W_SRCH_SCL, F_SRCH_SCL)
+        u_scale_im (sum_im, scl_next_im);
+
+    energy_tag_t scl_tag, sq_tag, inst_tag, diff_tag, step_tag, result_tag;
+    logic inst_valid, diff_valid, step_valid;
+    logic signed [W_SRCH_INST-1:0] inst_next, inst_q, inst_diff, inst_step;
+    logic signed [W_SRCH_AVG-1:0] avg_diff, avg_step;
+    logic signed [W_SRCH_DIFF-1:0] diff_q;
+    logic signed [W_SRCH_STEP-1:0] step_q;
+    logic [5:0] mgr_addr;
     logic scl_valid, sq_valid;
     logic signed [W_SRCH_SQ-1:0] sq_next, sq_value;
     logic signed [W_SRCH_INST-1:0] inst_prev;
@@ -201,27 +250,27 @@ module rx_searcher #(
     logic [2:0] final_age;
     logic [5:0] mgr_idx;
 
-    // Window metadata is held until the last two energy-pipeline stages drain.
+    // Window metadata is held until the energy and manager stages drain.
     always_ff @(posedge clk) begin
         if (rst) begin
             scl_valid <= 1'b0;
             sq_valid <= 1'b0;
         end else begin
-            scl_valid <= scan_valid && coh_last;
+            scl_valid <= write_tag.valid && write_tag.last_chip;
             sq_valid <= scl_valid;
         end
     end
 
     always_ff @(posedge clk) begin
-        if (scan_valid && coh_last) begin
+        if (scan_valid && coh_last && inst_last && scan_idx == 0) begin
+            final_start <= win_start;
+            final_length <= win_length;
+            final_age <= sweep_age;
+        end
+        if (write_tag.valid && write_tag.last_chip) begin
             scl_re <= scl_next_re;
             scl_im <= scl_next_im;
-            scl_tag <= {scan_idx, inst_first, inst_last, scan_last};
-            if (inst_last && scan_idx == 0) begin
-                final_start <= win_start;
-                final_length <= win_length;
-                final_age <= sweep_age;
-            end
+            scl_tag <= write_tag.energy;
         end
         if (scl_valid) begin
             sq_value <= sq_next;
@@ -230,16 +279,34 @@ module rx_searcher #(
     end
 
     fx_abs2_s #(W_SRCH_SCL, F_SRCH_SCL, W_SRCH_SQ, F_SRCH_SQ) u_sq (scl_re, scl_im, sq_next);
-    assign inst_prev = sq_tag.first_segment ? '0 : inst_e_ram[sq_tag.idx];
     fx_add_s #(W_SRCH_INST, F_SRCH_INST, W_SRCH_SQ, F_SRCH_SQ, W_SRCH_INST, F_SRCH_INST)
-        u_inst (inst_prev, sq_value, inst_energy);
+        u_inst (inst_prev, sq_value, inst_next);
 
-    assign energy_valid = sq_valid && sq_tag.last_segment;
-    assign energy_delay = final_start + sq_tag.idx;
-    assign avg_prev = avg_e_ram[energy_valid ? sq_tag.idx : mgr_idx];
-    fx_quant_s #(W_SRCH_INST, F_SRCH_INST, W_SRCH_AVG, F_SRCH_AVG) u_avg_seed (inst_energy, avg_seed);
+    always_ff @(posedge clk) begin
+        inst_prev <= scl_tag.first_segment ? '0 : inst_e_ram[scl_tag.idx];
+        avg_prev <= avg_e_ram[sq_valid && sq_tag.last_segment ? sq_tag.idx : mgr_addr];
+        inst_valid <= !rst && sq_valid && sq_tag.last_segment;
+        diff_valid <= !rst && inst_valid;
+        step_valid <= !rst && diff_valid;
+        energy_valid <= !rst && step_valid;
+        inst_tag <= sq_tag;
+        diff_tag <= inst_tag;
+        step_tag <= diff_tag;
+        result_tag <= step_tag;
+        inst_q <= inst_next;
+        inst_diff <= inst_q;
+        inst_step <= inst_diff;
+        inst_energy <= inst_step;
+        avg_diff <= avg_prev;
+        avg_step <= avg_diff;
+        diff_q <= iir_diff;
+        step_q <= iir_step;
+        avg_energy <= final_age <= 1 ? avg_seed : avg_updated;
+    end
+    assign energy_delay = final_start + result_tag.idx;
+    fx_quant_s #(W_SRCH_INST, F_SRCH_INST, W_SRCH_AVG, F_SRCH_AVG) u_avg_seed (inst_step, avg_seed);
     fx_sub_s #(W_SRCH_INST, F_SRCH_INST, W_SRCH_AVG, F_SRCH_AVG, W_SRCH_DIFF, F_SRCH_DIFF)
-        u_diff (inst_energy, avg_prev, iir_diff);
+        u_diff (inst_q, avg_prev, iir_diff);
 
     always_comb begin
         case (final_age)
@@ -251,21 +318,20 @@ module rx_searcher #(
 
     // Align all three schedules at F_DIFF+3 and round only at the step output.
     logic signed [W_SRCH_DIFF+1:0] step_raw;
-    assign step_raw = $signed({{2{iir_diff[W_SRCH_DIFF-1]}}, iir_diff}) <<< (2'd3 - iir_shift);
+    assign step_raw = $signed({{2{diff_q[W_SRCH_DIFF-1]}}, diff_q}) <<< (2'd3 - iir_shift);
     fx_quant_s #(W_SRCH_DIFF+2, F_SRCH_DIFF+3, W_SRCH_STEP, F_SRCH_STEP) u_step (step_raw, iir_step);
     fx_add_s #(W_SRCH_AVG, F_SRCH_AVG, W_SRCH_STEP, F_SRCH_STEP, W_SRCH_AVG, F_SRCH_AVG)
-        u_iir (avg_prev, iir_step, avg_updated);
-    assign avg_energy = final_age <= 1 ? avg_seed : avg_updated;
+        u_iir (avg_step, step_q, avg_updated);
 
     always_ff @(posedge clk) begin
-        if (!rst && scan_valid && !coh_last) begin
-            coh_re_ram[scan_idx] <= coh_next_re;
-            coh_im_ram[scan_idx] <= coh_next_im;
+        if (!rst && write_tag.valid && !write_tag.last_chip) begin
+            coh_re_ram[write_tag.energy.idx] <= sum_re;
+            coh_im_ram[write_tag.energy.idx] <= sum_im;
         end
         if (!rst && sq_valid && !sq_tag.last_segment)
-            inst_e_ram[sq_tag.idx] <= inst_energy;
+            inst_e_ram[sq_tag.idx] <= inst_next;
         if (!rst && energy_valid)
-            avg_e_ram[sq_tag.idx] <= avg_energy;
+            avg_e_ram[result_tag.idx] <= avg_energy;
     end
 
     typedef enum logic [3:0] {
@@ -288,6 +354,9 @@ module rx_searcher #(
 
     assign off_peak = !nearby(mgr_idx, peak0_idx) && !nearby(mgr_idx, peak1_idx);
     assign mgr_last = {1'b0, mgr_idx} + 7'd1 == final_length;
+    // Prefetch the next manager entry while consuming the current one.
+    assign mgr_addr = (manager_state == SECOND_PEAK || manager_state == FLOOR_SUM) && !mgr_last
+                      ? mgr_idx + 1'b1 : 6'd0;
     assign peak_delay_0 = final_start + peak0_idx;
     assign peak_delay_1 = final_start + peak1_idx;
     fx_add_s #(W_SRCH_FLR, F_SRCH_FLR, W_SRCH_AVG, F_SRCH_AVG, W_SRCH_FLR, F_SRCH_FLR)
@@ -306,27 +375,39 @@ module rx_searcher #(
     assign selected_finger = manager_state == REFINE_1;
     assign current_idx = selected_finger ? work_idx1 : work_idx0;
     assign current_e = selected_finger ? work_e1 : work_e0;
-    assign refine0 = current_idx != peak0_idx && nearby(current_idx, peak0_idx);
-    assign candidate_idx = (refining ? refine0 : manager_state == ASSIGN_0) ? peak0_idx : peak1_idx;
-    assign candidate_e = (refining ? refine0 : manager_state == ASSIGN_0) ? peak0_e : peak1_e;
-    assign candidate_covered = (work_active[0] && nearby(work_idx0, candidate_idx)) ||
+    // Keep the work slots stable through candidate selection, multiplication
+    // and comparison. Only the commit edge updates the next decision's inputs.
+    logic [2:0] decision_phase;
+    logic commit_slot;
+    assign commit_slot = decision_phase == 5;
+    always_ff @(posedge clk) begin
+        if (rst || commit_slot || !(refining || manager_state == ASSIGN_0 || manager_state == ASSIGN_1))
+            decision_phase <= '0;
+        else
+            decision_phase <= decision_phase + 1'b1;
+        refine0 <= current_idx != peak0_idx && nearby(current_idx, peak0_idx);
+        candidate_idx <= (refining ? refine0 : manager_state == ASSIGN_0) ? peak0_idx : peak1_idx;
+        candidate_e <= (refining ? refine0 : manager_state == ASSIGN_0) ? peak0_e : peak1_e;
+        candidate_covered <= (work_active[0] && nearby(work_idx0, candidate_idx)) ||
                                (work_active[1] && nearby(work_idx1, candidate_idx));
+        threshold_e <= refining ? current_e : candidate_e;
+        counted_energy <= threshold_e * $signed({1'b0, floor_count});
+        unlock <= scaled_counted_energy < ((scaled_floor <<< 3) + (scaled_floor <<< 1) + scaled_floor);
+        lock <= (floor_sum <= 0) ? (candidate_e > 0) :
+                (scaled_counted_energy >= ((scaled_floor <<< 3) + (scaled_floor <<< 2) + scaled_floor));
+        refine <= current_idx != candidate_idx && nearby(current_idx, candidate_idx) && ref_peak > ref_cur;
+        weaker_e <= work_e0 > work_e1 ? work_e1 : work_e0;
+        reassign <= reass_peak > reass_min;
+    end
+
     assign weaker_slot = work_e0 > work_e1;
-    assign weaker_e = weaker_slot ? work_e1 : work_e0;
-    assign threshold_e = refining ? current_e : candidate_e;
-    assign counted_energy = threshold_e * $signed({1'b0, floor_count});
+
     assign scaled_counted_energy = CMP_W'(counted_energy) <<< (CMP_F-F_SRCH_AVG+3);
     assign scaled_floor = CMP_W'(floor_sum) <<< (CMP_F-F_SRCH_FLR);
-    assign unlock = scaled_counted_energy < ((scaled_floor <<< 3) + (scaled_floor <<< 1) + scaled_floor);
-    assign lock = (floor_sum <= 0) ? (candidate_e > 0) :
-        (scaled_counted_energy >= ((scaled_floor <<< 3) + (scaled_floor <<< 2) + scaled_floor));
-
     assign ref_peak = RATIO_W'(candidate_e) <<< 4;
     assign ref_cur = (RATIO_W'(current_e) <<< 4) + RATIO_W'(current_e);
-    assign refine = current_idx != candidate_idx && nearby(current_idx, candidate_idx) && ref_peak > ref_cur;
     assign reass_peak = RATIO_W'(candidate_e) <<< 2;
     assign reass_min = (RATIO_W'(weaker_e) <<< 2) + RATIO_W'(weaker_e);
-    assign reassign = reass_peak > reass_min;
 
     logic assign_slot;
     assign assign_slot = work_active[0] && (!work_active[1] || weaker_slot);
@@ -361,11 +442,11 @@ module rx_searcher #(
             finger_changed <= '0;
             case (manager_state)
                 IDLE: if (energy_valid) begin
-                    if (sq_tag.idx == 0 || avg_energy > peak0_e) begin
-                        peak0_idx <= sq_tag.idx;
+                    if (result_tag.idx == 0 || avg_energy > peak0_e) begin
+                        peak0_idx <= result_tag.idx;
                         peak0_e <= avg_energy;
                     end
-                    if (sq_tag.last_hypothesis) begin
+                    if (result_tag.last_hypothesis) begin
                         mgr_idx <= '0;
                         second_found <= 1'b0;
                         work_active <= (committed_start == final_start && committed_length == final_length)
@@ -414,7 +495,7 @@ module rx_searcher #(
                         end
                     end
                 end
-                REFINE_0: begin
+                REFINE_0: if (commit_slot) begin
                     if (work_active[0]) begin
                         if (unlock)
                             work_active[0] <= 1'b0;
@@ -425,7 +506,7 @@ module rx_searcher #(
                     end
                     manager_state <= REFINE_1;
                 end
-                REFINE_1: begin
+                REFINE_1: if (commit_slot) begin
                     if (work_active[1]) begin
                         if (unlock)
                             work_active[1] <= 1'b0;
@@ -441,7 +522,7 @@ module rx_searcher #(
                         work_active[work_e0 >= work_e1] <= 1'b0;
                     manager_state <= ASSIGN_0;
                 end
-                ASSIGN_0, ASSIGN_1: begin
+                ASSIGN_0, ASSIGN_1: if (commit_slot) begin
                     if (lock && !candidate_covered && (!(&work_active) || reassign)) begin
                         work_active[assign_slot] <= 1'b1;
                         if (assign_slot) begin

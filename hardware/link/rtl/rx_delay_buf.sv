@@ -1,7 +1,7 @@
 `include "link_width_pkg.svh"
 
 // Trim the Tx/Rx pulse group delay once, then retain 96 aligned MF samples.
-module rx_delay_buf (
+module rx_delay_buf #(parameter bit PIPE_FINGER = 0, PIPE_SEARCH = 0) (
     input  logic                             clk,
     input  logic                             rst,
     input  logic                             mf_valid,
@@ -31,10 +31,31 @@ module rx_delay_buf (
         index_at_age = (newest >= age) ? newest - age : newest + DEPTH - age;
     endfunction
 
-    assign search_valid = search_age < stored_count;
-    assign finger_valid = finger_age < stored_count;
-    assign {search_i, search_q} = search_valid ? rx_delay_ram[index_at_age(newest_index, search_age)] : '0;
-    assign {finger_i, finger_q} = finger_valid ? rx_delay_ram[index_at_age(newest_index, finger_age)] : '0;
+    // In the receiver the maximum age is 79, so the next write cannot
+    // overwrite a pending read. Capture the index before newest_index moves.
+    logic [6:0] finger_index;
+    if (PIPE_FINGER) begin : g_finger_addr
+        always_ff @(posedge clk) begin
+            finger_index <= index_at_age(newest_index, finger_age);
+            finger_valid <= !rst && finger_age < stored_count;
+        end
+    end else begin : g_finger_comb
+        assign finger_index = index_at_age(newest_index, finger_age);
+        assign finger_valid = finger_age < stored_count;
+    end
+    assign {finger_i, finger_q} = finger_valid ? rx_delay_ram[finger_index] : '0;
+
+    logic [6:0] search_index;
+    if (PIPE_SEARCH) begin : g_search_addr
+        always_ff @(posedge clk) begin
+            search_index <= index_at_age(newest_index, search_age);
+            search_valid <= !rst && search_age < stored_count;
+        end
+    end else begin : g_search_comb
+        assign search_index = index_at_age(newest_index, search_age);
+        assign search_valid = search_age < stored_count;
+    end
+    assign {search_i, search_q} = search_valid ? rx_delay_ram[search_index] : '0;
 
     always_ff @(posedge clk) begin
         if (rst) begin

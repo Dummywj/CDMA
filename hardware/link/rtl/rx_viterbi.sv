@@ -60,7 +60,10 @@ module rx_viterbi #(
     logic [7:0] trace_state, trace_idx, trace_left, best_state;
     logic [VIT_MW-1:0] min_metric;
 
-    logic [7:0] calc_idx;
+    logic [7:0] calc_idx, branch_state, compare_idx;
+    logic [VIT_BW-1:0] cost_even, cost_odd;
+    logic [VIT_MW-1:0] compare_metric;
+    logic compare_valid;
     logic do_acs, metric_done, work_write_pending;
     logic write_decision;
     logic [VIT_BW-1:0] branch_metric [0:3];
@@ -137,15 +140,15 @@ module rx_viterbi #(
 
     // Predecessors of s are {s[6:0], 0} and {s[6:0], 1}.
     // Both octal polynomials have tap 0 set, so the odd output is the complement.
-    assign trellis_reg = {calc_idx, 1'b0};
+    assign trellis_reg = {branch_state, 1'b0};
     assign outputs_even = {^(trellis_reg & 9'o753), ^(trellis_reg & 9'o561)};
     assign prev_even = step_idx == 0 ? {calc_idx[6:0] == 0, {VIT_MW{1'b0}}}
                                      : stored_even;
     assign prev_odd = step_idx == 0 ? '0 : stored_odd;
     assign sum_even = PATH_SUM_W'(prev_even[VIT_MW-1:0])
-                    + PATH_SUM_W'(branch_metric[outputs_even]);
+                    + PATH_SUM_W'(cost_even);
     assign sum_odd = PATH_SUM_W'(prev_odd[VIT_MW-1:0])
-                   + PATH_SUM_W'(branch_metric[~outputs_even]);
+                   + PATH_SUM_W'(cost_odd);
     assign metric_even = (|sum_even[PATH_SUM_W-1:VIT_MW]) ? '1 : sum_even[VIT_MW-1:0];
     assign metric_odd = (|sum_odd[PATH_SUM_W-1:VIT_MW]) ? '1 : sum_odd[VIT_MW-1:0];
     assign pick_odd = prev_odd[VIT_MW] && (!prev_even[VIT_MW] || metric_odd < metric_even);
@@ -160,6 +163,15 @@ module rx_viterbi #(
 
     assign write_decision = rst_n && phase == TRACE &&
         ((trace_left != 0 && last_step) || (trace_left == 0 && step_idx >= depth));
+
+    if (!USE_UNIFIED_SRAM) begin : gen_direct_acs
+        assign branch_state = calc_idx;
+        assign cost_even = branch_metric[outputs_even];
+        assign cost_odd = branch_metric[~outputs_even];
+        assign compare_idx = calc_idx;
+        assign compare_metric = acs_metric;
+        assign compare_valid = do_acs && acs_valid;
+    end
 
     if (USE_UNIFIED_SRAM) begin : gen_unified_sram
         // Single sram22_512x32m4w8 macro holding all Viterbi arrays:
@@ -178,6 +190,18 @@ module rx_viterbi #(
         logic [VIT_Q-1:0] load_even;
         logic [7:0] soft_byte;
 
+        // Prepare costs alongside the SRAM read. The final comparison lands
+        // in the capture slot before NORMALIZE consumes the minimum.
+        assign branch_state = issue_idx[7:0];
+        always_ff @(posedge clk) begin
+            if (capture_slot && metric_run && !issue_idx[8]) begin
+                cost_even <= branch_metric[outputs_even];
+                cost_odd <= branch_metric[~outputs_even];
+            end
+            compare_idx <= calc_idx;
+            compare_metric <= acs_metric;
+            compare_valid <= do_acs && acs_valid;
+        end
         assign metric_run = phase == ACS || phase == NORMALIZE;
         assign metric_compute = metric_run && !capture_slot && !surv_write_pending && issue_idx != 0;
         assign work_write_pending = write_pending || surv_write_pending;
@@ -501,9 +525,9 @@ module rx_viterbi #(
                 end
                 ACS: begin
                     // Visit states in ascending order, replacing the best on a tie.
-                    if (do_acs && acs_valid && acs_metric <= min_metric) begin
-                        min_metric <= acs_metric;
-                        best_state <= calc_idx;
+                    if (compare_valid && compare_metric <= min_metric) begin
+                        min_metric <= compare_metric;
+                        best_state <= compare_idx;
                     end
                     if (!USE_WORK_SRAM)
                         state_idx <= state_idx + 1'b1;

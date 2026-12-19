@@ -7,10 +7,13 @@ import concurrent.futures
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 import urllib.request
+
+from buffer import buffer_netlist
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -75,7 +78,7 @@ def run_corner(output, label, corner, stdlib):
     reports = output / label
     reports.mkdir()
     env = dict(os.environ, RX_STA_CORNER=corner, RX_STA_STDLIB=f'libs/{stdlib}', RX_STA_REPORTS=label)
-    run_logged(['sta', '-no_init', '-exit', str(HERE / 'analyze.tcl')], output, reports / 'sta.log', env)
+    run_logged(['sta', '-threads', '1', '-no_init', '-exit', str(HERE / 'analyze.tcl')], output, reports / 'sta.log', env)
     log = (reports / 'sta.log').read_text()
     if 'STA_COMPLETE' not in log or any(line.startswith('Error') for line in log.splitlines()):
         raise RuntimeError(f'STA incomplete: {reports / "sta.log"}')
@@ -87,39 +90,77 @@ def main():
     parser.add_argument('--output', type=Path, required=True, help='New results directory')
     parser.add_argument('--lib-dir', type=Path, help='Optional cache of pinned library files')
     parser.add_argument('--reference', type=Path, help='Optional existing directory with mapped.json and stat.json')
+    parser.add_argument('--mapping', choices=['area', 'timing'], default='area')
+    parser.add_argument('--rtl-dir', type=Path, default=RTL, help='RTL snapshot for baseline comparisons')
+    parser.add_argument('--fanout', type=int, default=3, help='Direct fanout limit for small gates')
+    parser.add_argument('--drive', type=int, choices=(1, 2, 4), default=1, help='Fanout tree buffer strength')
+    parser.add_argument('--allow-maj3', action='store_true', help='Allow ABC to map ripple chains to maj3')
+    parser.add_argument('--wire-ff', type=float, default=2.0, help='Additional fF per sink for wire corners')
+    parser.add_argument('--ss-only', action='store_true', help='Quick iteration without full audit')
     args = parser.parse_args()
+    if args.fanout < 2 or args.wire_ff < 0:
+        parser.error('Invalid fanout or wire capacitance')
+    timing = args.mapping == 'timing'
+    rtl = args.rtl_dir.resolve()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     (output / 'libs').mkdir()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         metadata = dict(zip(SOURCES, pool.map(lambda name: get_library(name, output, args.lib_dir), SOURCES)))
     manifest = {
         'git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'yosys': subprocess.check_output(['yosys', '-V'], text=True).strip(),
         'opensta': subprocess.check_output(['sta', '-version'], text=True).strip(),
         'width_table_sha256': hashlib.sha256(WIDTHS.read_bytes()).hexdigest(),
-        'rtl_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(RTL.glob('*.sv*'))},
+        'rtl_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(rtl.glob('*.sv*'))},
         'analysis_files_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(HERE.glob('*')) if p.is_file()},
         'libraries': metadata,
+        'drive': args.drive, 'allow_maj3': args.allow_maj3,
+        'mapping': args.mapping, 'fanout': args.fanout, 'wire_ff': args.wire_ff,
     }
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     subprocess.run([sys.executable, str(ROOT / 'hardware/link/scripts/gen_width_pkg.py'), str(WIDTHS),
                     '-o', str(output / 'link_width_pkg.svh')], check=True)
-    library = f'libs/{STD}{TT}.lib'
-    commands = [f'read_verilog -sv -DSYNTHESIS -DLINK_SRAM22 -I. -I"{RTL}" "{RTL / (name + ".sv")}"'
+    tt_lib = f'libs/{STD}{TT}.lib'
+    commands = [f'read_verilog -sv -DSYNTHESIS -DLINK_SRAM22 -I. -I"{rtl}" "{rtl / (name + ".sv")}"'
                 for name in RTL_FILES]
-    commands += [
-        'hierarchy -check -top rx_top', 'synth -top rx_top -flatten',
-        f'dfflibmap -liberty "{library}"', f'abc -fast -liberty "{library}"', 'opt_clean',
-        f'tee -o stat.json stat -json -liberty "{library}"', 'write_json mapped.json',
-        f'stat -liberty "{library}"', 'write_verilog -noattr -norename mapped.v',
-        f'read_liberty -lib "{library}"', 'check -assert', 'write_json checked.json',
-    ]
+    commands += ['hierarchy -check -top rx_top', 'synth -top rx_top -flatten']
+    # Use the baseline TT area column for all netlists.
+    reports = [f'tee -o stat.json stat -json -liberty "{tt_lib}"', 'write_json mapped.json',
+               f'stat -liberty "{tt_lib}"', 'write_verilog -noattr -norename mapped.v']
+    checks = ['check -assert', 'write_json checked.json']
+    if timing:
+        library = f'libs/{STD}{SS}.lib'
+        # Exclude power-domain cells and avoid serial majority-gate carry paths.
+        exclude = 'lpflow' if args.allow_maj3 else '(?:lpflow|maj3)'
+        abc_lib = re.sub(rf'^    cell \("{STD}{exclude}_.*?^    }}', '',
+                         (output / library).read_text(), flags=re.M | re.S)
+        (output / 'logic.lib').write_text(abc_lib)
+        (output / 'abc.constr').write_text(f'set_driving_cell {STD}buf_2\nset_load 5\n')
+        commands += [
+            f'dfflibmap -liberty "{library}"', 'abc -D 12715 -constr abc.constr -liberty logic.lib',
+            'opt_clean', f'read_liberty -lib "{library}"', 'write_json raw.json']
+        finish = ['read_json buffered.json', *reports, *checks]
+    else:
+        commands += [f'dfflibmap -liberty "{tt_lib}"', f'abc -fast -liberty "{tt_lib}"', 'opt_clean',
+                     *reports, f'read_liberty -lib "{tt_lib}"', *checks]
     (output / 'synth.ys').write_text('\n'.join(commands) + '\n')
     run_logged(['yosys', '-Q', '-T', '-s', 'synth.ys'], output, output / 'yosys.log')
+    if timing:
+        buffer_netlist(output, args.fanout, args.drive, args.wire_ff)
+        (output / 'finish.ys').write_text('\n'.join(finish) + '\n')
+        run_logged(['yosys', '-Q', '-T', '-s', 'finish.ys'], output, output / 'finish.log')
     print('Completed synthesis', flush=True)
     corners = [('tt', TT, STD + TT + '.lib'), ('ss', SS, STD + SS + '.lib'),
                ('ff', FF, STD + FF + '.lib'), ('tt_archive', TT, 'archive_' + STD + TT + '.lib')]
+    if timing:
+        os.environ['RX_STA_DRIVE_RST'] = '1'
+    if args.wire_ff:
+        os.environ['RX_STA_WIRE_FF'] = str(args.wire_ff)
+        corners.extend([(label + '_wire', corner, stdlib) for label, corner, stdlib in corners[:3]])
+    if args.ss_only:
+        run_corner(output, *corners[5 if args.wire_ff else 1])
+        return
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         futures = [pool.submit(run_corner, output, *corner) for corner in corners]
         for future in futures:

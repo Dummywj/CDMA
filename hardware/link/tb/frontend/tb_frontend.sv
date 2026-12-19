@@ -139,20 +139,21 @@ module tb_frontend;
             adc_i = `W_ADC_OUT'(raw_i);
             adc_q = `W_ADC_OUT'(raw_q);
             sample_strobe = 1;
-            stream_tick(sample_count != 0, 0, active_gain);
+            stream_tick(0, 0, active_gain);
             sample_strobe = 0;
 
             for (int subcycle = 1; subcycle < 16; subcycle++) begin
                 search_age = 7'((sample_count + subcycle) % 98);
                 finger_age = 7'((sample_count + 37*subcycle) % 128);
-                if (subcycle == 3 && last_in_block)
+                if (subcycle == 5 && last_in_block)
                     active_gain = decided_gain;
-                stream_tick(0, subcycle == 3 && last_in_block, active_gain);
+                stream_tick(sample_count != 0 && subcycle == 7, subcycle == 5 && last_in_block, active_gain);
             end
 
             sample_count++;
             fields = $fscanf(adc_file, "%d %d", raw_i, raw_q);
         end
+        repeat (7) stream_tick(0, 0, active_gain);
         stream_tick(1, 0, active_gain);
         stream_tick(0, 0, active_gain);
         if (mf_count != sample_count || aligned_count != sample_count-47 ||
@@ -184,12 +185,12 @@ module tb_frontend;
             tick();
             cfg_load = 0;
             warmup = 0;
-            while (!pn_ready && warmup < 382) begin
+            while (!pn_ready && warmup < 383) begin
                 tick();
                 warmup++;
             end
             if (!pn_ready)
-                $fatal(1, "PN configuration failed to complete within 382 clocks");
+                $fatal(1, "PN configuration failed to complete within 383 clocks");
         end
 
         phase = start_phase;
