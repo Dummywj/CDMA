@@ -37,6 +37,8 @@
 | [link-sram-rtl.md](design/link-sram-rtl.md) | SRAM22 宏接口时序筛选与接收机 RTL 集成验证 | Codex |
 | [link-sram-2macro.md](design/link-sram-2macro.md) | 基于 `bisect_extreme` 的 2 宏 SRAM22 深度合宏（5 宏 582k → 2 宏 322k，整机 678.8k µm²）与全套逐比特回归验证 | Gemini |
 | [link-rx-sta.md](design/link-rx-sta.md) | `final_rx` 双 SRAM22 接收机 78.6432 MHz 映射后 TT/SS/FF 整机 STA、覆盖与电气核查、关键路径和修复依据 | Codex |
+| [link-rx-timing.md](design/link-rx-timing.md) | 双 SRAM22 接收机 78.6432 MHz 时序修复、双负载三角 STA、逐比特回归与 OpenROAD 布局估计 | Codex |
+| [rx-area-limit-survey.md](design/rx-area-limit-survey.md) | 接收机面积下限与“全部 ≤ 8 bit”说法的文献调研和估算；开头的审核更正优先于正文 | Claude Sonnet，Claude 审核 |
 | [link-search-bisect.md](design/link-search-bisect.md) | 接收机位宽二分搜索、预算曲线及六张候选表的面积和损失 | Codex |
 | [link-search-bisect-extreme.md](design/link-search-bisect-extreme.md) | 基于阶段 12 二分表的 8 小时逐比特极限压缩（`bisect_extreme`，1.321M 模型 / 955k SRAM22，最终选定表） | Codex |
 | [link-search-enum.md](design/link-search-enum.md) | 接收机位宽枚举、面积下界、三个 AWGN 预算与候选表分解 | Codex |
@@ -70,6 +72,7 @@ Claude 派给 Codex worker 的任务说明，记录当时的需求、约束和�
 | [spec-link-rtl.md](specs/spec-link-rtl.md) | 接收机 RTL（逐比特对齐宽位定点模型）、逐节点位宽参数化、sky130 面积开销函数标定（H0–H2） |
 | [spec-link-noise.md](specs/spec-link-noise.md) | 接收机位宽表的量化噪声 / 损失函数：理论模型（Δ²/12 + 传播增益 + 饱和概率）与逐节点实测验证（N0–N3，含成对耦合测试） |
 | [spec-link-search.md](specs/spec-link-search.md) | 位宽搜索：枚举 / 二分 / 贪心三个隔离 worker（面积最小，AWGN ≤ 0.28 dB、QS < 0.4 dB），之后 BER、RTL 与综合验收 |
+| [spec-link-timing.md](specs/spec-link-timing.md) | 接收机 78.6432 MHz 时序修复：时序驱动映射、RTL 流水、三角 STA 与逐比特回归 |
 
 ## 随代码生成的报告（`reports/`）
 
