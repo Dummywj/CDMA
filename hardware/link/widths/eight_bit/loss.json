@@ -1,0 +1,176 @@
+{
+  "name": "eight_bit_loss",
+  "description": "Frozen receiver experiment. Apply the experiment settings in eight_config.m.",
+  "agc": {
+    "targetPower": 1.2,
+    "stepDb": 0.5,
+    "blockSamples": 1024,
+    "minGainDb": -24.0,
+    "maxGainDb": 24.0
+  },
+  "vit": {
+    "q": 5,
+    "scale": 1,
+    "shift": 9,
+    "branchWidth": 6,
+    "metricWidth": 7,
+    "depth": 192,
+    "normalization": "minimum"
+  },
+  "nodes": {
+    "adc.out": [
+      8,
+      6
+    ],
+    "agc.detector": [
+      6,
+      4
+    ],
+    "agc.sq": [
+      7,
+      1
+    ],
+    "agc.acc": [
+      8,
+      0
+    ],
+    "agc.threshLo": [
+      8,
+      0
+    ],
+    "agc.threshHi": [
+      8,
+      0
+    ],
+    "mf.input": [
+      8,
+      6
+    ],
+    "mf.coef": [
+      8,
+      7
+    ],
+    "mf.product": [
+      8,
+      5
+    ],
+    "mf.acc": [
+      8,
+      5
+    ],
+    "mf.out": [
+      8,
+      5
+    ],
+    "search.input": [
+      5,
+      0
+    ],
+    "search.despread": [
+      6,
+      0
+    ],
+    "search.cohAcc": [
+      8,
+      0
+    ],
+    "search.cohScaled": [
+      6,
+      5
+    ],
+    "search.sq": [
+      8,
+      3
+    ],
+    "search.instEnergy": [
+      8,
+      3
+    ],
+    "search.iirDiff": [
+      8,
+      3
+    ],
+    "search.iirStep": [
+      8,
+      3
+    ],
+    "search.avgEnergy": [
+      8,
+      3
+    ],
+    "search.floorSum": [
+      8,
+      3
+    ],
+    "finger.input": [
+      8,
+      4
+    ],
+    "finger.despread": [
+      8,
+      4
+    ],
+    "pilot.acc": [
+      8,
+      2
+    ],
+    "pilot.shift": [
+      8,
+      7
+    ],
+    "pilot.scaleCoef": [
+      8,
+      8
+    ],
+    "pilot.sym": [
+      3,
+      3
+    ],
+    "pilot.maAcc": [
+      8,
+      3
+    ],
+    "pilot.hHat": [
+      8,
+      9
+    ],
+    "rake.acc": [
+      8,
+      2
+    ],
+    "rake.shift": [
+      8,
+      7
+    ],
+    "rake.scaleCoef": [
+      2,
+      0
+    ],
+    "rake.sym": [
+      7,
+      7
+    ],
+    "rake.weighted": [
+      8,
+      11
+    ],
+    "rake.mrc": [
+      8,
+      11
+    ],
+    "rake.repAcc": [
+      8,
+      10
+    ],
+    "rake.soft": [
+      6,
+      10
+    ]
+  },
+  "experiment": {
+    "nc": 128,
+    "agcMode": 3,
+    "segments": 24,
+    "convergent": 1
+  }
+}
