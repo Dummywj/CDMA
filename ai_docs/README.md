@@ -42,6 +42,7 @@
 | [link-search-bisect.md](design/link-search-bisect.md) | 接收机位宽二分搜索、预算曲线及六张候选表的面积和损失 | Codex |
 | [link-search-bisect-extreme.md](design/link-search-bisect-extreme.md) | 基于阶段 12 二分表的 8 小时逐比特极限压缩（`bisect_extreme`，1.321M 模型 / 955k SRAM22，最终选定表） | Codex |
 | [link-8bit.md](design/link-8bit.md) | 接收机有符号 8 bit 实验，含单节点配对 BER、结构补救、候选验收、SRAM22 综合、RTL 冒烟及中间位宽清单 | Codex |
+| [link-low-rate.md](design/link-low-rate.md) | 4800 / 2400 bit/s 定点损失、配对替换、低速率修复、独立验收与 RTL 实现说明 | Codex |
 | [link-search-enum.md](design/link-search-enum.md) | 接收机位宽枚举、面积下界、三个 AWGN 预算与候选表分解 | Codex |
 | [link-search-greedy.md](design/link-search-greedy.md) | 接收机边际贪心位宽搜索、单步与双步改进、六张候选表和三档 AWGN 预算结果 | Codex |
 | [link-search-heuristic.md](design/link-search-heuristic.md) | 工程启发式位宽推导 R1/R2（`nosat` / `best` / `aggressive`）与配对 BER / RTL 验证 | Codex |
@@ -74,6 +75,8 @@ Claude 派给 Codex worker 的任务说明，记录当时的需求、约束和�
 | [spec-link-noise.md](specs/spec-link-noise.md) | 接收机位宽表的量化噪声 / 损失函数：理论模型（Δ²/12 + 传播增益 + 饱和概率）与逐节点实测验证（N0–N3，含成对耦合测试） |
 | [spec-link-search.md](specs/spec-link-search.md) | 位宽搜索：枚举 / 二分 / 贪心三个隔离 worker（面积最小，AWGN ≤ 0.28 dB、QS < 0.4 dB），之后 BER、RTL 与综合验收 |
 | [spec-link-timing.md](specs/spec-link-timing.md) | 接收机 78.6432 MHz 时序修复：时序驱动映射、RTL 流水、三角 STA 与逐比特回归 |
+| [spec-link-8bit.md](specs/spec-link-8bit.md) | 全部节点压到 8 bit 的可行性实验：单节点、联合、结构补救、正式验收与综合；含深度 40 的后续验收 |
+| [spec-link-lowrate.md](specs/spec-link-lowrate.md) | 4800 / 2400 bit/s 的定点损失：实测、原因定位、按速率缩放的修复与验收 |
 
 ## 随代码生成的报告（`reports/`）
 
