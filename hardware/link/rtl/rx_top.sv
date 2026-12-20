@@ -177,7 +177,11 @@ module rx_top #(
         .finger_valid(), .finger_i(finger_i), .finger_q(finger_q)
     );
 
-    rx_searcher #(.PIPE_SEARCH(1), .SEARCH_PERIOD_FRAMES(SEARCH_PERIOD_FRAMES)) u_search (
+    rx_searcher #(.PIPE_SEARCH(1), .SEARCH_PERIOD_FRAMES(SEARCH_PERIOD_FRAMES)
+`ifdef SEARCH_COH_LOG2
+                  , .FRAME_CHIPS(FRAME_CHIPS)
+`endif
+    ) u_search (
         .clk(clk), .rst(rst), .search_enable(search_enable),
         .cfg_search_win_start(cfg_search_win_start), .cfg_search_win_len(cfg_search_win_len),
         .cfg_max_delay(SEARCH_LOOKAHEAD), .srch_chip_valid(chip_strobe), .srch_chip_idx(chip_index),

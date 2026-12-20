@@ -4,8 +4,14 @@
 module rx_searcher #(
     parameter bit PIPE_SEARCH = 0,
     parameter int SEARCH_PERIOD_FRAMES = 1,
+`ifdef SEARCH_COH_LOG2
+    parameter int FRAME_CHIPS = 24576,
+    parameter int COH_LOG2 = `SEARCH_COH_LOG2,
+    parameter int SEGMENTS = `SEARCH_SEGMENTS,
+`else
     parameter int COH_LOG2 = 10,
     parameter int SEGMENTS = 24,
+`endif
     parameter int MIN_SEPARATION = 8,
     parameter int W_MF_OUT = `W_MF_OUT, parameter int F_MF_OUT = `F_MF_OUT,
     parameter int W_SRCH_IN = `W_SRCH_IN, parameter int F_SRCH_IN = `F_SRCH_IN,
@@ -535,7 +541,13 @@ module rx_searcher #(
                     end
                     manager_state <= (manager_state == ASSIGN_0) ? ASSIGN_1 : PUBLISH;
                 end
+`ifdef SEARCH_COH_LOG2
+                // A short sweep must still update the fingers at the frame boundary.
+                PUBLISH: if (SWEEP_CHIPS == FRAME_CHIPS ||
+                             (srch_chip_valid && srch_chip_idx == 15'(FRAME_CHIPS-1))) begin
+`else
                 PUBLISH: begin
+`endif
                     decision_valid <= 1'b1;
                     committed_start <= final_start;
                     committed_length <= final_length;

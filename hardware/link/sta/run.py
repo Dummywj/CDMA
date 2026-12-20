@@ -87,6 +87,7 @@ def run_corner(output, label, corner, stdlib):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--widths', type=Path, default=WIDTHS, help='Receiver width table')
     parser.add_argument('--output', type=Path, required=True, help='New results directory')
     parser.add_argument('--lib-dir', type=Path, help='Optional cache of pinned library files')
     parser.add_argument('--reference', type=Path, help='Optional existing directory with mapped.json and stat.json')
@@ -111,7 +112,7 @@ def main():
         'git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'yosys': subprocess.check_output(['yosys', '-V'], text=True).strip(),
         'opensta': subprocess.check_output(['sta', '-version'], text=True).strip(),
-        'width_table_sha256': hashlib.sha256(WIDTHS.read_bytes()).hexdigest(),
+        'width_table_sha256': hashlib.sha256(args.widths.read_bytes()).hexdigest(),
         'rtl_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(rtl.glob('*.sv*'))},
         'analysis_files_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(HERE.glob('*')) if p.is_file()},
         'libraries': metadata,
@@ -119,7 +120,7 @@ def main():
         'mapping': args.mapping, 'fanout': args.fanout, 'wire_ff': args.wire_ff,
     }
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    subprocess.run([sys.executable, str(ROOT / 'hardware/link/scripts/gen_width_pkg.py'), str(WIDTHS),
+    subprocess.run([sys.executable, str(ROOT / 'hardware/link/scripts/gen_width_pkg.py'), str(args.widths),
                     '-o', str(output / 'link_width_pkg.svh')], check=True)
     tt_lib = f'libs/{STD}{TT}.lib'
     commands = [f'read_verilog -sv -DSYNTHESIS -DLINK_SRAM22 -I. -I"{rtl}" "{rtl / (name + ".sv")}"'

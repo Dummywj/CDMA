@@ -42,6 +42,7 @@
 | [link-search-bisect.md](design/link-search-bisect.md) | 接收机位宽二分搜索、预算曲线及六张候选表的面积和损失 | Codex |
 | [link-search-bisect-extreme.md](design/link-search-bisect-extreme.md) | 基于阶段 12 二分表的 8 小时逐比特极限压缩（`bisect_extreme`，1.321M 模型 / 955k SRAM22，最终选定表） | Codex |
 | [link-8bit.md](design/link-8bit.md) | 接收机有符号 8 bit 实验，含单节点配对 BER、结构补救、候选验收、SRAM22 综合、RTL 冒烟及中间位宽清单 | Codex |
+| [link-rx8-rtl.md](design/link-rx8-rtl.md) | 可配置的 8 位接收机与低速率修复，模型对照、双构建逐比特回归、三角时序、等价、面积和试验布局 | Codex |
 | [link-low-rate.md](design/link-low-rate.md) | 4800 / 2400 bit/s 定点损失、配对替换、低速率修复、独立验收与 RTL 实现说明 | Codex |
 | [link-search-enum.md](design/link-search-enum.md) | 接收机位宽枚举、面积下界、三个 AWGN 预算与候选表分解 | Codex |
 | [link-search-greedy.md](design/link-search-greedy.md) | 接收机边际贪心位宽搜索、单步与双步改进、六张候选表和三档 AWGN 预算结果 | Codex |

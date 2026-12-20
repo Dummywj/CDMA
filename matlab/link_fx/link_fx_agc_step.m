@@ -31,8 +31,10 @@ if useFxAgc
     fAcc = fixed_fmt(cfg, 'agc.acc',      cfg.fx.energy);
     fThL = fixed_fmt(cfg, 'agc.threshLo', cfg.fx.energy);
     fThH = fixed_fmt(cfg, 'agc.threshHi', cfg.fx.energy);
-    tLoFx = fx_node(block * cfg.agcTargetPower * 10^(-cfg.agcStepDb / 20), fThL, 'agc.threshLo');
-    tHiFx = fx_node(block * cfg.agcTargetPower * 10^(+cfg.agcStepDb / 20), fThH, 'agc.threshHi');
+    segLen = cfg.receiver.agcSegmentSamples;
+    terms = block / max(1, segLen);
+    tLoFx = fx_node(terms * cfg.agcTargetPower * 10^(-cfg.agcStepDb / 20), fThL, 'agc.threshLo');
+    tHiFx = fx_node(terms * cfg.agcTargetPower * 10^(+cfg.agcStepDb / 20), fThH, 'agc.threshHi');
     assert(fAcc.F == fThL.F && fAcc.F == fThH.F, 'agc.acc and thresholds must share binary point F.');
 elseif useHwAgc
     tLo = block * cfg.agcTargetPower * 10^(-cfg.agcStepDb / 20);
@@ -79,12 +81,18 @@ for b = 1:numBlocks
         if useFxAgc
             detFx = fx_node(seg, fDet, 'agc.detector');
             sqFx = fx_abs2(detFx, fSq, 'agc.sq');
-            eBlkFx = fx_acc(sqFx, fAcc, 'agc.acc', 1, 'fast');
+            if segLen
+                partial = fx_acc(reshape(sqFx, segLen, []), fx_fmt(fAcc.W, fSq.F), 'agc.partial', 1, 'fast');
+                inc = fx_shift(partial, -log2(segLen), fAcc, 'agc.segment');
+                eBlkFx = fx_acc(inc, fAcc, 'agc.acc', 2, 'fast');
+            else
+                eBlkFx = fx_acc(sqFx, fAcc, 'agc.acc', 1, 'fast');
+            end
             if recRanges
                 blkEnergyTrace(b) = double(eBlkFx);
                 blkSqMax = max(blkSqMax, max(abs(double(sqFx))));
             end
-            if eBlkFx.q > 0
+            if eBlkFx.q > 0 || (segLen && any(sqFx.q > 0))
                 if eBlkFx.q <= tLoFx.q
                     gainIdx = min(gainIdx + 1, maxIdx);
                 elseif eBlkFx.q >= tHiFx.q

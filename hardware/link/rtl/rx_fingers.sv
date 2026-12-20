@@ -98,10 +98,18 @@ module rx_fingers (
 
     end
 
+`ifdef FINGER_ROUND_EVEN
+    rx_chip_add_even #(`W_PIL_ACC, `F_PIL_ACC)
+`else
     fx_add_s #(`W_PIL_ACC, `F_PIL_ACC, `W_FNG_DES+1, `F_FNG_DES, `W_PIL_ACC, `F_PIL_ACC)
+`endif
         u_pil_acc_i (.a(pil_in_i), .b(pilot_chip_i), .y(pil_sum_i)),
         u_pil_acc_q (.a(pil_in_q), .b(pilot_chip_q), .y(pil_sum_q));
+`ifdef FINGER_ROUND_EVEN
+    rx_chip_add_even #(`W_RK_ACC, `F_RK_ACC)
+`else
     fx_add_s #(`W_RK_ACC, `F_RK_ACC, `W_FNG_DES+1, `F_FNG_DES, `W_RK_ACC, `F_RK_ACC)
+`endif
         u_rk_acc_i (.a(rk_in_i), .b(traffic_chip_i), .y(rk_sum_i)),
         u_rk_acc_q (.a(rk_in_q), .b(traffic_chip_q), .y(rk_sum_q));
 
@@ -199,3 +207,27 @@ module rx_fingers (
         end
     end
 endmodule
+
+`ifdef FINGER_ROUND_EVEN
+// Keep the full aligned sum. Only even ties differ from half-up rounding.
+module rx_chip_add_even #(parameter int W = 8, F = 2) (
+    input  logic signed [W-1:0] a,
+    input  logic signed [`W_FNG_DES:0] b,
+    output logic signed [W-1:0] y
+);
+    localparam int SF = F > `F_FNG_DES ? F : `F_FNG_DES;
+    localparam int AW = W + SF - F;
+    localparam int BW = `W_FNG_DES + 1 + SF - `F_FNG_DES;
+    localparam int SW = (AW > BW ? AW : BW) + 1;
+    localparam int SH = SF - F;
+    logic signed [SW-1:0] sum, corrected;
+    fx_add_s #(W, F, `W_FNG_DES+1, `F_FNG_DES, SW, SF) exact_sum (.a(a), .b(b), .y(sum));
+    if (SH > 0) begin : gen_tie
+        localparam logic [SW-1:0] HALF = SW'(1) << (SH-1);
+        assign corrected = sum[SH:0] == HALF[SH:0] ? sum & ~HALF : sum;
+    end else begin : gen_exact
+        assign corrected = sum;
+    end
+    fx_quant_s #(SW, SF, W, F) quant (.in_val(corrected), .out_val(y));
+endmodule
+`endif

@@ -30,7 +30,16 @@ module rx_viterbi #(
 );
     localparam int MAX_TOTAL = 192;
     localparam int SURV_ROWS = VIT_TB_DEPTH < MAX_TOTAL ? VIT_TB_DEPTH : MAX_TOTAL;
+`ifdef VIT_LR_DEPTH
+    localparam int PHYSICAL_ROWS = SURV_ROWS > `VIT_LR_DEPTH ? SURV_ROWS : `VIT_LR_DEPTH;
+    localparam int ROW_W = PHYSICAL_ROWS > 1 ? $clog2(PHYSICAL_ROWS) : 1;
+    logic low_rate;
+    wire cfg_low_rate = cfg_terminated &&
+        ((cfg_n_total == 96 && cfg_n_payload == 88) || (cfg_n_total == 48 && cfg_n_payload == 40));
+`else
+    localparam int PHYSICAL_ROWS = SURV_ROWS;
     localparam int ROW_W = SURV_ROWS > 1 ? $clog2(SURV_ROWS) : 1;
+`endif
     localparam int SOFT_FRAC = F_RK_SOFT - VIT_SHIFT;
     localparam int PATH_SUM_W = (VIT_BW > VIT_MW ? VIT_BW : VIT_MW) + 1;
     localparam logic [7:0] MAX_DEPTH = 8'(SURV_ROWS);
@@ -176,7 +185,11 @@ module rx_viterbi #(
     if (USE_UNIFIED_SRAM) begin : gen_unified_sram
         // Single sram22_512x32m4w8 macro holding all Viterbi arrays:
         //   0..319:   survivor bits, 8 words per row (up to 40 rows)
-        //   320..367: packed 4-bit soft pairs (1 byte/step) and decoded bits
+`ifdef VIT_LR_DEPTH
+        // Rows 40..44 now occupy 320..359. Move low-rate bytes to 360..383.
+        wire [5:0] soft_mask = low_rate ? 6'b111000 : 6'b000000;
+`endif
+        //   320..367 (full rate): packed 4-bit soft pairs (1 byte/step) and decoded bits
         //   384..511: normalized even/odd metrics (bytes 0..1) and raw metrics (bytes 2..3)
         logic [8:0] issue_idx;
         logic capture_slot, metric_run, metric_compute;
@@ -222,7 +235,11 @@ module rx_viterbi #(
             case (phase)
                 SOFT_READ: begin
                     read_enable = !work_write_pending;
+`ifdef VIT_LR_DEPTH
+                    read_addr = {3'b101, step_idx[7:2] ^ soft_mask};
+`else
                     read_addr = {3'b101, step_idx[7:2]};
+`endif
                 end
                 ACS, NORMALIZE: begin
                     read_enable = !capture_slot && !surv_write_pending && !issue_idx[8];
@@ -234,7 +251,11 @@ module rx_viterbi #(
                 end
                 OUTPUT_READ: begin
                     read_enable = !work_write_pending;
+`ifdef VIT_LR_DEPTH
+                    read_addr = {3'b101, out_idx[7:2] ^ soft_mask};
+`else
                     read_addr = {3'b101, out_idx[7:2]};
+`endif
                 end
                 default: begin end
             endcase
@@ -288,7 +309,11 @@ module rx_viterbi #(
                         load_even <= soft_code;
                     else begin
                         write_pending <= 1'b1;
+`ifdef VIT_LR_DEPTH
+                        write_addr <= {3'b101, load_idx[8:3] ^ soft_mask};
+`else
                         write_addr <= {3'b101, load_idx[8:3]};
+`endif
                         write_mask <= 4'b0001 << load_idx[2:1];
                         write_data <= {4{{4'(soft_code), 4'(load_even)}}};
                     end
@@ -304,7 +329,11 @@ module rx_viterbi #(
                     end
                 end else if (write_decision) begin
                     write_pending <= 1'b1;
+`ifdef VIT_LR_DEPTH
+                    write_addr <= {3'b101, trace_idx[7:2] ^ soft_mask};
+`else
                     write_addr <= {3'b101, trace_idx[7:2]};
+`endif
                     write_mask <= 4'b0001 << trace_idx[1:0];
                     write_data <= {4{{7'b0, trace_state[7]}}};
                 end
@@ -475,8 +504,8 @@ module rx_viterbi #(
             .write_data(write_word), .read_data(read_word)
         );
     end else begin : gen_survivor_array
-        localparam int SURV_ADDR_W = $clog2(SURV_ROWS * 256);
-        logic surv_ram [0:SURV_ROWS*256-1];
+        localparam int SURV_ADDR_W = $clog2(PHYSICAL_ROWS * 256);
+        logic surv_ram [0:PHYSICAL_ROWS*256-1];
         assign surv_pick = surv_ram[SURV_ADDR_W'({trace_row, trace_state})];
         always_ff @(posedge clk) begin
             if (do_acs)
@@ -500,7 +529,13 @@ module rx_viterbi #(
                 IDLE: if (frame_start) begin
                     n_total <= cfg_n_total;
                     n_payload <= cfg_n_payload;
+`ifdef VIT_LR_DEPTH
+                    low_rate <= cfg_low_rate;
+                    depth <= cfg_low_rate ? 8'(`VIT_LR_DEPTH) :
+                             (cfg_n_total < MAX_DEPTH ? cfg_n_total : MAX_DEPTH);
+`else
                     depth <= cfg_n_total < MAX_DEPTH ? cfg_n_total : MAX_DEPTH;
+`endif
                     terminated <= cfg_terminated;
                     step_idx <= '0;
                     load_idx <= '0;

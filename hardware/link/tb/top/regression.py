@@ -21,6 +21,8 @@ WIDE_CASES = (
     "awgn_9600_0.5_20", SHORT, "awgn_9600_3.5_2", "awgn_4800_2_2", "awgn_2400_2_2",
     "qs_7_1", "qs_7_4", "qs_7_8", "qs_7.5_1", "qs_7.5_4", "qs_7.5_8", "step", "hooks",
 )
+LOW_CASES = tuple(f"low_{rate}_{channel}" for rate in (4800, 2400)
+                  for channel in ("awgn", "qs7", "qs75", "strong"))
 NARROW_CASES = ("awgn_9600_2_2", "qs_7.5_4")
 SOURCES = [
     RTL / (name + ".sv") for name in (
@@ -115,11 +117,16 @@ def main():
     parser.add_argument("--table", type=Path, action="append", help="Run selected random-width cases")
     parser.add_argument("--wide-only", action="store_true", help="Run the wide matrix and cross-checks")
     parser.add_argument("--full-table", type=Path, help="Run the full receiver matrix with this width table")
+    low = parser.add_mutually_exclusive_group()
+    low.add_argument("--low-rate", action="store_true", help="Append low-rate stress cases")
+    low.add_argument("--low-only", action="store_true", help="Run only low-rate stress cases")
     parser.add_argument("--sram22", action="store_true", help="Enable SRAM22 on width tables that fit")
     parser.add_argument("--reuse-vectors", action="store_true", help="Reuse MATLAB vectors from this output directory")
     parser.add_argument("--reuse-build", action="store_true", help="Reuse simulators from this output directory")
     parser.add_argument("--vectors-only", action="store_true", help="Generate MATLAB vectors for replay on another host")
     args = parser.parse_args()
+    if (args.low_only or args.low_rate) and not args.full_table:
+        parser.error("choose a --full-table for low-rate tests")
     if args.full_table and (args.table or args.quick or args.wide_only):
         parser.error("--full-table already selects a single table and the full case matrix")
     matlab_limit = 18 if args.vectors_only and HOST == "cherry-server" else 8
@@ -130,7 +137,8 @@ def main():
     random_dir = LINK / "widths/random"
     manifest = json.loads((random_dir / "manifest.json").read_text())
     main_table = args.full_table.resolve() if args.full_table else WIDE
-    tables = [(main_table, (SHORT,) if args.quick else WIDE_CASES)]
+    cases = LOW_CASES if args.low_only else WIDE_CASES + (LOW_CASES if args.low_rate else ())
+    tables = [(main_table, (SHORT,) if args.quick else cases)]
     if args.table:
         tables = [(path.resolve(), NARROW_CASES) for path in args.table]
     elif not args.quick and not args.wide_only and not args.full_table:
@@ -144,7 +152,7 @@ def main():
                 print(f"{table.stem} {label} {'VECTOR' if result.result() else 'VECTOR_FAIL'}", flush=True)
         return int(not all(result.result() for result in results))
 
-    full_wide = not args.quick and not args.table
+    full_wide = not args.quick and not args.table and not args.low_only
     with ThreadPoolExecutor(args.jobs) as vectors, ThreadPoolExecutor(args.build_jobs) as builders:
         vector_results = {}
         build_results = {}

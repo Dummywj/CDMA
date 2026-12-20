@@ -1,0 +1,178 @@
+{
+  "name": "final_rx8",
+  "description": "eight_bit/area40 with post-combining scaling and low-rate traceback",
+  "agc": {
+    "targetPower": 1.25,
+    "stepDb": 0.5,
+    "blockSamples": 1024,
+    "minGainDb": -24.0,
+    "maxGainDb": 24.0
+  },
+  "vit": {
+    "q": 4,
+    "scale": 1,
+    "shift": 8,
+    "branchWidth": 5,
+    "metricWidth": 6,
+    "depth": 40,
+    "normalization": "minimum"
+  },
+  "nodes": {
+    "adc.out": [
+      6,
+      4
+    ],
+    "agc.detector": [
+      6,
+      4
+    ],
+    "agc.sq": [
+      6,
+      2
+    ],
+    "agc.acc": [
+      8,
+      0
+    ],
+    "agc.threshLo": [
+      8,
+      0
+    ],
+    "agc.threshHi": [
+      8,
+      0
+    ],
+    "mf.input": [
+      6,
+      4
+    ],
+    "mf.coef": [
+      8,
+      7
+    ],
+    "mf.product": [
+      7,
+      5
+    ],
+    "mf.acc": [
+      8,
+      5
+    ],
+    "mf.out": [
+      7,
+      4
+    ],
+    "search.input": [
+      4,
+      0
+    ],
+    "search.despread": [
+      5,
+      0
+    ],
+    "search.cohAcc": [
+      8,
+      0
+    ],
+    "search.cohScaled": [
+      6,
+      5
+    ],
+    "search.sq": [
+      6,
+      3
+    ],
+    "search.instEnergy": [
+      8,
+      3
+    ],
+    "search.iirDiff": [
+      8,
+      3
+    ],
+    "search.iirStep": [
+      8,
+      3
+    ],
+    "search.avgEnergy": [
+      8,
+      3
+    ],
+    "search.floorSum": [
+      8,
+      3
+    ],
+    "finger.input": [
+      7,
+      4
+    ],
+    "finger.despread": [
+      8,
+      4
+    ],
+    "pilot.acc": [
+      8,
+      2
+    ],
+    "pilot.shift": [
+      7,
+      7
+    ],
+    "pilot.scaleCoef": [
+      6,
+      6
+    ],
+    "pilot.sym": [
+      2,
+      3
+    ],
+    "pilot.maAcc": [
+      8,
+      3
+    ],
+    "pilot.hHat": [
+      8,
+      9
+    ],
+    "rake.acc": [
+      8,
+      2
+    ],
+    "rake.shift": [
+      7,
+      7
+    ],
+    "rake.scaleCoef": [
+      2,
+      0
+    ],
+    "rake.sym": [
+      6,
+      6
+    ],
+    "rake.weighted": [
+      8,
+      10
+    ],
+    "rake.mrc": [
+      8,
+      10
+    ],
+    "rake.repAcc": [
+      8,
+      10
+    ],
+    "rake.soft": [
+      5,
+      9
+    ]
+  },
+  "receiver": {
+    "agcSegmentSamples": 16,
+    "searchCoherentChips": 128,
+    "searchSegments": 24,
+    "fingerRoundEven": true,
+    "lowRateFiveEighths": true,
+    "lowRateDepth": 45
+  }
+}

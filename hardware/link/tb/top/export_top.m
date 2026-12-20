@@ -72,7 +72,20 @@ opts = struct('allFixed', true, 'widthTable', widthPath, 'runGenie', false, ...
 tokens = split(string(label), "_");
 stratum = 0;
 gammaDb = 0;
-if tokens(1) == "qs"
+if tokens(1) == "low"
+    opts.trafficRate = str2double(tokens(2));
+    opts.measureFrames = 4;
+    opts.EbNoDb = 2.512;
+    if tokens(3) ~= "awgn"
+        opts.channelMode = 'quasi_static';
+        opts.pathDelays = [2; 7 + .5*(tokens(3) ~= "qs7")];
+        opts.pathPowers = [1; .36];
+        opts.staticH = [.21+.04i; -.11+.14i];
+        opts.EbNoDb = 15.167 + .017*(tokens(3) ~= "qs7");
+        if tokens(3) == "strong", opts.staticH = [2+.1i; 1-.4i]; end
+        gammaDb = opts.EbNoDb + 10*log10(sum(abs(opts.staticH).^2));
+    end
+elseif tokens(1) == "qs"
     delay = str2double(tokens(2));
     stratum = str2double(tokens(3));
     opts.channelMode = 'quasi_static';
@@ -128,7 +141,8 @@ tailSymbols = (cfg.pilotFilterLen - 1)/2;
 nChips = 64 * (nSymbols + tailSymbols);
 nSamples = cfg.matchFilterGroupDelay + (nChips-1)*cfg.samplesPerChip + 79 + 1;
 nGain = floor(nSamples / cfg.agcBlockSamples);
-nSweeps = frames;
+% The pilot filter tail may include another complete short sweep, but no publication.
+nSweeps = frames + (cfg.searcherNc * cfg.searcherM <= 64 * tailSymbols);
 assert(nSweeps == nnz(~cellfun(@isempty, top.search(1:nSweeps))));
 assert(numel(top.adc) * cfg.samplesPerFrame >= nSamples);
 assert(all(isfinite(top.gain)));
@@ -175,7 +189,7 @@ for frame = 1:nSweeps
         s.fingerChanged.' * [1; 2], s.peaks.', codes(s.floorSum, cfg.fx.nodes.search_floorSum), floorCount];
 end
 write_matrix('energy', vertcat(energy{:}));
-write_matrix('decisions', decisions);
+write_matrix('decisions', decisions(1:frames,:));
 write_matrix('frame_active', top.frameActive(:));
 write_matrix('hhat', iq_codes(vertcat(top.hhat{:}), cfg.fx.nodes.pilot_hHat));
 write_matrix('mrc', codes(vertcat(top.soft{:}), cfg.fx.nodes.rake_soft));

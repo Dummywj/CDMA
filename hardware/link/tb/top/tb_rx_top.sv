@@ -44,7 +44,7 @@ module tb_rx_top;
     integer search_chips = 0, max_decision_latency = 0;
     integer symbol_start = 0, decoder_start = 0, last_soft = 0;
     integer max_pilot_cycles = 0, max_decoder_cycles = 0, max_decode_after_load = 0;
-    integer sample_index, next_gain, expected_energy;
+    integer sample_index, next_gain, expected_energy, sweeps;
     bit negative;
     logic [63:0] walsh_0, walsh_1;
     longint signed drive_i, drive_q, unused_i, unused_q;
@@ -81,9 +81,14 @@ module tb_rx_top;
             $fatal(1, "Malformed config");
         $fclose(config_file);
         cfg_traffic_walsh = {walsh_1, walsh_0};
-        expected_energy = frames * int'(cfg_search_win_len);
+        sweeps = frames;
+`ifdef SEARCH_COH_LOG2
+        if ((1 << `SEARCH_COH_LOG2) * `SEARCH_SEGMENTS <= finger_chips - 64 * symbols)
+            sweeps = sweeps + 1;
+`endif
+        expected_energy = sweeps * int'(cfg_search_win_len);
         if (reconfig_frame > 0)
-            expected_energy = (reconfig_frame - 1)*int'(cfg_search_win_len) + (frames-reconfig_frame+1)*64;
+            expected_energy = (reconfig_frame - 1)*int'(cfg_search_win_len) + (sweeps-reconfig_frame+1)*64;
 
         repeat (3) @(negedge clk);
         rst = 0;

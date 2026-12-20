@@ -91,6 +91,46 @@ def compute_is95_taps() -> list[float]:
     return [x / norm_h for x in h]
 
 
+def receiver_options(cfg: dict, block: int) -> tuple[int, list[str]]:
+    defaults = dict(agcSegmentSamples=0, searchCoherentChips=1024, searchSegments=24,
+                    fingerRoundEven=False, lowRateFiveEighths=False, lowRateDepth=0)
+    options = cfg.get("receiver", {})
+    if not isinstance(options, dict):
+        raise ValueError("receiver must be an object")
+    for key, value in options.items():
+        if key not in defaults or type(value) is not type(defaults[key]):
+            raise ValueError(f"Invalid receiver option {key}={value!r}")
+    opts = defaults | options
+    defines = []
+    segment = opts["agcSegmentSamples"]
+    if segment:
+        if (segment < 2 or segment & (segment-1) or block <= 0 or block % segment or
+                block & (block-1) or 98304 % block):
+            raise ValueError("AGC segment must divide the block and both must be powers of two")
+        defines.append(f"`define AGC_SEG_LOG2 {segment.bit_length()-1}")
+    nc, count = opts["searchCoherentChips"], opts["searchSegments"]
+    if nc < 64 or nc & (nc-1) or count < 1 or nc * count > 24576:
+        raise ValueError("Invalid coherent length or sweep duration")
+    if (nc, count) != (1024, 24):
+        defines.extend([f"`define SEARCH_COH_LOG2 {nc.bit_length()-1}",
+                        f"`define SEARCH_SEGMENTS {count}"])
+    if opts["fingerRoundEven"]:
+        defines.append("`define FINGER_ROUND_EVEN")
+    if opts["lowRateFiveEighths"]:
+        nodes = cfg["nodes"]
+        if nodes["rake.repAcc"] not in ([8, 9], [8, 10]) or nodes["rake.soft"] != [5, 9]:
+            raise ValueError("5/8 scaling requires repAcc [8,9/10] and soft [5,9]")
+        defines.append("`define LOW_RATE_FIVE_EIGHTHS")
+    depth = opts["lowRateDepth"]
+    if depth:
+        vit = cfg["vit"]
+        if not (1 <= depth <= 45 and type(vit.get("depth")) is int and 1 <= vit["depth"] <= 40 and
+                vit["q"] == 4 and vit["metricWidth"] <= 7):
+            raise ValueError("Low-rate traceback requires the unified SRAM layout (40/45 rows)")
+        defines.append(f"`define VIT_LR_DEPTH {depth}")
+    return block // (segment or 1), defines
+
+
 def generate_svh(cfg: dict) -> str:
     nodes = cfg["nodes"]
     agc = cfg.get("agc", {})
@@ -110,8 +150,9 @@ def generate_svh(cfg: dict) -> str:
     w_thh, f_thh = nodes["agc.threshHi"]
     assert f_thl == f_acc and f_thh == f_acc, "agc.threshLo/Hi must share F with agc.acc"
 
-    t_lo_real = block_samples * target_power * (10.0 ** (-step_db / 20.0))
-    t_hi_real = block_samples * target_power * (10.0 ** (+step_db / 20.0))
+    terms, defines = receiver_options(cfg, block_samples)
+    t_lo_real = terms * target_power * (10.0 ** (-step_db / 20.0))
+    t_hi_real = terms * target_power * (10.0 ** (+step_db / 20.0))
     t_lo_q = fx_quant_signed_int(t_lo_real, w_thl, f_thl)
     t_hi_q = fx_quant_signed_int(t_hi_real, w_thh, f_thh)
 
@@ -136,6 +177,7 @@ def generate_svh(cfg: dict) -> str:
         "",
         "// Per-node word length (W) and fractional length (F)",
     ]
+    lines.extend(defines)
     for node_name, macro in NODE_MACRO_MAP.items():
         w, f = nodes[node_name]
         lines.append(f"`define W_{macro:<10s} {int(w)}")

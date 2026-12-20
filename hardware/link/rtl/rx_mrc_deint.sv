@@ -102,9 +102,19 @@ module rx_mrc_deint (
         (.in_val(acc_sum), .out_val(rep_next));
     fx_quant_s #(`W_RK_MRC, `F_RK_MRC, `W_RK_SOFT, `F_RK_SOFT) u_mrc_soft
         (.in_val(mrc_acc), .out_val(symbol_soft));
+`ifdef LOW_RATE_FIVE_EIGHTHS
+    // The first shift removes only alignment zeros. Round once, after mixing.
+    logic signed [7:0] sum_q9, held_q9, mix_q10;
+    logic held_valid, bypass;
+    assign sum_q9 = $signed(rep_next) >>> (`F_RK_REP - `F_RK_SOFT);
+    assign mix_q10 = held_q9 + (held_q9 >>> 2);
+    fx_quant_s #(8, `F_RK_SOFT+1, `W_RK_SOFT, `F_RK_SOFT) u_rep_soft
+        (.in_val(mix_q10), .out_val(combined_soft));
+`else
     fx_quant_s #(`W_RK_REP, `F_RK_REP, `W_RK_SOFT, `F_RK_SOFT) u_rep_soft
         (.in_val(rep_next), .out_val(combined_soft));
 
+`endif
     // MATLAB bro(384,6,6), converted to zero-based addresses.
     assign write_addr = {perm_row, perm_col[0], perm_col[1], perm_col[2],
                          perm_col[3], perm_col[4], perm_col[5]};
@@ -119,6 +129,27 @@ module rx_mrc_deint (
     assign frame_start = state == DRAIN_START;
     // Hold a completed group until the decoder accepts it.
     logic advance;
+`ifdef LOW_RATE_FIVE_EIGHTHS
+    // One elastic register between the accumulator and the output quantizer.
+    wire held_ready = !held_valid || !soft_valid || soft_ready;
+    assign advance = !group_end || held_ready;
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            held_valid <= 1'b0;
+            soft_valid <= 1'b0;
+        end else begin
+            if (held_ready) begin
+                held_valid <= state == DRAIN && group_end;
+                bypass <= rate_rep == 3'd1;
+                held_q9 <= rate_rep == 3'd1 ? 8'(deint_read) : sum_q9;
+            end
+            if (!soft_valid || soft_ready) begin
+                soft_valid <= held_valid;
+                soft_out <= bypass ? held_q9[`W_RK_SOFT-1:0] : combined_soft;
+            end
+        end
+    end
+`else
     assign advance = !group_end || !soft_valid || soft_ready;
     always_ff @(posedge clk) begin
         if (rst)
@@ -128,6 +159,7 @@ module rx_mrc_deint (
             soft_out <= rate_rep == 3'd1 ? deint_read : combined_soft;
         end
     end
+`endif
     assign read_enable = (frame_start && frame_ready)
                       || (state == DRAIN && advance && read_index != 9'd383);
     assign read_addr = frame_start ? 9'd0 : read_index + 1'b1;

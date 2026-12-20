@@ -142,6 +142,55 @@ if isfield(overrides, 'vit')
     end
 end
 
+cfg.receiver = struct('agcSegmentSamples', 0, 'searchCoherentChips', cfg.searcherNc, ...
+    'searchSegments', cfg.searcherM, 'fingerRoundEven', false, ...
+    'lowRateFiveEighths', false, 'lowRateDepth', 0);
+if isfield(wt, 'receiver')
+    assert(isstruct(wt.receiver) && isscalar(wt.receiver));
+    for key = fieldnames(wt.receiver).'
+        name = key{1};
+        assert(isfield(cfg.receiver, name), 'Unknown receiver option %s', name);
+        value = wt.receiver.(name);
+        if islogical(cfg.receiver.(name))
+            validateattributes(value, {'logical'}, {'scalar'});
+        else
+            validateattributes(value, {'numeric'}, {'scalar','integer','nonnegative','finite'});
+        end
+        cfg.receiver.(name) = value;
+    end
+    for key = {'blockSamples', 'minGainDb', 'maxGainDb', 'stepDb'}
+        name = key{1};
+        field = ['agc' upper(name(1)) name(2:end)];
+        if isfield(wt, 'agc') && isfield(wt.agc, name) && ~isfield(baseOv, field)
+            cfg.(field) = wt.agc.(name);
+        end
+    end
+    seg = cfg.receiver.agcSegmentSamples;
+    block = cfg.agcBlockSamples;
+    assert(mod(cfg.samplesPerFrame, block) == 0 && (seg == 0 || ...
+        (seg >= 2 && mod(log2(seg),1) == 0 && mod(log2(block),1) == 0 && mod(block,seg) == 0)), ...
+        'Invalid AGC segment or block size');
+    cfg.searcherNc = cfg.receiver.searchCoherentChips;
+    cfg.searcherM = cfg.receiver.searchSegments;
+    assert(cfg.searcherNc >= 64 && mod(log2(cfg.searcherNc),1) == 0 && ...
+        cfg.searcherM >= 1 && cfg.searcherNc * cfg.searcherM <= cfg.chipsPerFrame);
+    if cfg.receiver.fingerRoundEven
+        cfg.fx.nodes.pilot_acc.round = 'convergent';
+        cfg.fx.nodes.rake_acc.round = 'convergent';
+    end
+    if cfg.receiver.lowRateFiveEighths
+        rep = cfg.fx.nodes.rake_repAcc;
+        soft = cfg.fx.nodes.rake_soft;
+        assert(rep.W == 8 && ismember(rep.F, [9 10]) && soft.W == 5 && soft.F == 9, ...
+            '5/8 scaling requires repAcc [8,9/10] and soft [5,9]');
+    end
+    if cfg.receiver.lowRateDepth
+        assert(cfg.receiver.lowRateDepth <= 45 && ~isempty(cfg.vit.depth) && ...
+            cfg.vit.depth >= 1 && cfg.vit.depth <= 40 && cfg.vit.q == 4 && cfg.vit.metricWidth <= 7, ...
+            'Low-rate traceback requires the unified SRAM layout (40/45 rows)');
+    end
+end
+
 % Hardware-friendly Searcher parameters (Req 3: shift IIR + dyadic thresholds).
 cfg.searchIirShifts   = [0, 1, 2, 2, 3]; % alpha = 1, 1/2, 1/4, 1/4, 1/8
 cfg.searchLockNum     = 13; cfg.searchLockDen     = 8;  % 1.625 (vs 1.6)

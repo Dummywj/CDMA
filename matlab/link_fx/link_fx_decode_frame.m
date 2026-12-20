@@ -14,7 +14,15 @@ if R > 1
         fAcc = fixed_fmt(cfg, 'rake.repAcc', cfg.fx.acc);
         mFx = fx_node(mat, fIn, 'rake.soft');
         sFx = fx_acc(mFx, fAcc, 'rake.repAcc', 1, 'fast');
-        sOut = fx_quant(sFx, fIn, 'rake.soft');
+        if cfg.receiver.lowRateFiveEighths
+            f = fx_fmt(8, 9, 'round', 'floor');
+            s = fx_quant(sFx, f, 'lr.integer');
+            u = fx_shift(s, -2, f, 'lr.fraction');
+            t = fx_add(s, u, f, 'lr.sum');
+            sOut = fx_shift(t, -1, fIn, 'rake.soft');
+        else
+            sOut = fx_quant(sFx, fIn, 'rake.soft');
+        end
         softCombined = double(sOut).';
     else
         softCombined = sum(mat, 1).';
@@ -34,6 +42,10 @@ assert(numel(softCombined) == 2 * nTotal, ...
 vitInfo = struct();
 if cfg.fixed.Viterbi
     depth = cfg.vit.depth;
+    if cfg.receiver.lowRateDepth && cfg.tailBits && ...
+            ((nTotal == 96 && nPayload == 88) || (nTotal == 48 && nPayload == 40))
+        depth = cfg.receiver.lowRateDepth;
+    end
     if isempty(depth)
         if cfg.tailBits
             depth = nTotal;
