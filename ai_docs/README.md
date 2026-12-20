@@ -77,6 +77,7 @@ Claude 派给 Codex worker 的任务说明，记录当时的需求、约束和�
 | [spec-link-timing.md](specs/spec-link-timing.md) | 接收机 78.6432 MHz 时序修复：时序驱动映射、RTL 流水、三角 STA 与逐比特回归 |
 | [spec-link-8bit.md](specs/spec-link-8bit.md) | 全部节点压到 8 bit 的可行性实验：单节点、联合、结构补救、正式验收与综合；含深度 40 的后续验收 |
 | [spec-link-lowrate.md](specs/spec-link-lowrate.md) | 4800 / 2400 bit/s 的定点损失：实测、原因定位、按速率缩放的修复与验收 |
+| [spec-link-rx8-rtl.md](specs/spec-link-rx8-rtl.md) | `area40` 结构改动与低速率修复的正式 RTL：可配置、逐比特回归、三角时序、等价验证与试验布局 |
 
 ## 随代码生成的报告（`reports/`）
 
